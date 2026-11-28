@@ -127,7 +127,7 @@ struct PasteboardContent: Equatable {
             .joined()
     }
 
-    init?(pasteboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) {
+    init?(pasteboard: any PasteboardProtocol, types: [NSPasteboard.PasteboardType]) {
         let itemAssets = pasteboard.pasteboardItems?.compactMap { item -> [Asset]? in
             item.types.filter { types.contains($0) }
                 .compactMap { type -> Asset? in
@@ -157,7 +157,7 @@ struct PasteboardContent: Equatable {
 }
 
 extension PasteboardContent {
-    func writeObjects(to pasteboard: NSPasteboard) {
+    func writeObjects(to pasteboard: any PasteboardProtocol) {
         let pasteboardItems = self.pasteboardItems
         let filenamesAsset = self.assets.first(where: { $0.type == .deprecatedFilenames })
 
