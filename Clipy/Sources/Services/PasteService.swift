@@ -24,7 +24,6 @@ final class PasteService {
             .flatMap { $0.submenu?.items ?? [] }
             .first { $0.action == #selector(NSText.paste(_:)) }
     }()
-    private let lock = NSRecursiveLock(name: "com.clipy-app.Clipy.Pastable")
 
     @Dependency(\.clipService)
     private var clipService
@@ -65,7 +64,8 @@ final class PasteService {
     }
 }
 
-// MARK: - Copy
+// MARK: - Paste
+@MainActor
 extension PasteService {
     func paste(
         id: PasteboardHistory.ID,
@@ -79,28 +79,27 @@ extension PasteService {
         let isPastePlainText = pastesPlainTextWithModifier && isPressedModifier(plainTextPasteModifier, in: modifierFlags)
         let isPasteAndDeleteHistory = pastesAndDeletesHistoryWithModifier && isPressedModifier(pasteAndDeleteHistoryModifier, in: modifierFlags)
         let isDeleteHistory = deletesHistoryWithModifier && isPressedModifier(historyDeletionModifier, in: modifierFlags)
-        guard isPastePlainText || isPasteAndDeleteHistory || isDeleteHistory else {
-            copyToPasteboard(with: content)
-            paste()
+        if isDeleteHistory && !isPastePlainText && !isPasteAndDeleteHistory {
+            clipService.delete(id: id)
             return
         }
 
-        // Increment change count for don't copy paste item
-        if isPasteAndDeleteHistory {
-            clipService.incrementChangeCount()
-        }
-        // Paste history
-        if isPastePlainText {
-            copyToPasteboard(with: content.stringValue ?? "")
-            paste()
-        } else if isPasteAndDeleteHistory {
-            copyToPasteboard(with: content)
-            paste()
-        }
-        // Delete clip
-        if isDeleteHistory || isPasteAndDeleteHistory {
-            clipService.delete(id: id)
-        }
+        paste(
+            copyToPasteboard: { [weak self] pasteboard in
+                guard let self else { return }
+                if isPastePlainText {
+                    write(content.stringValue ?? "", to: pasteboard)
+                } else {
+                    content.writeObjects(to: pasteboard)
+                }
+                if isPasteAndDeleteHistory {
+                    clipService.ignoreCurrentPasteboardChange()
+                }
+                if isDeleteHistory || isPasteAndDeleteHistory {
+                    clipService.delete(id: id)
+                }
+            }
+        )
     }
 
     func paste(id: Snippet.ID) {
@@ -108,52 +107,54 @@ extension PasteService {
             NSSound.beep()
             return
         }
-        copyToPasteboard(with: snippet.content)
-        paste()
+        paste(
+            copyToPasteboard: { [weak self] pasteboard in
+                self?.write(snippet.content, to: pasteboard)
+            }
+        )
     }
 
-    private func copyToPasteboard(with string: String) {
-        lock.lock(); defer { lock.unlock() }
-
-        let pasteboard = NSPasteboard.general
+    private func write(_ string: String, to pasteboard: any PasteboardProtocol) {
         pasteboard.declareTypes([.string], owner: nil)
         pasteboard.setString(string, forType: .string)
     }
-
-    private func copyToPasteboard(with content: PasteboardContent) {
-        lock.lock(); defer { lock.unlock() }
-
-        let pasteboard = NSPasteboard.general
-        content.writeObjects(to: pasteboard)
-    }
 }
 
-// MARK: - Paste
-extension PasteService {
-    func paste() {
-        guard pastesAutomatically else { return }
-        // Check Accessibility Permission
-        guard Accessibility.isAccessibilityEnabled(isPrompt: false) else {
-            Accessibility.showAccessibilityAuthenticationAlert()
+@MainActor
+private extension PasteService {
+    func paste(copyToPasteboard: @escaping (any PasteboardProtocol) -> Void) {
+        guard pastesAutomatically && Accessibility.isAccessibilityEnabled(isPrompt: false) else {
+            clipService.withPasteboardMonitoringPaused(copyToPasteboard)
+            if pastesAutomatically {
+                Accessibility.showAccessibilityAuthenticationAlert()
+            }
             return
         }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            clipService.withPasteboardMonitoringPaused { pasteboard in
+                copyToPasteboard(pasteboard)
+                self.postPasteShortcut()
+            }
+        }
+    }
+
+    func postPasteShortcut() {
         let modifier = pasteMenu?.keyEquivalentModifierMask ?? .command
         let keyCode = Sauce.shared.keyCode(for: pasteMenu?.key ?? .v, modifiers: .cocoa(modifier))
         let modifierFlags = CGEventFlags(rawValue: UInt64(modifier.rawValue))
-        DispatchQueue.main.async {
-            let source = CGEventSource(stateID: .combinedSessionState)
-            // Disable local keyboard events while pasting
-            source?.setLocalEventsFilterDuringSuppressionState([.permitLocalMouseEvents, .permitSystemDefinedEvents], state: .eventSuppressionStateSuppressionInterval)
-            // Press paste keyboard shortcut
-            let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true)
-            keyDown?.flags = modifierFlags
-            // Release paste keyboard shortcut
-            let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
-            keyUp?.flags = modifierFlags
-            // Post Paste Command
-            keyDown?.post(tap: .cgAnnotatedSessionEventTap)
-            keyUp?.post(tap: .cgAnnotatedSessionEventTap)
-        }
+        let source = CGEventSource(stateID: .combinedSessionState)
+        // Disable local keyboard events while pasting
+        source?.setLocalEventsFilterDuringSuppressionState([.permitLocalMouseEvents, .permitSystemDefinedEvents], state: .eventSuppressionStateSuppressionInterval)
+        // Press paste keyboard shortcut
+        let keyDown = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: true)
+        keyDown?.flags = modifierFlags
+        // Release paste keyboard shortcut
+        let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: false)
+        keyUp?.flags = modifierFlags
+        // Post Paste Command
+        keyDown?.post(tap: .cgAnnotatedSessionEventTap)
+        keyUp?.post(tap: .cgAnnotatedSessionEventTap)
     }
 }
 
