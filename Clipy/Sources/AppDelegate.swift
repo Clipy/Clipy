@@ -92,7 +92,7 @@ class AppDelegate: NSObject {
         clipService.clearAllHistory()
     }
 
-    @objc func selectClipMenuItem(_ sender: NSMenuItem) {
+    @MainActor @objc func selectClipMenuItem(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? PasteboardHistory.ID else {
             NSSound.beep()
             return
@@ -100,7 +100,7 @@ class AppDelegate: NSObject {
         pasteService.paste(id: id)
     }
 
-    @objc func selectSnippetMenuItem(_ sender: AnyObject) {
+    @MainActor @objc func selectSnippetMenuItem(_ sender: AnyObject) {
         guard let id = sender.representedObject as? Snippet.ID else {
             NSSound.beep()
             return

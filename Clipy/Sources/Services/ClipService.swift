@@ -21,13 +21,15 @@ import SQLiteData
 final class ClipService {
 
     // MARK: - Properties
-    private var cachedChangeCount = 0
+    private var cachedChangeCount: Int?
     private let lock = NSRecursiveLock(name: "com.clipy-app.Clipy.ClipUpdatable")
     private var pasteboardMonitoringTask: Task<Void, Never>?
     private var historyTrimmingTask: Task<Void, Never>?
     private var historyCleanupTask: Task<Void, Never>?
     private var cancellables: Set<AnyCancellable> = []
 
+    @Dependency(\.pasteboard)
+    private var pasteboard
     @Dependency(\.pasteboardHistoryRepository)
     private var pasteboardHistoryRepository
     @Dependency(\.textRecognizer)
@@ -63,17 +65,8 @@ final class ClipService {
     private var historyClearInterval
 
     // MARK: - Clips
-    func startMonitoring() {
-        pasteboardMonitoringTask = Task { @MainActor [weak self] in
-            @Dependency(\.continuousClock) var continuousClock
-
-            for await _ in continuousClock.timer(interval: .milliseconds(500)) {
-                let changeCount = NSPasteboard.general.changeCount
-                guard changeCount != self?.cachedChangeCount else { continue }
-                self?.cachedChangeCount = changeCount
-                self?.create(expectedChangeCount: changeCount)
-            }
-        }
+    @MainActor func startMonitoring() {
+        startPasteboardMonitoring()
 
         historyTrimmingTask = Task(priority: .utility) { @MainActor [weak self] in
             @Dependency(\.continuousClock) var continuousClock
@@ -134,14 +127,48 @@ final class ClipService {
         pasteboardHistoryRepository.deleteHistory(id: id)
     }
 
-    func incrementChangeCount() {
-        cachedChangeCount += 1
-    }
-
     deinit {
         pasteboardMonitoringTask?.cancel()
         historyTrimmingTask?.cancel()
         historyCleanupTask?.cancel()
+    }
+}
+
+// MARK: - Pasteboard Monitoring
+@MainActor
+extension ClipService {
+    func withPasteboardMonitoringPaused(_ operation: (any PasteboardProtocol) -> Void) {
+        guard let pasteboardMonitoringTask else {
+            operation(pasteboard)
+            return
+        }
+        pasteboardMonitoringTask.cancel()
+        self.pasteboardMonitoringTask = nil
+        operation(pasteboard)
+        startPasteboardMonitoring()
+    }
+
+    func ignoreCurrentPasteboardChange() {
+        cachedChangeCount = pasteboard.changeCount
+    }
+
+    private func startPasteboardMonitoring() {
+        pasteboardMonitoringTask = Task { [weak self] in
+            @Dependency(\.continuousClock) var continuousClock
+
+            for await _ in continuousClock.timer(interval: .milliseconds(500)) {
+                guard !Task.isCancelled, let self else { return }
+                checkPasteboard()
+            }
+        }
+        checkPasteboard()
+    }
+
+    private func checkPasteboard() {
+        let changeCount = pasteboard.changeCount
+        guard changeCount != cachedChangeCount else { return }
+        cachedChangeCount = changeCount
+        create(expectedChangeCount: changeCount)
     }
 }
 
@@ -176,7 +203,6 @@ extension ClipService {
     fileprivate func create(expectedChangeCount: Int) {
         lock.lock(); defer { lock.unlock() }
 
-        let pasteboard = NSPasteboard.general
         // Prefer the root pasteboard types because they are comprehensive and can include root-only
         // fallback types such as .deprecatedFilenames and .tiff. Fall back to item types when needed,
         // then let PasteboardAvailableType filter the storeable types.
