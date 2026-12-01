@@ -1,0 +1,93 @@
+name: Build DMG and Create Draft Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DMG_PATH: Clipy_${{ github.ref_name }}.dmg
+
+jobs:
+  release:
+    if: github.event.deleted == false
+    environment: dmgbuild
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      BUNDLE_DEPLOYMENT: 'true'
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+      with:
+        ruby-version: '3.4'
+
+    - name: Install gems
+      run: bundle install
+
+    - name: Install dmgbuild
+      uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      with:
+        cache: false
+        install_args: conda:dmgbuild
+
+    - name: Create a read-only token for Clipy/certificates
+      id: certificates-token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ secrets.CERTIFICATES_APP_CLIENT_ID }}
+        private-key: ${{ secrets.CERTIFICATES_APP_PRIVATE_KEY }}
+        owner: Clipy
+        repositories: certificates
+        permission-contents: read
+
+    - name: Build Clipy
+      env:
+        GYM_OUTPUT_DIRECTORY: '.'
+        GH_TOKEN: ${{ steps.certificates-token.outputs.token }}
+        MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      run: |
+        gh auth setup-git --hostname github.com
+        bundle exec fastlane mac build_and_verify_release_app
+
+    - name: Verify Clipy architectures
+      run: |
+        binary="./Clipy.app/Contents/MacOS/Clipy"
+        lipo -verify_arch x86_64 "$binary"
+        lipo -verify_arch arm64 "$binary"
+
+    - name: Create and sign the DMG
+      run: |
+        dmgbuild -s Resources/dmgbuild/settings.json Clipy "$DMG_PATH"
+        codesign --sign 'Developer ID Application: Shunsuke Furubayashi (BBCHAJ584H)' --timestamp "$DMG_PATH"
+
+    - name: Notarize and staple the DMG
+      env:
+        APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+        APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+        APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
+      run: bundle exec fastlane mac notarize_dmg package:"$DMG_PATH"
+
+    - name: Verify the notarized DMG
+      run: |
+        hdiutil verify "$DMG_PATH"
+        xcrun stapler validate -v "$DMG_PATH"
+        spctl -a -vvv -t open --context context:primary-signature "$DMG_PATH"
+
+    - name: Create a draft release with the verified DMG
+      env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+      run: gh release create --draft --verify-tag --generate-notes -- "$GITHUB_REF_NAME" "$DMG_PATH"

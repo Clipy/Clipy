@@ -1,6 +1,10 @@
 default_platform(:mac)
 
 platform :mac do
+  before_all do
+    setup_ci if is_ci
+  end
+
   desc "Sync macOS development certificates and profiles (read-only by default)"
   desc "Use force:true to allow certificate creation and regenerate provisioning profiles"
   desc "API key options key_id, issuer_id, and key_content override ENV; key_content must be Base64 encoded"
@@ -33,6 +37,29 @@ platform :mac do
       skip_provisioning_profiles: false,
       force: force,
       readonly: !force
+    )
+  end
+
+  desc "Build Clipy for Developer ID distribution"
+  lane :build_and_verify_release_app do
+    sync_developer_id_signing
+
+    build_mac_app(
+      workspace: 'Clipy.xcodeproj/project.xcworkspace',
+      scheme: 'Clipy',
+      configuration: 'Release',
+      destination: 'generic/platform=macOS',
+      export_method: 'developer-id',
+      xcargs: '-skipPackagePluginValidation -skipMacroValidation'
+    )
+  end
+
+  desc "Notarize and staple a disk image, for example package:Clipy_2.0.0.dmg"
+  lane :notarize_dmg do |options|
+    notarize(
+      package: options.fetch(:package),
+      api_key: load_signing_api_key,
+      print_log: true
     )
   end
 

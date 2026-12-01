@@ -1,0 +1,15 @@
+{
+  "title": "Clipy",
+  "format": "UDZO",
+  "background": "Resources/dmgbuild/background.tiff",
+  "window": {
+    "position": { "x": 10, "y": 60 },
+    "size": { "width": 450, "height": 470 }
+  },
+  "icon-size": 128,
+  "text-size": 16,
+  "contents": [
+    { "x": 125, "y": 290, "type": "file", "path": "Clipy.app" },
+    { "x": 333, "y": 290, "type": "link", "path": "/Applications" }
+  ]
+}
