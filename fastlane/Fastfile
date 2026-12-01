@@ -41,7 +41,7 @@ platform :mac do
   end
 
   desc "Build Clipy for Developer ID distribution"
-  lane :build_and_verify_release_app do
+  lane :build_release_app do
     sync_developer_id_signing
 
     build_mac_app(

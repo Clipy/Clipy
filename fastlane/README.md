@@ -39,10 +39,10 @@ Use force:true to regenerate provisioning profiles using a valid imported certif
 
 API key options key_id, issuer_id, and key_content override ENV; key_content must be Base64 encoded
 
-### mac build_and_verify_release_app
+### mac build_release_app
 
 ```sh
-[bundle exec] fastlane mac build_and_verify_release_app
+[bundle exec] fastlane mac build_release_app
 ```
 
 Build Clipy for Developer ID distribution

@@ -60,7 +60,7 @@ jobs:
         MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
       run: |
         gh auth setup-git --hostname github.com
-        bundle exec fastlane mac build_and_verify_release_app
+        bundle exec fastlane mac build_release_app
 
     - name: Verify Clipy architectures
       run: |
