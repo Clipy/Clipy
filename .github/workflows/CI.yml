@@ -1,11 +1,14 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [develop, master]
+  pull_request: {}
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -16,6 +19,7 @@ jobs:
     # branch protection requires the "test" status check; keep this name in sync
     name: test
     runs-on: xcode-27
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
