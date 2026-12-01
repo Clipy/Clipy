@@ -11,13 +11,14 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   analyze-actions:
     name: Analyze (actions)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     permissions:
       security-events: write # required to upload CodeQL analysis results
@@ -47,6 +48,7 @@ jobs:
     # Building the current project requires Xcode 27 or later.
     if: ${{ !always() }}
     runs-on: xcode-27
+    timeout-minutes: 90
     
     permissions:
       security-events: write # required to upload CodeQL analysis results
