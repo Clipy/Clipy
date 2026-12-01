@@ -25,9 +25,27 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
         persist-credentials: false
 
+    - name: Install XcodeSelectiveTesting
+      if: github.event_name == 'pull_request' && !contains(github.event.pull_request.title, '[ci full]')
+      uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      with:
+        install_args: spm:mikeger/XcodeSelectiveTesting
+
+    - name: Update test plan for pull request
+      if: github.event_name == 'pull_request' && !contains(github.event.pull_request.title, '[ci full]')
+      id: test_plan
+      env:
+        PR_BASE_BRANCH: origin/${{ github.base_ref }}
+      run: |
+        plan=Clipy/TestPlans/Clipy.xctestplan
+        xcode-selective-test Clipy.xcodeproj --test-plan "$plan" --base-branch "$PR_BASE_BRANCH"
+        jq -r '"has_tests=\(any(.testTargets[]; .enabled != false))"' "$plan" >> "$GITHUB_OUTPUT"
+
     - name: Cache Swift packages
+      if: steps.test_plan.outputs.has_tests != 'false'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .spm-cache
@@ -36,12 +54,14 @@ jobs:
           spm-${{ runner.os }}-
 
     - name: Run tests
+      if: steps.test_plan.outputs.has_tests != 'false'
       run: |
         xcodebuild \
           CODE_SIGN_IDENTITY=- \
           CODE_SIGNING_REQUIRED=NO \
           CODE_SIGNING_ALLOWED=NO \
           -scheme Clipy \
+          -testPlan Clipy \
           -project Clipy.xcodeproj \
           -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/.spm-cache/SourcePackages" \
           -packageCachePath "$GITHUB_WORKSPACE/.spm-cache/PackageCache" \
