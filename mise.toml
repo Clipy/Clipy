@@ -1,3 +1,4 @@
 [tools]
 ghalint = "1.6.0"
+"conda:dmgbuild" = { version = "2.0.0", os = ["macos"] }
 "spm:mikeger/XcodeSelectiveTesting" = { version = "0.16.1", os = ["macos"] }
