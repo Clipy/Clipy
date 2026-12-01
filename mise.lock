@@ -18,3 +18,13 @@ checksum = "sha256:427acb85cb6cdda8828bf46643825b47cb46e6d2d5d3fa4f60b7bdfee194d
 url = "https://github.com/suzuki-shunsuke/ghalint/releases/download/v1.6.0/ghalint_1.6.0_darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/suzuki-shunsuke/ghalint/releases/assets/694554130"
 provenance = "cosign"
+
+[[tools."spm:mikeger/XcodeSelectiveTesting"]]
+version = "0.16.1"
+backend = "spm:mikeger/XcodeSelectiveTesting"
+specifiers = ["0.16.1"]
+
+[tools."spm:mikeger/XcodeSelectiveTesting"."platforms.macos-arm64"]
+checksum = "sha256:95b21b788086a0fccad50ccda0ef5ce04e679f554e7db43c5de09daafa5cb98a"
+url = "https://github.com/mikeger/XcodeSelectiveTesting/releases/download/0.16.1/xcode-selective-test.artifactbundle.zip"
+url_api = "https://api.github.com/repos/mikeger/XcodeSelectiveTesting/releases/assets/662321001"
