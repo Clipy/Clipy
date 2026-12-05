@@ -41,6 +41,13 @@ jobs:
           exit 1
         fi
 
+    - name: Prepare Firebase configuration
+      env:
+        GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+      run: |
+        : "${GOOGLE_SERVICE_INFO_PLIST_BASE64:?Missing Firebase configuration}"
+        base64 -D <<< "$GOOGLE_SERVICE_INFO_PLIST_BASE64" > Clipy/GoogleService/GoogleService-Info.plist
+
     - name: Set up Ruby
       uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
       with:
