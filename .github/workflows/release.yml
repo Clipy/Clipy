@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
   DMG_PATH: Clipy_${{ github.ref_name }}.dmg
 
 jobs:
