@@ -32,7 +32,8 @@ struct SQLiteDataMigratorTests {
                     "Create search indexes",
                     "Add createdAt to pasteboardHistories",
                     "Add OCR text to history search",
-                    "Normalize search text"
+                    "Normalize search text",
+                    "Add history content hashes and stabilize asset IDs"
                 ]
             )
         }

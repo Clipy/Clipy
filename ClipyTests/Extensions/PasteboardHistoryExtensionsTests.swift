@@ -147,6 +147,7 @@ private extension PasteboardHistoryExtensionsTests {
     ) -> PasteboardHistory {
         PasteboardHistory(
             id: PasteboardHistory.ID(rawValue: UUID().uuidString),
+            contentHash: "test-content-hash",
             title: title,
             ocrText: nil,
             pasteboardTypes: pasteboardTypes,

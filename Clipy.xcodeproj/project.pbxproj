@@ -96,6 +96,8 @@
 		C5F1AC0330190004AA110003 /* SQLiteDataMigratorTests+V4.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AC0430190004AA110004 /* SQLiteDataMigratorTests+V4.swift */; };
 		C5F1AC0530190004AA110005 /* SQLiteDataMigrator+V5.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AC0630190004AA110006 /* SQLiteDataMigrator+V5.swift */; };
 		C5F1AC0730190004AA110007 /* SQLiteDataMigratorTests+V5.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AC0830190004AA110008 /* SQLiteDataMigratorTests+V5.swift */; };
+		C5F1AC0930190004AA110009 /* SQLiteDataMigrator+V6.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AC0A30190004AA11000A /* SQLiteDataMigrator+V6.swift */; };
+		C5F1AC0B30190004AA11000B /* SQLiteDataMigratorTests+V6.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AC0C30190004AA11000C /* SQLiteDataMigratorTests+V6.swift */; };
 		C5F1AD0130190005AA110001 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AD0230190005AA110002 /* TextRecognizer.swift */; };
 		C5F1AD0430190005AA110004 /* TextRecognizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AD0530190005AA110005 /* TextRecognizerTests.swift */; };
 		C5F1B7331FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */; };
@@ -248,6 +250,8 @@
 		C5F1AC0430190004AA110004 /* SQLiteDataMigratorTests+V4.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SQLiteDataMigratorTests+V4.swift"; sourceTree = "<group>"; };
 		C5F1AC0630190004AA110006 /* SQLiteDataMigrator+V5.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SQLiteDataMigrator+V5.swift"; sourceTree = "<group>"; };
 		C5F1AC0830190004AA110008 /* SQLiteDataMigratorTests+V5.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SQLiteDataMigratorTests+V5.swift"; sourceTree = "<group>"; };
+		C5F1AC0A30190004AA11000A /* SQLiteDataMigrator+V6.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SQLiteDataMigrator+V6.swift"; sourceTree = "<group>"; };
+		C5F1AC0C30190004AA11000C /* SQLiteDataMigratorTests+V6.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SQLiteDataMigratorTests+V6.swift"; sourceTree = "<group>"; };
 		C5F1AD0230190005AA110002 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
 		C5F1AD0530190005AA110005 /* TextRecognizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizerTests.swift; sourceTree = "<group>"; };
 		C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSPasteboard+Deprecated.swift"; sourceTree = "<group>"; };
@@ -603,6 +607,7 @@
 				C5D41A042FDB4A0400EF30FB /* SQLiteDataMigrator+V3.swift */,
 				C5F1AC0230190004AA110002 /* SQLiteDataMigrator+V4.swift */,
 				C5F1AC0630190004AA110006 /* SQLiteDataMigrator+V5.swift */,
+				C5F1AC0A30190004AA11000A /* SQLiteDataMigrator+V6.swift */,
 			);
 			path = Migrations;
 			sourceTree = "<group>";
@@ -616,6 +621,7 @@
 				C5D41A0B2FDB4A0B00EF30FB /* SQLiteDataMigratorTests+V3.swift */,
 				C5F1AC0430190004AA110004 /* SQLiteDataMigratorTests+V4.swift */,
 				C5F1AC0830190004AA110008 /* SQLiteDataMigratorTests+V5.swift */,
+				C5F1AC0C30190004AA11000C /* SQLiteDataMigratorTests+V6.swift */,
 			);
 			path = Migrations;
 			sourceTree = "<group>";
@@ -1117,6 +1123,7 @@
 				C5D41A072FDB4A0700EF30FB /* SQLiteDataMigrator+V3.swift in Sources */,
 				C5F1AC0130190004AA110001 /* SQLiteDataMigrator+V4.swift in Sources */,
 				C5F1AC0530190004AA110005 /* SQLiteDataMigrator+V5.swift in Sources */,
+				C5F1AC0930190004AA110009 /* SQLiteDataMigrator+V6.swift in Sources */,
 			);
 		};
 		FAC43DD41B35D8B100C06102 /* Sources */ = {
@@ -1133,6 +1140,7 @@
 				C5D41A0E2FDB4A0E00EF30FB /* SQLiteDataMigratorTests+V3.swift in Sources */,
 				C5F1AC0330190004AA110003 /* SQLiteDataMigratorTests+V4.swift in Sources */,
 				C5F1AC0730190004AA110007 /* SQLiteDataMigratorTests+V5.swift in Sources */,
+				C5F1AC0B30190004AA11000B /* SQLiteDataMigratorTests+V6.swift in Sources */,
 				C5348FB130008FE4008DFEB3 /* WaitUntil.swift in Sources */,
 				C567A8A23026E9510070292B /* UserDefaultsCodableMigrationTests.swift in Sources */,
 				FA08EDF81D1FED7D000D1D13 /* HotKeyServiceTests.swift in Sources */,
