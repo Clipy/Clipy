@@ -31,6 +31,16 @@ jobs:
       with:
         persist-credentials: false
 
+    - name: Verify app versions match the release tag
+      run: |
+        plist="Clipy/Supporting Files/Info.plist"
+        short_version=$(plutil -extract CFBundleShortVersionString raw -expect string -o - "$plist")
+        build_version=$(plutil -extract CFBundleVersion raw -expect string -o - "$plist")
+        if [[ "$short_version" != "$GITHUB_REF_NAME" || "$build_version" != "$GITHUB_REF_NAME" ]]; then
+          echo "::error::Release tag $GITHUB_REF_NAME does not match Info.plist (CFBundleShortVersionString=$short_version, CFBundleVersion=$build_version)"
+          exit 1
+        fi
+
     - name: Set up Ruby
       uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
       with:
