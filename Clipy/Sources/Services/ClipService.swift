@@ -242,10 +242,8 @@ extension ClipService {
 
         // Overwrite same history
         let savedHash = overwritesDuplicateHistory ? content.hash : UUID().uuidString
-
-        let unixTime = Int(Date().timeIntervalSince1970)
         let id = PasteboardHistory.ID(rawValue: savedHash)
-        pasteboardHistoryRepository.save(id: id, content: content, updateAt: unixTime)
+        pasteboardHistoryRepository.save(id: id, content: content)
         textRecognizer.recognizeTextIfNeeded(id: id)
     }
 }

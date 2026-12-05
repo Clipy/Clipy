@@ -12,6 +12,7 @@
 
 import AppKit
 import Combine
+import Dependencies
 import DependenciesTestSupport
 import SQLiteData
 import Testing
@@ -309,20 +310,31 @@ struct PasteboardHistoryRepositoryTests {
         #expect(history.ocrText == "recognized text")
     }
 
-    @Test
-    func saveExistingHistoryUpdatesStoredHistory() throws {
+    @Test(arguments: ["source-mac", nil])
+    func savingExistingHistoryUpdatesTimestampAndFillsMissingDeviceID(originalDeviceID: String?) throws {
         let content = try #require(PasteboardContent("Same"))
         let id = PasteboardHistory.ID(rawValue: content.hash)
 
-        repository.save(id: id, content: content, updateAt: 1)
-        repository.save(id: id, content: content, updateAt: 2)
+        withDependencies {
+            $0.deviceIdentifier = originalDeviceID
+        } operation: {
+            PasteboardHistoryRepository().save(id: id, content: content, updateAt: 1)
+        }
+        withDependencies {
+            $0.deviceIdentifier = "another-mac"
+        } operation: {
+            PasteboardHistoryRepository().save(id: id, content: content, updateAt: 2)
+        }
 
         #expect(
             repository.fetchHistory(id: id) == PasteboardHistory(
                 id: id,
                 title: "Same",
+                ocrText: nil,
+                pasteboardTypes: [.string],
                 createdAt: 1,
-                updateAt: 2
+                updateAt: 2,
+                deviceID: originalDeviceID ?? "another-mac"
             )
         )
         #expect(

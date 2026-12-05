@@ -38,6 +38,12 @@ protocol PasteboardHistoryRepositoryProtocol {
     func deleteOverflowingHistories(sortsByCreatedAt: Bool, maxHistorySize: Int)
 }
 
+extension PasteboardHistoryRepositoryProtocol {
+    func save(id: PasteboardHistory.ID, content: PasteboardContent, at date: Date = .now) {
+        save(id: id, content: content, updateAt: Int(date.timeIntervalSince1970))
+    }
+}
+
 final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
     @Dependency(\.defaultDatabase)
     private var database
@@ -164,12 +170,12 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
                     .fetchOne(database)
                 let history = PasteboardHistory(
                     id: id,
-                    title: content.stringValue.map { String($0.prefix(10000)) } ?? "",
+                    title: existingHistory?.title ?? content.stringValue.map { String($0.prefix(10000)) } ?? "",
                     ocrText: existingHistory?.ocrText,
-                    pasteboardTypes: content.types,
+                    pasteboardTypes: existingHistory?.pasteboardTypes ?? content.types,
                     createdAt: existingHistory?.createdAt ?? updateAt,
                     updateAt: updateAt,
-                    deviceID: deviceIdentifier
+                    deviceID: existingHistory?.deviceID ?? deviceIdentifier
                 )
                 try PasteboardHistory
                     .upsert { history }
