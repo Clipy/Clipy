@@ -159,3 +159,6 @@ GoogleService-Info.plist
 # Local Swift Package
 Packages/*/.swiftpm/
 Packages/*/Package.resolved
+
+# dmgbuild
+*.dmg
