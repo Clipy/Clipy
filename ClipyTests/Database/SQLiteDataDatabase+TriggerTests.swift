@@ -34,6 +34,7 @@ struct SQLiteDataDatabaseTriggerTests {
             try PasteboardHistory.insert {
                 PasteboardHistory(
                     id: historyID,
+                    contentHash: historyID.rawValue,
                     title: "Xqa History Start",
                     ocrText: nil,
                     pasteboardTypes: [.string],

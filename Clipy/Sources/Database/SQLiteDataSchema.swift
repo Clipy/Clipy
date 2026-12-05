@@ -20,6 +20,7 @@ struct PasteboardHistory: Identifiable, Equatable {
 
     @Column(primaryKey: true)
     let id: ID
+    let contentHash: String
     let title: String
     let ocrText: String?
     @Column(as: [NSPasteboard.PasteboardType].JSONRepresentation.self)
@@ -31,7 +32,7 @@ struct PasteboardHistory: Identifiable, Equatable {
 
 @Table
 struct PasteboardHistoryAsset: Identifiable, Equatable {
-    typealias ID = Tagged<Self, UUID>
+    typealias ID = Tagged<Self, String>
 
     @Column(primaryKey: true)
     let id: ID
@@ -39,6 +40,10 @@ struct PasteboardHistoryAsset: Identifiable, Equatable {
     let index: Int
     let pasteboardType: NSPasteboard.PasteboardType
     let data: Data
+
+    static func id(for historyID: PasteboardHistory.ID, index: Int) -> ID {
+        ID(rawValue: "\(historyID.rawValue)_\(index)")
+    }
 }
 
 @Table

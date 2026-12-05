@@ -233,16 +233,22 @@ extension ClipService {
     }
 
     private func save(_ content: PasteboardContent) {
-        // Copy already copied history
-        let historyID = PasteboardHistory.ID(rawValue: content.hash)
-        if pasteboardHistoryRepository.fetchHistory(id: historyID) != nil, !allowsDuplicateHistory { return }
-
         // Don't save empty or whitespace-only text history
-        if content.isBlankText { return }
+        guard !content.isBlankText else { return }
 
-        // Overwrite same history
-        let savedHash = overwritesDuplicateHistory ? content.hash : UUID().uuidString
-        let id = PasteboardHistory.ID(rawValue: savedHash)
+        let existingID = pasteboardHistoryRepository.fetchHistoryID(contentHash: content.hash)
+        if !allowsDuplicateHistory, existingID != nil {
+            // Don't save already saved history
+            return
+        }
+
+        let id: PasteboardHistory.ID
+        if overwritesDuplicateHistory {
+            id = existingID ?? PasteboardHistory.ID(rawValue: content.hash)
+        } else {
+            id = PasteboardHistory.ID(rawValue: UUID().uuidString)
+        }
+
         pasteboardHistoryRepository.save(id: id, content: content)
         textRecognizer.recognizeTextIfNeeded(id: id)
     }

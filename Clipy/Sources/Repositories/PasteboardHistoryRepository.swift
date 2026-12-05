@@ -29,6 +29,7 @@ protocol PasteboardHistoryRepositoryProtocol {
         limit: Int
     ) -> [PasteboardHistoryDetail]
     func fetchHistory(id: PasteboardHistory.ID) -> PasteboardHistory?
+    func fetchHistoryID(contentHash: String) -> PasteboardHistory.ID?
     func fetchContent(id: PasteboardHistory.ID) -> PasteboardContent?
 
     func save(id: PasteboardHistory.ID, content: PasteboardContent, updateAt: Int)
@@ -146,6 +147,19 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
         }
     }
 
+    func fetchHistoryID(contentHash: String) -> PasteboardHistory.ID? {
+        withErrorReporting {
+            try database.read { database in
+                try PasteboardHistory
+                    .where { $0.contentHash.eq(contentHash) }
+                    .order { $0.updateAt.desc() }
+                    .select(\.id)
+                    .limit(1)
+                    .fetchOne(database)
+            }
+        }
+    }
+
     func fetchContent(id: PasteboardHistory.ID) -> PasteboardContent? {
         withErrorReporting {
             try database.read { database in
@@ -170,6 +184,7 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
                     .fetchOne(database)
                 let history = PasteboardHistory(
                     id: id,
+                    contentHash: existingHistory?.contentHash ?? content.hash,
                     title: existingHistory?.title ?? content.stringValue.map { String($0.prefix(10000)) } ?? "",
                     ocrText: existingHistory?.ocrText,
                     pasteboardTypes: existingHistory?.pasteboardTypes ?? content.types,
@@ -180,11 +195,11 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
                 try PasteboardHistory
                     .upsert { history }
                     .execute(database)
-                // When a history already exists, its ID is derived from the content hash,
-                // so the assets are guaranteed to be identical and do not need to be inserted again.
+                // Keep the existing assets when reusing a history entry.
                 if existingHistory == nil {
                     let assets = content.assets.enumerated().map { index, asset in
-                        PasteboardHistoryAsset.Draft(
+                        PasteboardHistoryAsset(
+                            id: PasteboardHistoryAsset.id(for: id, index: index),
                             pasteboardHistoryID: id,
                             index: index,
                             pasteboardType: asset.type,

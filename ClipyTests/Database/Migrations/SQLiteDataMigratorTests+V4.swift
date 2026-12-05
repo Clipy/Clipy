@@ -46,6 +46,10 @@ extension SQLiteDataMigratorTests {
                 ]
             )
         }
+        try expectV4TablesExceptPasteboardHistories(database)
+    }
+
+    func expectV4TablesExceptPasteboardHistories(_ database: DatabaseQueue) throws {
         try database.read { database in
             let columnNames = try columnNames(of: "pasteboardHistoryAssets", database: database)
             #expect(

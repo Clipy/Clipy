@@ -54,14 +54,9 @@ struct PasteboardHistoryRepositoryTests {
         repository.deleteHistory(id: id)
         try await waitUntil { histories.count >= 4 }
 
-        #expect(
-            histories == [
-                [],
-                [PasteboardHistory(id: id, title: "First", updateAt: 1)],
-                [PasteboardHistory(id: id2, title: "Second", updateAt: 2), PasteboardHistory(id: id, title: "First", updateAt: 1)],
-                [PasteboardHistory(id: id2, title: "Second", updateAt: 2)]
-            ]
-        )
+        let first = PasteboardHistory(id: id, contentHash: content.hash, title: "First", updateAt: 1)
+        let second = PasteboardHistory(id: id2, contentHash: content2.hash, title: "Second", updateAt: 2)
+        #expect(histories == [[], [first], [second, first], [second]])
     }
 
     @Test
@@ -70,7 +65,7 @@ struct PasteboardHistoryRepositoryTests {
 
         let content = try #require(PasteboardContent("Hello"))
         let id = PasteboardHistory.ID(rawValue: content.hash)
-        let history = PasteboardHistory(id: id, title: "Hello", updateAt: 1)
+        let history = PasteboardHistory(id: id, contentHash: content.hash, title: "Hello", updateAt: 1)
 
         repository.save(id: id, content: content, updateAt: 1)
 
@@ -84,12 +79,28 @@ struct PasteboardHistoryRepositoryTests {
     }
 
     @Test
+    func fetchHistoryIDReturnsMostRecentlyUpdatedHistory() throws {
+        let content = try #require(PasteboardContent("Same"))
+        let hashID = PasteboardHistory.ID(rawValue: content.hash)
+        let uuidID = PasteboardHistory.ID(rawValue: UUID().uuidString)
+
+        repository.save(id: hashID, content: content, updateAt: 1)
+        repository.save(id: uuidID, content: content, updateAt: 2)
+        #expect(repository.fetchHistoryID(contentHash: content.hash) == uuidID)
+
+        repository.save(id: hashID, content: content, updateAt: 3)
+        #expect(repository.fetchHistoryID(contentHash: content.hash) == hashID)
+    }
+
+    @Test
     func fetchContentReturnsNilForMissingHistory() {
         #expect(repository.fetchContent(id: PasteboardHistory.ID(rawValue: "missing")) == nil)
     }
 
     @Test
     func fetchContentPreservesAssetOrder() throws {
+        @Dependency(\.defaultDatabase) var database
+
         let content = try #require(
             PasteboardContent(
                 assets: [
@@ -104,6 +115,14 @@ struct PasteboardHistoryRepositoryTests {
         repository.save(id: id, content: content, updateAt: 1)
 
         #expect(repository.fetchContent(id: id) == content)
+
+        let assetIDs = try database.read { database in
+            try PasteboardHistoryAsset.where { $0.pasteboardHistoryID.eq(id) }
+                .order(by: \.index)
+                .select(\.id)
+                .fetchAll(database)
+        }
+        #expect(assetIDs.map(\.rawValue) == ["\(id.rawValue)_0", "\(id.rawValue)_1", "\(id.rawValue)_2"])
     }
 
     @Test
@@ -329,6 +348,7 @@ struct PasteboardHistoryRepositoryTests {
         #expect(
             repository.fetchHistory(id: id) == PasteboardHistory(
                 id: id,
+                contentHash: content.hash,
                 title: "Same",
                 ocrText: nil,
                 pasteboardTypes: [.string],
@@ -424,15 +444,16 @@ private extension PasteboardContent {
 }
 
 private extension PasteboardHistory {
-    init(id: PasteboardHistory.ID, title: String, createdAt: Int? = nil, updateAt: Int, ocrText: String? = nil) {
+    init(id: PasteboardHistory.ID, contentHash: String, title: String, updateAt: Int) {
         @Dependency(\.deviceIdentifier) var deviceIdentifier
 
         self.init(
             id: id,
+            contentHash: contentHash,
             title: title,
-            ocrText: ocrText,
+            ocrText: nil,
             pasteboardTypes: [.string],
-            createdAt: createdAt ?? updateAt,
+            createdAt: updateAt,
             updateAt: updateAt,
             deviceID: deviceIdentifier
         )
