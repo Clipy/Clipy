@@ -14,6 +14,7 @@ concurrency:
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
   DMG_PATH: Clipy_${{ github.ref_name }}.dmg
+  FL_SETUP_CI_KEYCHAIN_NAME: clipy_release_keychain
 
 jobs:
   release:
@@ -92,3 +93,9 @@ jobs:
         GH_REPO: ${{ github.repository }}
         GH_TOKEN: ${{ github.token }}
       run: gh release create --draft --verify-tag --generate-notes -- "$GITHUB_REF_NAME" "$DMG_PATH"
+
+    - name: Delete the release signing keychain
+      if: always()
+      env:
+        KEYCHAIN_NAME: ${{ env.FL_SETUP_CI_KEYCHAIN_NAME }}
+      run: bundle exec fastlane run delete_keychain
