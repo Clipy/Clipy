@@ -87,14 +87,23 @@ extension DependencyValues {
         try migrator.migrate(database)
 
         defaultDatabase = database
-        if SQLiteDataDatabase.isCloudKitEnabled {
+    }
+
+    mutating func prepareSyncEngineIfAvailable() {
+        guard SQLiteDataDatabase.isCloudKitEnabled else { return }
+
+        do {
             defaultSyncEngine = try SyncEngine(
-                for: database,
+                for: defaultDatabase,
                 tables: PasteboardHistory.self, PasteboardHistoryAsset.self, PasteboardHistoryThumbnailAsset.self, SnippetFolder.self, Snippet.self,
                 // Keep iCloud synchronization disabled for now. Setting this to true starts
                 // synchronization, and a future release will make this user-configurable.
                 startImmediately: false
             )
+        } catch {
+            #if DEBUG
+            print("Failed to initialize the iCloud sync engine: \(error)")
+            #endif
         }
     }
 }
