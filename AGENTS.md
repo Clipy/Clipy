@@ -1,8 +1,5 @@
 # Clipy Development Guidelines
 
-These initial guidelines focus on a familiar macOS interface and user privacy.
-We will expand them as the project evolves.
-
 ## macOS interface
 
 Prefer standard macOS controls and interactions. Use native controls as the reference for custom views such as the menu search field. When changing a menu, compare its appearance and behavior with `NSMenu` under the same conditions.
