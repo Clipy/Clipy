@@ -11,7 +11,7 @@ import Sharing
 /// Builds native menus and the item presentation shared by both menu implementations.
 @MainActor
 final class NSMenuBuilder {
-    private var symbolImages: [String: NSImage] = [:]
+    private var symbolImages: [Symbol: NSImage] = [:]
     private let maximumKeyEquivalents = 10
 
     @Shared(.showsClearHistoryMenuItem)
@@ -102,7 +102,7 @@ extension NSMenuBuilder {
             action: #selector(AppDelegate.selectClipMenuItem(_:)),
             representedObject: history.id,
             keyEquivalent: historyKeyEquivalent(at: index),
-            image: thumbnailImage(historyDetail.thumbnailAsset) ?? symbolImage(history.primaryAvailableType?.symbolName, font: font),
+            image: thumbnailImage(historyDetail.thumbnailAsset) ?? symbolImage(history.primaryAvailableType?.symbol, font: font),
             toolTip: history.toolTip
         )
     }
@@ -118,23 +118,22 @@ extension NSMenuBuilder {
             attributedTitle: numberedMenuTitle(title, listNumber: listNumber),
             action: #selector(AppDelegate.selectSnippetMenuItem(_:)),
             representedObject: snippet.id,
-            image: symbolImage("text.quote", font: font),
+            image: symbolImage(.textQuote, font: font),
             toolTip: snippet.toolTip
         )
     }
 
-    func symbolImage(_ name: String?, font: NSFont) -> NSImage? {
-        guard let name else { return nil }
-        if let image = symbolImages[name] {
+    func symbolImage(_ symbol: Symbol?, font: NSFont) -> NSImage? {
+        guard let symbol else { return nil }
+        if let image = symbolImages[symbol] {
             return image
         }
         let configuration = NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .regular)
-        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-            .withSymbolConfiguration(configuration) else {
+        guard let image = symbol.image?.withSymbolConfiguration(configuration) else {
             return nil
         }
         image.isTemplate = true
-        symbolImages[name] = image
+        symbolImages[symbol] = image
         return image
     }
 }
@@ -144,7 +143,7 @@ private extension NSMenuBuilder {
         let subMenu = NSMenu(title: "")
         let subMenuItem = NSMenuItem(title: title, action: nil)
         subMenuItem.submenu = subMenu
-        subMenuItem.image = symbolImage("folder", font: font)
+        subMenuItem.image = symbolImage(.folder, font: font)
         subMenuItem.preferVisibleImage()
         return subMenuItem
     }

@@ -12,7 +12,7 @@ struct ClipboardTypeSettingsView: View {
             SettingsSection(title: .Settings.saveToHistory, bottomDivider: true) {
                 ForEach(PasteboardAvailableType.allCases, id: \.self) { type in
                     HStack {
-                        Image(systemName: type.symbolName)
+                        Image(systemName: type.symbol.rawValue)
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .frame(width: 22, height: 22)

@@ -31,7 +31,7 @@ struct ExcludedApplicationsSettingsView: View {
             .overlay {
                 if applications.isEmpty {
                     VStack(spacing: 8) {
-                        Image(systemName: "app.dashed")
+                        Image(systemName: Symbol.appDashed.rawValue)
                             .font(.largeTitle)
                             .accessibilityHidden(true)
                         Text(.Settings.noExcludedApps)
@@ -52,10 +52,10 @@ struct ExcludedApplicationsSettingsView: View {
                 Button {
                     isImporting = true
                 } label: {
-                    Label(.Settings.addApps, systemImage: "plus")
+                    Label(.Settings.addApps, systemImage: Symbol.plus.rawValue)
                 }
                 Button(action: removeSelection) {
-                    Label(.Settings.remove, systemImage: "minus")
+                    Label(.Settings.remove, systemImage: Symbol.minus.rawValue)
                 }
                 .disabled(!canRemoveSelection)
             }

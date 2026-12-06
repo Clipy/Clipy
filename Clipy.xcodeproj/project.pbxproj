@@ -21,6 +21,8 @@
 		C521A0D130D3000100000001 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C521A0D130D3000100000002 /* AppLanguage.swift */; };
 		C522FB952FCBD6AA00E61800 /* PasteboardAvailableType.swift in Sources */ = {isa = PBXBuildFile; fileRef = C522FB942FCBD69A00E61800 /* PasteboardAvailableType.swift */; };
 		C522FB992FCC019100E61800 /* PasteboardAvailableTypeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C522FB982FCC019100E61800 /* PasteboardAvailableTypeTests.swift */; };
+		C522FB9A2FCC019100E61800 /* Symbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C522FB9B2FCC019100E61800 /* Symbol.swift */; };
+		C522FB9C2FCC019100E61800 /* SymbolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C522FB9D2FCC019100E61800 /* SymbolTests.swift */; };
 		C52D212A301D9718009D832A /* AppMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52D2129301D9717009D832A /* AppMigrator.swift */; };
 		C52D212C301D9746009D832A /* AppMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52D212B301D9742009D832A /* AppMigration.swift */; };
 		C52D2133301DB500009D832A /* AppMigratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52D2134301DB500009D832A /* AppMigratorTests.swift */; };
@@ -197,6 +199,8 @@
 		C521A0D130D3000100000002 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		C522FB942FCBD69A00E61800 /* PasteboardAvailableType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardAvailableType.swift; sourceTree = "<group>"; };
 		C522FB982FCC019100E61800 /* PasteboardAvailableTypeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardAvailableTypeTests.swift; sourceTree = "<group>"; };
+		C522FB9B2FCC019100E61800 /* Symbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Symbol.swift; sourceTree = "<group>"; };
+		C522FB9D2FCC019100E61800 /* SymbolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SymbolTests.swift; sourceTree = "<group>"; };
 		C52D2129301D9717009D832A /* AppMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMigrator.swift; sourceTree = "<group>"; };
 		C52D212B301D9742009D832A /* AppMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMigration.swift; sourceTree = "<group>"; };
 		C52D2134301DB500009D832A /* AppMigratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMigratorTests.swift; sourceTree = "<group>"; };
@@ -548,6 +552,7 @@
 			isa = PBXGroup;
 			children = (
 				C522FB982FCC019100E61800 /* PasteboardAvailableTypeTests.swift */,
+				C522FB9D2FCC019100E61800 /* SymbolTests.swift */,
 				C5A900053035000100000001 /* PasteboardTypeSettingsTests.swift */,
 				C571000B2FCEB03000C8F965 /* PasteboardContentTests.swift */,
 			);
@@ -750,6 +755,7 @@
 				FA1DB4CC1DDCB479007F95C8 /* ApplicationInformation.swift */,
 				C57100062FCEB02000C8F965 /* PasteboardContent.swift */,
 				C522FB942FCBD69A00E61800 /* PasteboardAvailableType.swift */,
+				C522FB9B2FCC019100E61800 /* Symbol.swift */,
 				C5A900033035000100000001 /* PasteboardTypeSettings.swift */,
 				C5700B3E2FC40ABF00C8F965 /* DraggedData.swift */,
 				C5700B3F2FC40ABF00C8F965 /* SnippetFolderDetail.swift */,
@@ -1102,6 +1108,7 @@
 				C567A89F3026E9390070292B /* UserDefaultsCodableMigration.swift in Sources */,
 				C52D212C301D9746009D832A /* AppMigration.swift in Sources */,
 				C522FB952FCBD6AA00E61800 /* PasteboardAvailableType.swift in Sources */,
+				C522FB9A2FCC019100E61800 /* Symbol.swift in Sources */,
 				C5A900043035000100000001 /* PasteboardTypeSettings.swift in Sources */,
 				C5700B462FC40BBF00C8F965 /* SnippetRepository.swift in Sources */,
 				C599B2323015B12600F563A6 /* Sparkle.swift in Sources */,
@@ -1179,6 +1186,7 @@
 				C57100052FCEB01000C8F965 /* PasteboardHistoryRepositoryTests.swift in Sources */,
 				C50767032FDA7B52004EF448 /* SQLiteDataDatabase+TriggerTests.swift in Sources */,
 				C522FB992FCC019100E61800 /* PasteboardAvailableTypeTests.swift in Sources */,
+				C522FB9C2FCC019100E61800 /* SymbolTests.swift in Sources */,
 				C5A900063035000100000001 /* PasteboardTypeSettingsTests.swift in Sources */,
 				C57100012FCAE00000C8F965 /* SnippetRepositoryTests.swift in Sources */,
 			);
