@@ -27,7 +27,7 @@ struct AlternativeMenuSearchBar: View {
                 if state.isSearching {
                     ProgressView().controlSize(.small)
                 } else {
-                    Image(systemName: "magnifyingglass")
+                    Image(systemName: Symbol.magnifyingglass.rawValue)
                         // AppKit places the search symbol just below the field's center.
                         .offset(y: 1)
                 }
@@ -48,7 +48,7 @@ struct AlternativeMenuSearchBar: View {
                     state.text = ""
                     isFocused = true
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: Symbol.xmarkCircleFill.rawValue)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)

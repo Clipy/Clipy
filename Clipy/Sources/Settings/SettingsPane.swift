@@ -32,24 +32,24 @@ enum SettingsPane: String, CaseIterable {
         }
     }
 
-    private var symbol: String {
+    private var symbol: Symbol {
         switch self {
         case .general:
-            "gearshape"
+            .gearshape
         case .menu:
-            "filemenu.and.selection"
+            .fileMenuAndSelection
         case .clipboardType:
-            "doc.on.clipboard"
+            .docOnClipboard
         case .excludedApplications:
-            "nosign"
+            .nosign
         case .shortcuts:
-            "keyboard"
+            .keyboard
         case .updates:
-            "arrow.triangle.2.circlepath"
+            .arrowTriangle2Circlepath
         case .beta:
-            "testtube.2"
+            .testTube2
         case .donate:
-            "cup.and.saucer"
+            .cupAndSaucer
         }
     }
 
@@ -58,7 +58,7 @@ enum SettingsPane: String, CaseIterable {
         Settings.Pane(
             identifier: Settings.PaneIdentifier(rawValue),
             title: title,
-            toolbarIcon: NSImage(systemSymbolName: symbol, accessibilityDescription: title)!
+            toolbarIcon: NSImage(systemSymbolName: symbol.rawValue, accessibilityDescription: title)!
         ) {
             SettingsScrollView {
                 content
