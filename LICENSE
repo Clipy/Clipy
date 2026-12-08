@@ -19,3 +19,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+SF Symbols artwork
+
+The MIT License above does not apply to the symbol artwork in
+Clipy/Resources/Assets.xcassets/SFSymbols/.
+
+These assets incorporate Apple SF Symbols and are subject to the
+Software License Agreement for the Apple SF Symbols App. The agreement
+is included in the SF Symbols installer, available from Apple at
+https://developer.apple.com/sf-symbols/
