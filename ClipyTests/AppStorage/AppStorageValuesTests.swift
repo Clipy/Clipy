@@ -10,6 +10,7 @@
 //  Copyright © 2015-2026 Clipy Project.
 //
 
+import Dependencies
 import DependenciesTestSupport
 import Sharing
 import Testing
@@ -120,6 +121,13 @@ struct AppStorageValuesTests {
         @Shared(.pasteboardTypeSettings) var pasteboardTypeSettings
 
         #expect(PasteboardAvailableType.allCases.allSatisfy { pasteboardTypeSettings[$0] })
+    }
+
+    @Test
+    func followsSystemAppearanceByDefault() {
+        @Shared(.appearance) var appearance
+
+        #expect(appearance == .system)
     }
 
     @Test

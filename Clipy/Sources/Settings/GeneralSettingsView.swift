@@ -19,6 +19,8 @@ struct GeneralSettingsView: View {
     private var historyClearInterval
     @Shared(.statusItemDisplayMode)
     private var statusItemDisplayMode
+    @Shared(.appearance)
+    private var appearance
     @Shared(.collectsCrashReports)
     private var collectsCrashReports
 
@@ -81,7 +83,7 @@ struct GeneralSettingsView: View {
                     .settingDescription()
             }
 
-            SettingsSection(title: .Settings.menuBarIcon, bottomDivider: true) {
+            SettingsSection(title: .Settings.menuBarIcon) {
                 Picker(
                     .Settings.menuBarIcon,
                     selection: Binding($statusItemDisplayMode)
@@ -94,6 +96,22 @@ struct GeneralSettingsView: View {
                         .tag(2)
                     Text(.Settings.hidden)
                         .tag(0)
+                }
+                .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
+            }
+
+            SettingsSection(title: .Settings.appearance, bottomDivider: true) {
+                Picker(
+                    .Settings.appearance,
+                    selection: Binding($appearance)
+                ) {
+                    Text(.Settings.followSystem)
+                        .tag(Appearance.system)
+                    Text(.Settings.light)
+                        .tag(Appearance.light)
+                    Text(.Settings.dark)
+                        .tag(Appearance.dark)
                 }
                 .labelsHidden()
                 .fixedSize(horizontal: true, vertical: false)

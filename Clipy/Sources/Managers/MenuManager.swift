@@ -38,6 +38,8 @@ final class MenuManager: NSObject {
     private var cancellables: Set<AnyCancellable> = []
     private var snippetFolderDetails = [SnippetFolderDetail]()
 
+    @Shared(.appearance)
+    private var appearance
     @Shared(.reordersClipsAfterPasting)
     private var reordersClipsAfterPasting
     @Shared(.showsClearHistoryMenuItem)
@@ -112,6 +114,10 @@ extension MenuManager {
 private extension MenuManager {
     @MainActor
     func bind() {
+        $appearance.changes()
+            .receive(on: UIScheduler.shared)
+            .sink { [weak self] appearance in self?.statusBarItem.menu?.appearance = appearance.nsAppearance }
+            .store(in: &cancellables)
         pasteboardHistoryRepository.observeHistories()
             .receive(on: mainQueue)
             .sink { [weak self] _ in self?.updateMenus() }
@@ -168,6 +174,7 @@ extension MenuManager {
             histories: histories,
             folders: snippetFolderDetails
         )
+        main.appearance = appearance.nsAppearance
         preparedMenus = [
             .main: main,
             .history: nativeBuilder.makeHistoryMenu(details: histories),

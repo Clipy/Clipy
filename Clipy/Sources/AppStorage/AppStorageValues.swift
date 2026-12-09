@@ -197,6 +197,12 @@ extension SharedKey where Self == AppStorageKey<HistoryClearInterval>.Default {
     }
 }
 
+extension SharedKey where Self == AppStorageKey<Appearance>.Default {
+    static var appearance: Self {
+        Self[.appStorage(AppStorageKeys.appearance.rawValue), default: .system]
+    }
+}
+
 extension SharedKey where Self == AppStorageKey<KeyCombo?>.Default {
     static var mainKeyCombo: Self {
         Self[

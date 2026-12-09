@@ -149,6 +149,15 @@ extension AppDelegate: NSApplicationDelegate {
         open(destination)
     }
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        guard !isTesting else { return }
+
+        Shared(.appearance).changes(includingInitialValue: true)
+            .receive(on: UIScheduler.shared)
+            .sink { NSApp.appearance = $0.nsAppearance }
+            .store(in: &cancellables)
+    }
+
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         guard !isTesting else { return }
 
