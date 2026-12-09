@@ -471,6 +471,53 @@
         }
       }
     },
+    "Changes take effect the next time Clipy launches." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen werden beim nächsten Start von Clipy wirksam."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغییرات در راه‌اندازی بعدی Clipy اعمال می‌شوند."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modifiche avranno effetto al prossimo avvio di Clipy."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更は、次回のClipy起動時に反映されます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As alterações entram em vigor na próxima vez que o Clipy for iniciado."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни набудуть чинності після перезапуску Clipy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改将在下次启动 Clipy 时生效。"
+          }
+        }
+      }
+    },
     "Changes take effect the next time Clipy launches. Usage logs do not include personal information or copied content." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3710,6 +3757,11 @@
           }
         }
       }
+    },
+    "Preferred language:" : {
+      "comment" : "Keep this label in English so people can find the language picker in any localization.",
+      "extractionState" : "manual",
+      "shouldTranslate" : false
     },
     "Previews:" : {
       "extractionState" : "manual",

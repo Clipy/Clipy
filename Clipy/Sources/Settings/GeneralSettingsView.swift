@@ -101,13 +101,14 @@ struct GeneralSettingsView: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
 
-            SettingsSection(title: .Settings.appearance, bottomDivider: true) {
+            SettingsSection(title: .Settings.appearance) {
                 Picker(
                     .Settings.appearance,
                     selection: Binding($appearance)
                 ) {
                     Text(.Settings.followSystem)
                         .tag(Appearance.system)
+                    Divider()
                     Text(.Settings.light)
                         .tag(Appearance.light)
                     Text(.Settings.dark)
@@ -115,6 +116,12 @@ struct GeneralSettingsView: View {
                 }
                 .labelsHidden()
                 .fixedSize(horizontal: true, vertical: false)
+            }
+
+            SettingsSection(title: .Settings.preferredLanguage, bottomDivider: true) {
+                PreferredLanguagePicker()
+                Text(.Settings.changesTakeEffectTheNextTimeClipyLaunches)
+                    .settingDescription()
             }
 
             SettingsSection(title: .Settings.diagnostics) {
@@ -125,6 +132,38 @@ struct GeneralSettingsView: View {
                 Text(.Settings.changesTakeEffectTheNextTimeClipyLaunchesUsageLogsDoNotIncludePersonalInformationOrCopiedContent)
                     .settingDescription()
             }
+        }
+    }
+}
+
+private struct PreferredLanguagePicker: View {
+    private let appLanguage = AppLanguage()
+    @State private var selection: String?
+
+    var body: some View {
+        Picker(
+            .Settings.preferredLanguage,
+            selection: Binding(
+                get: { selection },
+                set: { language in
+                    appLanguage.selectedLanguage = language
+                    selection = language
+                }
+            )
+        ) {
+            Text(.Settings.followSystem)
+                .tag(String?.none)
+            Divider()
+            ForEach(AppLanguage.supportedLanguages, id: \.self) { language in
+                Text(verbatim: AppLanguage.displayName(for: language))
+                    .tag(language)
+            }
+        }
+        .labelsHidden()
+        .fixedSize(horizontal: true, vertical: false)
+        .onAppear { selection = appLanguage.selectedLanguage }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            selection = appLanguage.selectedLanguage
         }
     }
 }
