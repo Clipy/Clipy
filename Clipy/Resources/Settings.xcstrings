@@ -1959,7 +1959,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "履歴を書き出す…"
+            "value" : "履歴をエクスポート…"
           }
         },
         "pt-BR" : {
@@ -2341,7 +2341,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "履歴を読み込みました"
+            "value" : "履歴をインポートしました"
           }
         },
         "pt-BR" : {
@@ -2535,7 +2535,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テキストの履歴を XML ファイルに書き出します。画像やファイルは含まれません。読み込み時、すでにある履歴はスキップされます。"
+            "value" : "テキストの履歴を XML ファイルにエクスポートします。画像やファイルは含まれません。インポート時、すでにある履歴はスキップされます。"
           }
         },
         "pt-BR" : {
@@ -2776,7 +2776,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "履歴を読み込む…"
+            "value" : "履歴をインポート…"
           }
         },
         "pt-BR" : {
@@ -5309,7 +5309,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "履歴を読み込めませんでした"
+            "value" : "履歴をインポートできませんでした"
           }
         },
         "pt-BR" : {
