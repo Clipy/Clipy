@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F91205EE93C9D31D385F5A14 /* PasteboardHistoryTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 993AFDC52F09D1BB71A94D00 /* PasteboardHistoryTransfer.swift */; };
+		2F274B5AE9E72F7EA4DAD5C0 /* PasteboardHistoryTransferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 150D135EE727C390B02FD93E /* PasteboardHistoryTransferTests.swift */; };
 		18BEECEE03EB48DA8046CE39 /* MenuSearchScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE6DE532F23946A186321038 /* MenuSearchScope.swift */; };
 		3CF59853A5DC43C499D09C01 /* SettingsScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82DC78C62401491B956E0499 /* SettingsScrollView.swift */; };
 		8AA4F6ACDD775CF0C29E69F3 /* MenuSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA8B8CBCA2A18E704175716 /* MenuSettingsView.swift */; };
@@ -161,6 +163,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		993AFDC52F09D1BB71A94D00 /* PasteboardHistoryTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardHistoryTransfer.swift; sourceTree = "<group>"; };
+		150D135EE727C390B02FD93E /* PasteboardHistoryTransferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardHistoryTransferTests.swift; sourceTree = "<group>"; };
 		06C40C3662B1685B37D32C9E /* UpdateSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSettingsView.swift; sourceTree = "<group>"; };
 		1D69CAC28579C30FFD32BC54 /* ShortcutRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutRecorder.swift; sourceTree = "<group>"; };
 		22E5C2EB7E570E8AB6E6EF2D /* BetaSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetaSettingsView.swift; sourceTree = "<group>"; };
@@ -661,6 +665,7 @@
 			isa = PBXGroup;
 			children = (
 				FA0D5CE71DDCC61600AC9052 /* ClipService.swift */,
+				993AFDC52F09D1BB71A94D00 /* PasteboardHistoryTransfer.swift */,
 				FAE911B81DE045E2008A4BEC /* HotKeyService.swift */,
 				FAC0DCF01DE576F300309C49 /* PasteService.swift */,
 			);
@@ -844,6 +849,7 @@
 				C571000C2FCEB03000C8F965 /* Models */,
 				C5700B4F2FC5C8C800C8F965 /* Repositories */,
 				FA08EDF71D1FED7D000D1D13 /* HotKeyServiceTests.swift */,
+				150D135EE727C390B02FD93E /* PasteboardHistoryTransferTests.swift */,
 				FA6167931D3ACCB90049FA14 /* DraggedDataTests.swift */,
 				FAC43DDC1B35D8B100C06102 /* Supporting Files */,
 			);
@@ -1094,6 +1100,7 @@
 				C5E8EE6A2FFA2A5600270F1F /* SnippetExtensions.swift in Sources */,
 				FA1DB4B91DDCB452007F95C8 /* NSMenuItemExtensions.swift in Sources */,
 				FA0D5CE81DDCC61600AC9052 /* ClipService.swift in Sources */,
+				F91205EE93C9D31D385F5A14 /* PasteboardHistoryTransfer.swift in Sources */,
 				C5CC3FD430392F7000875CFE /* DeviceIdentifier.swift in Sources */,
 				C5F1AD0130190005AA110001 /* TextRecognizer.swift in Sources */,
 				FA1DB4C91DDCB460007F95C8 /* MenuManager.swift in Sources */,
@@ -1152,6 +1159,7 @@
 				C5348FB130008FE4008DFEB3 /* WaitUntil.swift in Sources */,
 				C567A8A23026E9510070292B /* UserDefaultsCodableMigrationTests.swift in Sources */,
 				FA08EDF81D1FED7D000D1D13 /* HotKeyServiceTests.swift in Sources */,
+				2F274B5AE9E72F7EA4DAD5C0 /* PasteboardHistoryTransferTests.swift in Sources */,
 				C5F1AD0430190005AA110004 /* TextRecognizerTests.swift in Sources */,
 				FA6167941D3ACCB90049FA14 /* DraggedDataTests.swift in Sources */,
 				C571000A2FCEB03000C8F965 /* PasteboardContentTests.swift in Sources */,

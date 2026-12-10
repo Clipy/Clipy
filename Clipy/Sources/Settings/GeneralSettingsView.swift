@@ -1,6 +1,8 @@
+import Dependencies
 import Settings
 import Sharing
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct GeneralSettingsView: View {
     @Shared(.isLaunchAtLogin)
@@ -80,6 +82,12 @@ struct GeneralSettingsView: View {
                 .padding(.leading, 20)
                 .disabled(!clearsHistoryPeriodically)
                 Text(.Settings.historyClearIntervalDescription)
+                    .settingDescription()
+            }
+
+            SettingsSection(title: .Settings.historyBackup, bottomDivider: true) {
+                HistoryBackupButtons()
+                Text(.Settings.historyBackupDescription)
                     .settingDescription()
             }
 
@@ -165,5 +173,53 @@ private struct PreferredLanguagePicker: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             selection = appLanguage.selectedLanguage
         }
+    }
+}
+
+private struct HistoryBackupButtons: View {
+    @Dependency(\.pasteboardHistoryTransfer)
+    private var pasteboardHistoryTransfer
+
+    var body: some View {
+        HStack {
+            Button(.Settings.exportHistory, action: exportHistory)
+            Button(.Settings.importHistory, action: importHistory)
+        }
+    }
+
+    private func exportHistory() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.xml]
+        panel.allowsOtherFileTypes = false
+        panel.canSelectHiddenExtension = true
+        panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory())
+        panel.nameFieldStringValue = "clipy_history"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        do {
+            try pasteboardHistoryTransfer.exportData().write(to: url, options: .atomic)
+        } catch {
+            NSSound.beep()
+        }
+    }
+
+    private func importHistory() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.xml]
+        panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory())
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        let alert = NSAlert()
+        do {
+            let data = try Data(contentsOf: url)
+            try pasteboardHistoryTransfer.importData(data)
+            alert.messageText = String(localized: .Settings.historyImported)
+        } catch {
+            alert.alertStyle = .warning
+            alert.messageText = String(localized: .Settings.unableToImportHistory)
+            alert.informativeText = String(localized: .Settings.historyImportFailedDescription)
+        }
+        alert.runModal()
     }
 }
