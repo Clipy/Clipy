@@ -92,28 +92,32 @@ struct PasteboardHistoryTransfer {
         let entries = try Self.parse(data)
         let fallbackBase = Int(now.timeIntervalSince1970) - entries.count
 
-        var importedCount = 0
+        var histories = [PasteboardHistoryInput]()
+        var importedHashes = Set<String>()
         for (index, entry) in entries.enumerated() {
             guard let content = PasteboardContent(string: entry.content), !content.isBlankText else { continue }
-            guard pasteboardHistoryRepository.fetchHistoryID(contentHash: content.hash) == nil else { continue }
+            guard !importedHashes.contains(content.hash),
+                  pasteboardHistoryRepository.fetchHistoryID(contentHash: content.hash) == nil else { continue }
 
             // The repository stores one timestamp for new histories, so use the one that matches the sort order.
             let timestamp = reordersClipsAfterPasting
                 ? entry.updateAt ?? entry.createdAt
                 : entry.createdAt ?? entry.updateAt
-            pasteboardHistoryRepository.save(
+            histories.append(PasteboardHistoryInput(
                 id: PasteboardHistory.ID(rawValue: uuid().uuidString),
                 content: content,
                 updateAt: timestamp ?? fallbackBase + index
-            )
-            importedCount += 1
+            ))
+            importedHashes.insert(content.hash)
         }
+        // Save in one transaction. Saving one by one makes observers, such as the menu, rebuild for every history.
+        pasteboardHistoryRepository.save(histories)
 
         pasteboardHistoryRepository.deleteOverflowingHistories(
             sortsByCreatedAt: !reordersClipsAfterPasting,
             maxHistorySize: maximumHistoryCount
         )
-        return importedCount
+        return histories.count
     }
 }
 

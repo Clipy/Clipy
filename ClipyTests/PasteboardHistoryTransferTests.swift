@@ -191,6 +191,23 @@ struct PasteboardHistoryTransferTests {
         #expect(titles() == ["Newest", "Middle"])
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func importNotifiesObserversOnce() async throws {
+        setSettings(maximumHistoryCount: 100)
+        var counts = [Int]()
+        let cancellable = repository.observeHistories().sink { counts.append($0.count) }
+        defer { _ = cancellable }
+        try await waitUntil { !counts.isEmpty }
+        let xml = "<histories>" + (1...50).map { "<history><content>Item \($0)</content></history>" }.joined() + "</histories>"
+
+        try transfer.importData(Data(xml.utf8))
+        try await waitUntil { counts.last == 50 }
+
+        // One change for the saved histories, and at most one more for deleting histories over the limit.
+        #expect(counts.count <= 3)
+        #expect(!counts.dropFirst().contains { $0 != 50 })
+    }
+
     @Test
     func importedHistoryCanBePasted() throws {
         try transfer.importData(Data("<histories><history><content>Hello</content></history></histories>".utf8))
