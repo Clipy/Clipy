@@ -90,10 +90,10 @@ struct PasteboardContent: Equatable {
         }
     }
     var imageData: Data? {
-        if let imageFileURL {
-            return try? Data(contentsOf: imageFileURL)
-        }
-        return storedImageData
+        // Finder can include a file icon as PNG or TIFF alongside a file reference.
+        guard types.contains(where: \.isFileReference) else { return storedImageData }
+        guard let imageFileURL else { return nil }
+        return try? Data(contentsOf: imageFileURL)
     }
     var pasteboardItems: [NSPasteboardItem] {
         var countsByType: [NSPasteboard.PasteboardType: Int] = [:]
@@ -178,9 +178,10 @@ private extension PasteboardContent {
     }
 
     var imageFileURL: URL? {
-        assets.filter { $0.type == .fileURL }
+        let fileURLs = assets.filter { $0.type == .fileURL }
             .compactMap { URL(dataRepresentation: $0.data, relativeTo: nil) }
-            .first { ["jpg", "jpeg", "png", "bmp", "tiff"].contains($0.pathExtension.lowercased()) }
+            .filter(\.isFileURL)
+        return fileURLs.first { ["jpg", "jpeg", "png", "bmp", "tiff"].contains($0.pathExtension.lowercased()) }
     }
 
     func data(for type: NSPasteboard.PasteboardType) -> Data? {

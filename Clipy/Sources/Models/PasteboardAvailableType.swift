@@ -88,6 +88,10 @@ extension PasteboardAvailableType {
 }
 
 extension NSPasteboard.PasteboardType {
+    var isFileReference: Bool {
+        self == .fileURL || self == .deprecatedFilenames
+    }
+
     var availableType: PasteboardAvailableType? {
         switch self {
         case .string, .deprecatedString:
@@ -143,10 +147,6 @@ private extension NSPasteboard.PasteboardType {
         default:
             return false
         }
-    }
-
-    var isFileReference: Bool {
-        self == .fileURL || self == .deprecatedFilenames
     }
 }
 
