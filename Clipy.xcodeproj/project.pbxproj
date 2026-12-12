@@ -1481,7 +1481,7 @@
 			repositoryURL = "https://github.com/apple/swift-collections.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 1.7.6;
+				minimumVersion = 1.7.7;
 			};
 		};
 		C567A88E3026DF030070292B /* XCRemoteSwiftPackageReference "swift-sharing" */ = {
