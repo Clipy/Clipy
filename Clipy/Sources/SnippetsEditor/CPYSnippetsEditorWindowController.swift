@@ -161,22 +161,10 @@ extension CPYSnippetsEditorWindowController {
 
         let fileURLs = panel.urls
         guard let url = fileURLs.first else { return }
-        guard let data = try? Data(contentsOf: url) else { return }
 
         do {
-            var options = AEXMLOptions()
-            options.parserSettings.shouldTrimWhitespace = false
-            let xmlDocument = try AEXMLDocument(xml: data, options: options)
-            let folders = xmlDocument[XML.rootElement]
-                .children
-                .map { folderElement in
-                    let title = folderElement[XML.titleElement].value ?? "untitled folder"
-                    let snippets = folderElement[XML.snippetsElement][XML.snippetElement]
-                        .all?
-                        .map { (title: $0[XML.titleElement].value ?? "untitled snippet", content: $0[XML.contentElement].value ?? "") } ?? []
-                    return (title: title, snippets: snippets)
-                }
-            guard let folderDetails = snippetRepository.insertFolders(folders) else {
+            let file = try SnippetsXMLFile(contentsOf: url)
+            guard let folderDetails = snippetRepository.insertFolders(file.folders) else {
                 NSSound.beep()
                 return
             }

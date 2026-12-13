@@ -22,7 +22,7 @@ protocol SnippetRepositoryProtocol {
     func searchSnippets(query: String, folderID: SnippetFolder.ID?, limit: Int) -> [SnippetSearchResult]
 
     func insertFolder() -> SnippetFolder?
-    func insertFolders(_ folders: [(title: String, snippets: [(title: String, content: String)])]) -> [SnippetFolderDetail]?
+    func insertFolders(_ folders: [SnippetsXMLFile.XMLFolder]) -> [SnippetFolderDetail]?
     func updateFolderTitle(_ id: SnippetFolder.ID, title: String)
     func updateFolderIsEnabled(_ id: SnippetFolder.ID, isEnabled: Bool)
     func updateFolderIndexes(_ folderIDs: [SnippetFolder.ID])
@@ -149,23 +149,23 @@ final class SnippetRepository: SnippetRepositoryProtocol {
         }
     }
 
-    func insertFolders(_ folders: [(title: String, snippets: [(title: String, content: String)])]) -> [SnippetFolderDetail]? {
+    func insertFolders(_ folders: [SnippetsXMLFile.XMLFolder]) -> [SnippetFolderDetail]? {
         withErrorReporting {
             try database.write { database in
                 let lastIndex = try SnippetFolder.order { $0.index.desc() }
                     .select { $0.index }
                     .fetchOne(database) ?? -1
                 var details = [SnippetFolderDetail]()
-                try folders.enumerated().forEach { index, folders in
-                    let folder = SnippetFolder.Draft(
-                        title: folders.title,
+                try folders.enumerated().forEach { index, folder in
+                    let draft = SnippetFolder.Draft(
+                        title: folder.title,
                         index: lastIndex + index + 1,
                         isEnabled: true
                     )
-                    guard let insertedFolder = try SnippetFolder.insert(values: { folder }).returning(\.self).fetchOne(database) else {
+                    guard let insertedFolder = try SnippetFolder.insert(values: { draft }).returning(\.self).fetchOne(database) else {
                         return
                     }
-                    let snippets = folders.snippets.enumerated().map { snippetIndex, snippet in
+                    let snippets = folder.snippets.enumerated().map { snippetIndex, snippet in
                         Snippet.Draft(
                             folderID: insertedFolder.id,
                             title: snippet.title,
