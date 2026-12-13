@@ -702,7 +702,7 @@
 				C50D1A013021000100000005 /* Formatters */,
 				FA0D5CE61DDCC5D000AC9052 /* Services */,
 				AD1B91DD401D4ABD966EF5E0 /* Settings */,
-				FA1DB50C1DDCB4C0007F95C8 /* Snippets */,
+				FA1DB50C1DDCB4C0007F95C8 /* SnippetsEditor */,
 				FA1DB4DB1DDCB49C007F95C8 /* Views */,
 				FA1DB4CB1DDCB479007F95C8 /* Models */,
 				FC12098A36B73A0000000090 /* Menus */,
@@ -802,13 +802,13 @@
 			path = TextViews;
 			sourceTree = "<group>";
 		};
-		FA1DB50C1DDCB4C0007F95C8 /* Snippets */ = {
+		FA1DB50C1DDCB4C0007F95C8 /* SnippetsEditor */ = {
 			isa = PBXGroup;
 			children = (
 				FA1DB50D1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift */,
 				FA1DB50F1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.xib */,
 			);
-			path = Snippets;
+			path = SnippetsEditor;
 			sourceTree = "<group>";
 		};
 		FAC43DBD1B35D8B100C06102 = {

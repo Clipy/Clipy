@@ -14,6 +14,6 @@ The files to be localized are as follows.
 - Localizable.strings ( `Clipy/Resources/#{language_name}.lproj/Localizable.strings` )
 - Preferences ( `Clipy/Sources/Preferences/#{language_name}.lproj/*.strings` )
 - PreferencesPanels ( `Clipy/Sources/Preferences/Panels/#{language_name}.lproj/*.strings` )
-- SnippetsEditor ( `Clipy/Sources/Snippets/#{language_name}.lproj/*.strings` )
+- SnippetsEditor ( `Clipy/Sources/SnippetsEditor/#{language_name}.lproj/*.strings` )
 
 **English localization only, please edit `.xib` files directly**
