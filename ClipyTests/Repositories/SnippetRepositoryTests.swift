@@ -67,7 +67,7 @@ struct SnippetRepositoryTests {
         #expect(repository.fetchFolderDetails().isEmpty)
 
         let folder = try #require(repository.insertFolder())
-        #expect(folder.title == "untitled folder")
+        #expect(folder.title == SnippetFolder.defaultTitle)
         #expect(folder.index == 0)
         #expect(folder.isEnabled)
 
@@ -76,7 +76,7 @@ struct SnippetRepositoryTests {
 
         let snippet = try #require(repository.insertSnippet(to: folder.id))
         #expect(snippet.folderID == folder.id)
-        #expect(snippet.title == "untitled snippet")
+        #expect(snippet.title == Snippet.defaultTitle)
         #expect(snippet.content == "")
         #expect(snippet.index == 0)
         #expect(snippet.isEnabled)
@@ -87,7 +87,7 @@ struct SnippetRepositoryTests {
 
         let snippet2 = try #require(repository.insertSnippet(to: folder.id))
         #expect(snippet2.folderID == folder.id)
-        #expect(snippet2.title == "untitled snippet")
+        #expect(snippet2.title == Snippet.defaultTitle)
         #expect(snippet2.content == "")
         #expect(snippet2.index == 1)
         #expect(snippet2.isEnabled)
@@ -97,7 +97,7 @@ struct SnippetRepositoryTests {
         #expect(repository.fetchSnippet(id: snippet2.id) == snippet2)
 
         let folder2 = try #require(repository.insertFolder())
-        #expect(folder2.title == "untitled folder")
+        #expect(folder2.title == SnippetFolder.defaultTitle)
         #expect(folder2.index == 1)
         #expect(folder2.isEnabled)
 

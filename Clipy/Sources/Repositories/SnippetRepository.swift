@@ -140,7 +140,7 @@ final class SnippetRepository: SnippetRepositoryProtocol {
                     .select { $0.index }
                     .fetchOne(database) ?? -1
                 let folder = SnippetFolder.Draft(
-                    title: "untitled folder",
+                    title: SnippetFolder.defaultTitle,
                     index: lastIndex + 1,
                     isEnabled: true
                 )
@@ -239,7 +239,7 @@ final class SnippetRepository: SnippetRepositoryProtocol {
                     .fetchOne(database) ?? -1
                 let snippet = Snippet.Draft(
                     folderID: id,
-                    title: "untitled snippet",
+                    title: Snippet.defaultTitle,
                     content: "",
                     index: lastIndex + 1,
                     isEnabled: true
