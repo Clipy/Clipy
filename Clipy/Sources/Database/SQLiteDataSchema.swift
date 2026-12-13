@@ -79,9 +79,9 @@ struct SnippetFolder: Identifiable, Equatable {
 
     @Column(primaryKey: true)
     let id: ID
-    let title: String
-    let index: Int
-    let isEnabled: Bool
+    var title: String
+    var index: Int
+    var isEnabled: Bool
 }
 
 @Table
@@ -96,11 +96,11 @@ struct Snippet: Identifiable, Equatable {
 
     @Column(primaryKey: true)
     let id: ID
-    let folderID: SnippetFolder.ID
-    let title: String
-    let content: String
-    let index: Int
-    let isEnabled: Bool
+    var folderID: SnippetFolder.ID
+    var title: String
+    var content: String
+    var index: Int
+    var isEnabled: Bool
 }
 
 @Table
