@@ -49,7 +49,7 @@ final class CPYSnippetsEditorWindowController: NSWindowController {
     @IBOutlet private weak var outlineView: NSOutlineView! {
         didSet {
             // Enable Drag and Drop
-            outlineView.registerForDraggedTypes([DraggedData.pasteboardType])
+            outlineView.registerForDraggedTypes([SnippetsEditorDraggedData.pasteboardType])
         }
     }
 
@@ -279,28 +279,17 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
 
     // MARK: - Drag and Drop
     func outlineView(_ outlineView: NSOutlineView, pasteboardWriterForItem item: Any) -> NSPasteboardWriting? {
-        let pasteboardItem = NSPasteboardItem()
-        if let folder = item as? EditorSnippetFolder, let index = folders.firstIndex(where: { $0.id == folder.id }) {
-            let draggedData = DraggedData(type: .folder, folderID: folder.id, snippetID: nil, index: index)
-            guard let data = try? NSKeyedArchiver.archivedData(withRootObject: draggedData, requiringSecureCoding: true) else { return nil }
-            pasteboardItem.setData(data, forType: DraggedData.pasteboardType)
-        } else if let snippet = item as? EditorSnippet, let folder = outlineView.parent(forItem: snippet) as? EditorSnippetFolder {
-            guard let index = folder.snippets.firstIndex(where: { $0.id == snippet.id }) else { return nil }
-            let draggedData = DraggedData(type: .snippet, folderID: folder.id, snippetID: snippet.id, index: index)
-            guard let data = try? NSKeyedArchiver.archivedData(withRootObject: draggedData, requiringSecureCoding: true) else { return nil }
-            pasteboardItem.setData(data, forType: DraggedData.pasteboardType)
-        } else {
-            return nil
+        if let folder = item as? EditorSnippetFolder {
+            return SnippetsEditorDraggedData.folder(folder.id).makePasteboardItem()
         }
-        return pasteboardItem
+        guard let snippet = item as? EditorSnippet, let folder = outlineView.parent(forItem: snippet) as? EditorSnippetFolder else { return nil }
+        return SnippetsEditorDraggedData.snippet(snippet.id, folderID: folder.id).makePasteboardItem()
     }
 
     func outlineView(_ outlineView: NSOutlineView, validateDrop info: NSDraggingInfo, proposedItem item: Any?, proposedChildIndex index: Int) -> NSDragOperation {
-        let pasteboard = info.draggingPasteboard
-        guard let data = pasteboard.data(forType: DraggedData.pasteboardType) else { return NSDragOperation() }
-        guard let draggedData = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: [DraggedData.self, NSUUID.self], from: data) as? DraggedData else { return NSDragOperation() }
+        guard let draggedData = SnippetsEditorDraggedData.read(from: info.draggingPasteboard) else { return [] }
 
-        switch draggedData.type {
+        switch draggedData {
         case .folder:
             if let targetFolder = item as? EditorSnippetFolder,
                let targetIndex = folders.firstIndex(where: { $0.id == targetFolder.id }) {
@@ -321,31 +310,32 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
     }
 
     func outlineView(_ outlineView: NSOutlineView, acceptDrop info: NSDraggingInfo, item: Any?, childIndex index: Int) -> Bool {
-        let pasteboard = info.draggingPasteboard
-        guard let data = pasteboard.data(forType: DraggedData.pasteboardType) else { return false }
-        guard let draggedData = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: [DraggedData.self, NSUUID.self], from: data) as? DraggedData else { return false }
+        guard let draggedData = SnippetsEditorDraggedData.read(from: info.draggingPasteboard) else { return false }
 
-        switch draggedData.type {
-        case .folder where index != draggedData.index && index >= 0:
-            guard let folder = folders.first(where: { $0.id == draggedData.folderID }) else { return false }
+        switch draggedData {
+        case .folder(let id):
+            guard let source = folders.firstIndex(where: { $0.id == id }),
+                  (0...folders.count).contains(index), index != source else { return false }
+            let folder = folders[source]
             folders.insert(folder, at: index)
-            let removedIndex = (index < draggedData.index) ? draggedData.index + 1 : draggedData.index
+            let removedIndex = (index < source) ? source + 1 : source
             folders.remove(at: removedIndex)
             snippetRepository.updateFolderIndexes(folders.map(\.id))
             outlineView.reloadData()
             outlineView.selectRowIndexes(IndexSet(integer: outlineView.row(forItem: folder)), byExtendingSelection: false)
             changeItemFocus()
             return true
-        case .snippet:
-            guard let fromFolder = folders.first(where: { $0.id == draggedData.folderID }) else { return false }
+        case let .snippet(id, folderID):
+            guard let fromFolder = folders.first(where: { $0.id == folderID }) else { return false }
             guard let toFolder = item as? EditorSnippetFolder else { return false }
-            guard let snippet = fromFolder.snippets.first(where: { $0.id == draggedData.snippetID }) else { return false }
+            guard let source = fromFolder.snippets.firstIndex(where: { $0.id == id }) else { return false }
+            let snippet = fromFolder.snippets[source]
 
-            if draggedData.folderID == toFolder.id {
-                guard index >= 0, index != draggedData.index else { return false }
+            if folderID == toFolder.id {
+                guard (0...fromFolder.snippets.count).contains(index), index != source else { return false }
                 // Move to same folder
                 fromFolder.snippets.insert(snippet, at: index)
-                let removedIndex = (index < draggedData.index) ? draggedData.index + 1 : draggedData.index
+                let removedIndex = (index < source) ? source + 1 : source
                 fromFolder.snippets.remove(at: removedIndex)
                 snippetRepository.updateSnippetIndexes(fromFolder.snippets.map(\.id))
                 outlineView.reloadData()
@@ -355,8 +345,9 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
             } else {
                 // Move to other folder
                 let index = max(0, index)
+                guard index <= toFolder.snippets.count else { return false }
                 toFolder.snippets.insert(snippet, at: index)
-                fromFolder.snippets.removeAll(where: { $0.id == snippet.id })
+                fromFolder.snippets.remove(at: source)
                 snippetRepository.moveSnippet(snippet.id, to: toFolder.id, snippetIDs: toFolder.snippets.map(\.id))
                 outlineView.reloadData()
                 outlineView.expandItem(toFolder)
@@ -364,8 +355,6 @@ extension CPYSnippetsEditorWindowController: NSOutlineViewDataSource {
                 changeItemFocus()
                 return true
             }
-        default:
-            return false
         }
     }
 }
