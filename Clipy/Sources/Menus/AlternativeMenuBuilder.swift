@@ -77,7 +77,7 @@ final class AlternativeMenuBuilder {
 private extension AlternativeMenuBuilder {
     func searchSymbolColumnWidth() -> CGFloat {
         let configuration = NSImage.SymbolConfiguration(pointSize: menuFont.pointSize, weight: .semibold, scale: .small)
-        return Set(PasteboardAvailableType.allCases.map(\.symbolName) + ["text.quote"])
+        return Set(PasteboardAvailableType.allCases.map(\.symbol) + [.textQuote])
             .compactMap { nativeBuilder.symbolImage($0, font: menuFont) }
             .map { image in
                 if #available(macOS 26, *) {

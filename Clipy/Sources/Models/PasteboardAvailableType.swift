@@ -69,25 +69,29 @@ enum PasteboardAvailableType: String, Equatable, CaseIterable {
 }
 
 extension PasteboardAvailableType {
-    var symbolName: String {
+    var symbol: Symbol {
         switch self {
         case .string, .rtf, .rtfd:
-            return "text.alignleft"
+            .textAlignLeft
         case .html:
-            return "chevron.left.forwardslash.chevron.right"
+            .chevronLeftForwardslashChevronRight
         case .pdf:
-            return "doc.text"
+            .docText
         case .filenames:
-            return "doc"
+            .doc
         case .url:
-            return "link"
+            .link
         case .tiff:
-            return "photo"
+            .photo
         }
     }
 }
 
 extension NSPasteboard.PasteboardType {
+    var isFileReference: Bool {
+        self == .fileURL || self == .deprecatedFilenames
+    }
+
     var availableType: PasteboardAvailableType? {
         switch self {
         case .string, .deprecatedString:
@@ -143,10 +147,6 @@ private extension NSPasteboard.PasteboardType {
         default:
             return false
         }
-    }
-
-    var isFileReference: Bool {
-        self == .fileURL || self == .deprecatedFilenames
     }
 }
 

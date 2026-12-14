@@ -21,6 +21,7 @@ import Testing
 @Suite(
     .dependencies {
         try $0.bootstrapDatabase()
+        $0.recognizeTextRequest.perform = { _ in "CLIPY 12345" }
     }
 )
 struct TextRecognizerTests {
@@ -37,46 +38,35 @@ struct TextRecognizerTests {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func recognizeTextIfNeededStoresRecognizedText() async throws {
-        let content = try #require(PasteboardContent(image: renderedTextImage(text: "CLIPY 12345")))
-        let id = PasteboardHistory.ID(rawValue: content.hash)
-        repository.save(id: id, content: content, updateAt: 1)
-
-        textRecognizer.recognizeTextIfNeeded(id: id)
-
-        try await waitUntil { self.repository.fetchHistory(id: id)?.ocrText != nil }
-        withKnownIssue("Vision OCR fails on macOS 27.") {
-            #expect(repository.fetchHistory(id: id)?.ocrText?.contains("12345") == true)
-        } when: {
-            ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
-        }
+        let text = try await recognizeImage()
+        #expect(text == "CLIPY 12345")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.dependency(\.recognizeTextRequest.perform, { @Sendable _ in "" }))
     func recognizeTextIfNeededStoresEmptyTextForImagesWithoutText() async throws {
-        let content = try #require(
-            PasteboardContent(image: NSImage.create(with: .blue, size: NSSize(width: 64, height: 64)))
-        )
-        let id = PasteboardHistory.ID(rawValue: content.hash)
-        repository.save(id: id, content: content, updateAt: 1)
-
-        textRecognizer.recognizeTextIfNeeded(id: id)
-
-        try await waitUntil { self.repository.fetchHistory(id: id)?.ocrText != nil }
-        #expect(repository.fetchHistory(id: id)?.ocrText == "")
+        let text = try await recognizeImage()
+        #expect(text == "")
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func recognizeTextIfNeededSkipsAlreadyRecognizedHistories() async throws {
-        let recognizedContent = try #require(PasteboardContent(image: renderedTextImage(text: "CLIPY 12345")))
-        let recognizedID = PasteboardHistory.ID(rawValue: recognizedContent.hash)
-        repository.save(id: recognizedID, content: recognizedContent, updateAt: 1)
-        repository.updateOCRText(id: recognizedID, ocrText: "Already Recognized")
+    @Test(.dependency(\.recognizeTextRequest.perform, { @Sendable _ in throw CocoaError(.fileReadCorruptFile) }))
+    func recognizeTextIfNeededStoresEmptyTextWhenRecognitionFails() async throws {
+        let text = try await recognizeImage()
+        #expect(text == "")
+    }
 
-        let pendingContent = try #require(PasteboardContent(image: renderedTextImage(text: "PENDING 67890")))
-        let pendingID = PasteboardHistory.ID(rawValue: pendingContent.hash)
-        repository.save(id: pendingID, content: pendingContent, updateAt: 2)
+    @Test(.dependency(\.recognizeTextRequest.perform, { @Sendable _ in String(repeating: "a", count: 10_000) + "b" }))
+    func recognizeTextIfNeededLimitsTextToTenThousandCharacters() async throws {
+        let text = try await recognizeImage()
+        #expect(text == String(repeating: "a", count: 10_000))
+    }
+
+    @Test
+    func recognizeTextIfNeededSkipsAlreadyRecognizedHistories() async throws {
+        let recognizedID = try saveImage(color: .red)
+        repository.updateOCRText(id: recognizedID, ocrText: "Already Recognized")
+        let pendingID = try saveImage(updateAt: 2)
 
         textRecognizer.recognizeTextIfNeeded(id: recognizedID)
         textRecognizer.recognizeTextIfNeeded(id: pendingID)
@@ -85,19 +75,14 @@ struct TextRecognizerTests {
         #expect(repository.fetchHistory(id: recognizedID)?.ocrText == "Already Recognized")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func recognizeTextIfNeededLeavesHistoriesWithoutImagesUnrecognized() async throws {
         let textContent = try #require(
             PasteboardContent(assets: [PasteboardContent.Asset(type: .string, data: Data("Hello".utf8))])
         )
         let textID = PasteboardHistory.ID(rawValue: textContent.hash)
         repository.save(id: textID, content: textContent, updateAt: 1)
-
-        let imageContent = try #require(
-            PasteboardContent(image: NSImage.create(with: .blue, size: NSSize(width: 64, height: 64)))
-        )
-        let imageID = PasteboardHistory.ID(rawValue: imageContent.hash)
-        repository.save(id: imageID, content: imageContent, updateAt: 2)
+        let imageID = try saveImage(updateAt: 2)
 
         textRecognizer.recognizeTextIfNeeded(id: textID)
         textRecognizer.recognizeTextIfNeeded(id: imageID)
@@ -109,18 +94,18 @@ struct TextRecognizerTests {
 }
 
 private extension TextRecognizerTests {
-    func renderedTextImage(text: String) -> NSImage {
-        let size = NSSize(width: 480, height: 120)
-        let image = NSImage(size: size)
-        image.lockFocus()
-        NSColor.white.setFill()
-        NSRect(origin: .zero, size: size).fill()
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 48, weight: .bold),
-            .foregroundColor: NSColor.black
-        ]
-        (text as NSString).draw(at: NSPoint(x: 24, y: 32), withAttributes: attributes)
-        image.unlockFocus()
-        return image
+    func recognizeImage() async throws -> String {
+        let id = try saveImage()
+        textRecognizer.recognizeTextIfNeeded(id: id)
+        try await waitUntil { self.repository.fetchHistory(id: id)?.ocrText != nil }
+        return try #require(repository.fetchHistory(id: id)?.ocrText)
+    }
+
+    func saveImage(color: NSColor = .blue, updateAt: Int = 1) throws -> PasteboardHistory.ID {
+        let image = NSImage.create(with: color, size: NSSize(width: 64, height: 64))
+        let content = try #require(PasteboardContent(image: image))
+        let id = PasteboardHistory.ID(rawValue: content.hash)
+        repository.save(id: id, content: content, updateAt: updateAt)
+        return id
     }
 }

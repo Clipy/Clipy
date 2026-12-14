@@ -67,7 +67,7 @@ struct SnippetRepositoryTests {
         #expect(repository.fetchFolderDetails().isEmpty)
 
         let folder = try #require(repository.insertFolder())
-        #expect(folder.title == "untitled folder")
+        #expect(folder.title == SnippetFolder.defaultTitle)
         #expect(folder.index == 0)
         #expect(folder.isEnabled)
 
@@ -76,7 +76,7 @@ struct SnippetRepositoryTests {
 
         let snippet = try #require(repository.insertSnippet(to: folder.id))
         #expect(snippet.folderID == folder.id)
-        #expect(snippet.title == "untitled snippet")
+        #expect(snippet.title == Snippet.defaultTitle)
         #expect(snippet.content == "")
         #expect(snippet.index == 0)
         #expect(snippet.isEnabled)
@@ -87,7 +87,7 @@ struct SnippetRepositoryTests {
 
         let snippet2 = try #require(repository.insertSnippet(to: folder.id))
         #expect(snippet2.folderID == folder.id)
-        #expect(snippet2.title == "untitled snippet")
+        #expect(snippet2.title == Snippet.defaultTitle)
         #expect(snippet2.content == "")
         #expect(snippet2.index == 1)
         #expect(snippet2.isEnabled)
@@ -97,7 +97,7 @@ struct SnippetRepositoryTests {
         #expect(repository.fetchSnippet(id: snippet2.id) == snippet2)
 
         let folder2 = try #require(repository.insertFolder())
-        #expect(folder2.title == "untitled folder")
+        #expect(folder2.title == SnippetFolder.defaultTitle)
         #expect(folder2.index == 1)
         #expect(folder2.isEnabled)
 
@@ -113,8 +113,8 @@ struct SnippetRepositoryTests {
     @Test
     func searchUsesNormalizedTitleContentAndFolderNames() throws {
         let details = try #require(repository.insertFolders([
-            (title: "か\u{3099}きく Folder \"OR\"", snippets: [
-                (title: "は\u{309A}ひふ GitHub", content: "Α\u{345}\u{301} 100%_ \"AND\" café")
+            .init(title: "か\u{3099}きく Folder \"OR\"", snippets: [
+                .init(title: "は\u{309A}ひふ GitHub", content: "Α\u{345}\u{301} 100%_ \"AND\" café")
             ])
         ]))
         let snippet = try #require(details.first?.snippets.first)
@@ -131,9 +131,9 @@ struct SnippetRepositoryTests {
     @Test(arguments: ["ma", "match"])
     func searchPrioritizesDirectMatchesBeforeFolderMatchesAndLimiting(query: String) throws {
         let details = try #require(repository.insertFolders([
-            (title: "Match first", snippets: [(title: "Match A", content: ""), (title: "B", content: "")]),
-            (title: "Second", snippets: [(title: "C", content: "Match"), (title: "Match D", content: "")]),
-            (title: "Match disabled", snippets: [(title: "Match E", content: "")])
+            .init(title: "Match first", snippets: [.init(title: "Match A", content: ""), .init(title: "B", content: "")]),
+            .init(title: "Second", snippets: [.init(title: "C", content: "Match"), .init(title: "Match D", content: "")]),
+            .init(title: "Match disabled", snippets: [.init(title: "Match E", content: "")])
         ]))
         let first = details[0], second = details[1], disabled = details[2]
         repository.updateFolderIsEnabled(disabled.folder.id, isEnabled: false)
@@ -153,9 +153,9 @@ struct SnippetRepositoryTests {
     @Test
     func searchRequiresEveryTermAcrossTitleContentAndFolderAndPrioritizesDirectMatches() throws {
         let details = try #require(repository.insertFolders([
-            (title: "Work GitHub token 42", snippets: [(title: "Saved", content: "Other")]),
-            (title: "Work", snippets: [(title: "GitHub", content: "TOKEN 42"), (title: "GitHub", content: "Missing")]),
-            (title: "Work disabled", snippets: [(title: "GitHub", content: "token 42")])
+            .init(title: "Work GitHub token 42", snippets: [.init(title: "Saved", content: "Other")]),
+            .init(title: "Work", snippets: [.init(title: "GitHub", content: "TOKEN 42"), .init(title: "GitHub", content: "Missing")]),
+            .init(title: "Work disabled", snippets: [.init(title: "GitHub", content: "token 42")])
         ]))
         repository.updateFolderIsEnabled(details[2].folder.id, isEnabled: false)
         let directID = details[1].snippets[0].id
@@ -172,12 +172,12 @@ struct SnippetRepositoryTests {
 
     @Test(arguments: ["ma", "match"])
     func searchKeepsTitleAndContentMatchesWhenFolderMatchesExceedTheLimit(query: String) throws {
-        let folderOnlySnippets = (0..<20).map { (title: "Saved \($0)", content: "Content") }
+        let folderOnlySnippets = (0..<20).map { SnippetsXMLFile.XMLSnippet(title: "Saved \($0)", content: "Content") }
         let details = try #require(repository.insertFolders([
-            (title: "Match folder", snippets: folderOnlySnippets),
-            (title: "Other folder", snippets: [
-                (title: "Match title", content: ""),
-                (title: "Saved text", content: "Match content")
+            .init(title: "Match folder", snippets: folderOnlySnippets),
+            .init(title: "Other folder", snippets: [
+                .init(title: "Match title", content: ""),
+                .init(title: "Saved text", content: "Match content")
             ])
         ]))
 
@@ -190,12 +190,12 @@ struct SnippetRepositoryTests {
     func insertFolders() throws {
         let inserted = try #require(
             repository.insertFolders([
-                (title: "Empty", snippets: []),
-                (
+                .init(title: "Empty", snippets: []),
+                .init(
                     title: "Filled",
                     snippets: [
-                        (title: "First", content: "one"),
-                        (title: "Second", content: "two")
+                        .init(title: "First", content: "one"),
+                        .init(title: "Second", content: "two")
                     ]
                 )
             ])
