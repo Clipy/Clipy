@@ -160,6 +160,7 @@
 		FC12098A36B73A0000000094 /* AlternativeMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC12098A36B73A0000000093 /* AlternativeMenuBuilder.swift */; };
 		FC1FB46E871A44D9B911B5FC /* SnippetsEditorOutlineCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98385BFDF7B3448284C3601C /* SnippetsEditorOutlineCell.swift */; };
 		FC67F161B362841689D6B78A /* ClipboardTypeSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3953EC7B9131A8084AE65BA5 /* ClipboardTypeSettingsView.swift */; };
+		FCD3CF02F49C4E6092DA996E /* SnippetsEditorOutlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C694DAC21CD643D58323C793 /* SnippetsEditorOutlineView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -280,6 +281,7 @@
 		C5F1AD0230190005AA110002 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
 		C5F1AD0530190005AA110005 /* TextRecognizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizerTests.swift; sourceTree = "<group>"; };
 		C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSPasteboard+Deprecated.swift"; sourceTree = "<group>"; };
+		C694DAC21CD643D58323C793 /* SnippetsEditorOutlineView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetsEditorOutlineView.swift; sourceTree = "<group>"; };
 		C85E5FFA18274CF0DFB44E1E /* ExcludedApplicationsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExcludedApplicationsSettingsView.swift; sourceTree = "<group>"; };
 		D53756C0B7E640E9BDA0118C /* NewBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewBadge.swift; sourceTree = "<group>"; };
 		D839D171D12E4B5BA42487FC /* SnippetsEditorState.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetsEditorState.swift; sourceTree = "<group>"; };
@@ -852,6 +854,7 @@
 				190B8AD588594A4B8848AA02 /* Components */,
 				FA1DB50D1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift */,
 				FA1DB50F1DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.xib */,
+				C694DAC21CD643D58323C793 /* SnippetsEditorOutlineView.swift */,
 				D839D171D12E4B5BA42487FC /* SnippetsEditorState.swift */,
 			);
 			path = SnippetsEditor;
@@ -1187,6 +1190,7 @@
 				FAE911B91DE045E2008A4BEC /* HotKeyService.swift in Sources */,
 				FA1DB5201DDCB4C0007F95C8 /* CPYSnippetsEditorWindowController.swift in Sources */,
 				FA1DB4EB1DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift in Sources */,
+				FCD3CF02F49C4E6092DA996E /* SnippetsEditorOutlineView.swift in Sources */,
 				76DAED71FEFB45FBBC3C5667 /* SnippetsEditorState.swift in Sources */,
 				C563FF103120000100000001 /* SnippetsXMLFile.swift in Sources */,
 				3561D28210D14595BADBF160 /* SplitViewCollapsePrevention.swift in Sources */,

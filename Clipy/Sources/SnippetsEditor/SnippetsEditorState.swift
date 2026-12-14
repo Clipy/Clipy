@@ -123,23 +123,28 @@ extension SnippetsEditorState {
         switch item {
         case .folder(let id):
             guard let index = folderIndex(id: id) else { return }
+            let removesSelection = selectedFolder?.id == id
             snippetRepository.deleteFolder(id)
             hotKeyService.unregisterSnippetHotKey(with: id.uuidString)
             folders.remove(at: index)
-            selection = (folders.dropFirst(index).first ?? folders.last).map { .folder($0.folder.id) }
+            if removesSelection {
+                selection = (folders.dropFirst(index).first ?? folders.last).map { .folder($0.folder.id) }
+            }
         case .snippet(let id):
             guard let (folderIndex, snippetIndex) = snippetIndex(id: id) else { return }
             snippetRepository.deleteSnippet(id)
             folders[folderIndex].snippets.remove(at: snippetIndex)
-            let detail = folders[folderIndex]
-            let next = detail.snippets.dropFirst(snippetIndex).first ?? detail.snippets.last
-            selection = next.map { .snippet($0.id) } ?? .folder(detail.folder.id)
+            if selection == item {
+                let detail = folders[folderIndex]
+                let next = detail.snippets.dropFirst(snippetIndex).first ?? detail.snippets.last
+                selection = next.map { .snippet($0.id) } ?? .folder(detail.folder.id)
+            }
         }
         structureVersion += 1
     }
 
-    func toggleSelectedItemIsEnabled() {
-        switch selection {
+    func toggleEnabled(_ item: Item) {
+        switch item {
         case .folder(let id):
             guard let index = folderIndex(id: id) else { return }
             folders[index].folder.isEnabled.toggle()
@@ -148,8 +153,6 @@ extension SnippetsEditorState {
             guard let (folderIndex, snippetIndex) = snippetIndex(id: id) else { return }
             folders[folderIndex].snippets[snippetIndex].isEnabled.toggle()
             snippetRepository.updateSnippetIsEnabled(id, isEnabled: folders[folderIndex].snippets[snippetIndex].isEnabled)
-        case nil:
-            NSSound.beep()
         }
     }
 }

@@ -84,6 +84,19 @@ struct SnippetsEditorStateTests {
         #expect(repository.fetchFolderDetail(id: folder.id)?.snippets.isEmpty == true)
     }
 
+    @Test(arguments: [
+        SnippetsEditorState.Item.folder(.init(rawValue: UUID())),
+        .snippet(.init(rawValue: UUID()))
+    ])
+    func pasteboardRoundTrip(_ item: SnippetsEditorState.Item) throws {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let writer = try #require(item.makePasteboardItem())
+        #expect(writer.types == [SnippetsEditorState.Item.pasteboardType])
+        try #require(pasteboard.writeObjects([writer]))
+        #expect(SnippetsEditorState.Item.read(from: pasteboard) == item)
+    }
+
     @Test
     func reorderingUsesCurrentPositionsAndPreservesSelection() throws {
         let state = SnippetsEditorState()
@@ -129,8 +142,9 @@ struct SnippetsEditorStateTests {
         let destination = state.folders[1].folder.id
         #expect(state.moveSnippet(snippet, to: destination, at: 0))
         let version = state.structureVersion
-        state.toggleSelectedItemIsEnabled()
         state.selection = .folder(destination)
+        state.toggleEnabled(.snippet(snippet))
+        #expect(state.selection == .folder(destination))
         state.rename(.snippet(snippet), to: "Edited")
         state.updateContent(of: snippet, content: "Body")
         #expect(state.structureVersion == version)
