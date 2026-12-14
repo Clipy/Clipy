@@ -42,20 +42,20 @@ struct SnippetsEditor: View {
         .frame(minWidth: Self.minimumContentSize.width, minHeight: Self.minimumContentSize.height)
         .toolbar {
             ToolbarItem {
-                Button(.SnippetEditor.addSnippet, systemImage: Symbol.textBadgePlus.rawValue, action: state.addSnippet)
+                Button(.SnippetsEditor.addSnippet, systemImage: Symbol.textBadgePlus.rawValue, action: state.addSnippet)
                     .disabled(state.selectedFolder == nil)
             }
             ToolbarItem {
-                Button(.SnippetEditor.addFolder, systemImage: Symbol.folderBadgePlus.rawValue, action: state.addFolder)
+                Button(.SnippetsEditor.addFolder, systemImage: Symbol.folderBadgePlus.rawValue, action: state.addFolder)
             }
             ToolbarItem {
-                Button(.SnippetEditor.delete, systemImage: Symbol.trash.rawValue) {
+                Button(.SnippetsEditor.delete, systemImage: Symbol.trash.rawValue) {
                     state.deleteTarget = state.selection
                 }
                 .disabled(state.selection == nil)
             }
             ToolbarItem {
-                Button(.SnippetEditor.enableDisable, systemImage: Symbol.checkmarkCircle.rawValue) {
+                Button(.SnippetsEditor.enableDisable, systemImage: Symbol.checkmarkCircle.rawValue) {
                     if let selection = state.selection {
                         state.toggleEnabled(selection)
                     }
@@ -63,12 +63,12 @@ struct SnippetsEditor: View {
                 .disabled(state.selection == nil)
             }
             ToolbarItem {
-                Button(.SnippetEditor.import, systemImage: Symbol.squareAndArrowDown.rawValue) {
+                Button(.SnippetsEditor.import, systemImage: Symbol.squareAndArrowDown.rawValue) {
                     isImporting = true
                 }
             }
             ToolbarItem {
-                Button(.SnippetEditor.export, systemImage: Symbol.squareAndArrowUp.rawValue) {
+                Button(.SnippetsEditor.export, systemImage: Symbol.squareAndArrowUp.rawValue) {
                     exportFile = state.makeExportFile()
                     isExporting = true
                 }
@@ -103,11 +103,11 @@ struct SnippetsEditor: View {
             state.deleteTarget?.deleteTitle ?? "",
             item: $state.deleteTarget
         ) { item in
-            Button(.SnippetEditor.delete, role: .destructive) {
+            Button(.SnippetsEditor.delete, role: .destructive) {
                 state.delete(item)
             }
         } message: { _ in
-            Text(.SnippetEditor.areYouSureWantToDeleteThisItem)
+            Text(.SnippetsEditor.areYouSureWantToDeleteThisItem)
         }
     }
 }
@@ -115,8 +115,8 @@ struct SnippetsEditor: View {
 private extension SnippetsEditorState.Item {
     var deleteTitle: String {
         switch self {
-        case .folder: String(localized: .SnippetEditor.deleteFolder)
-        case .snippet: String(localized: .SnippetEditor.deleteSnippet)
+        case .folder: String(localized: .SnippetsEditor.deleteFolder)
+        case .snippet: String(localized: .SnippetsEditor.deleteSnippet)
         }
     }
 }

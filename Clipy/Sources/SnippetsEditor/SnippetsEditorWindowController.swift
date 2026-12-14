@@ -25,7 +25,7 @@ final class SnippetsEditorWindowController: NSWindowController {
         )
         let hostingController = NSHostingController(rootView: SnippetsEditor())
         hostingController.sizingOptions = [.minSize]
-        window.title = String(localized: .SnippetEditor.snippetsEditor)
+        window.title = String(localized: .SnippetsEditor.snippetsEditor)
         window.isReleasedWhenClosed = false
         window.contentMinSize = minimumContentSize
         window.contentViewController = hostingController

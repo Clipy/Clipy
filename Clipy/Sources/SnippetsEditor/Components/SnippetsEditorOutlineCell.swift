@@ -31,7 +31,7 @@ final class SnippetsEditorOutlineCell: NSTableCellView {
         titleTextField.isEditable = true
         titleTextField.usesSingleLineMode = true
         titleTextField.lineBreakMode = .byTruncatingTail
-        titleTextField.setAccessibilityLabel(String(localized: .SnippetEditor.title))
+        titleTextField.setAccessibilityLabel(String(localized: .SnippetsEditor.title))
         titleTextField.delegate = self
         addSubview(titleTextField)
         textField = titleTextField

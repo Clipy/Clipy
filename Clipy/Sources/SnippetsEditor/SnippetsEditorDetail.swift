@@ -14,14 +14,14 @@ struct SnippetsEditorDetail: View {
             if let snippet = state.snippet(id: id) {
                 SnippetsEditorTextView(
                     content: snippet.content,
-                    placeholder: String(localized: .SnippetEditor.pleaseFillInTheContentsOfTheSnippet)
+                    placeholder: String(localized: .SnippetsEditor.pleaseFillInTheContentsOfTheSnippet)
                 ) { content in
                     state.updateContent(of: id, content: content)
                 }
                 .id(id)
             }
         case nil:
-            Text(.SnippetEditor.selectASnippetOrFolder)
+            Text(.SnippetsEditor.selectASnippetOrFolder)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding()
@@ -49,13 +49,13 @@ private struct FolderSettings: View {
             Divider()
                 .padding(.bottom, 12)
 
-            Text(.SnippetEditor.shortcut)
+            Text(.SnippetsEditor.shortcut)
                 .fontWeight(.semibold)
             ShortcutRecorder(keyCombo: state.keyCombo(for: folder)) { keyCombo in
                 state.updateKeyCombo(keyCombo, for: folder)
             }
             .frame(height: 32)
-            .accessibilityLabel(Text(.SnippetEditor.shortcut))
+            .accessibilityLabel(Text(.SnippetsEditor.shortcut))
         }
         .frame(maxWidth: 250)
         .padding()

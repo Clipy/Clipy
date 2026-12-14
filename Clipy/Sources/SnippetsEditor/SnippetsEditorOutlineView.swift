@@ -72,9 +72,9 @@ private extension SnippetsEditorOutlineView {
                 entry.target = delegate
                 entry.representedObject = node
             }
-            add(attributes.isEnabled ? .SnippetEditor.disable : .SnippetEditor.enable, action: #selector(Coordinator.toggleEnabled))
+            add(attributes.isEnabled ? .SnippetsEditor.disable : .SnippetsEditor.enable, action: #selector(Coordinator.toggleEnabled))
             menu.addItem(.separator())
-            add(.SnippetEditor.deleteMenuItem, action: #selector(Coordinator.confirmDelete))
+            add(.SnippetsEditor.deleteMenuItem, action: #selector(Coordinator.confirmDelete))
             return menu
         }
     }
