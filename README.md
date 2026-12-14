@@ -51,8 +51,7 @@ For this reason, the default signing settings use the Clipy signing certificate.
 If you want to use Firebase features, place your own `GoogleService-Info.plist` in `Clipy/GoogleService`. This file is not required for local builds without Firebase.
 
 ### Localization Contributors
-Clipy is looking for localization contributors.  
-If you can contribute, please see [CONTRIBUTING.md](https://github.com/Clipy/Clipy/blob/master/.github/CONTRIBUTING.md)
+See the [localization guide](./.github/CONTRIBUTING.md#localization) to add a language or update a translation.
 
 ### Distribution
 If you distribute derived work, especially in the Mac App Store, I ask you to follow two rules:
