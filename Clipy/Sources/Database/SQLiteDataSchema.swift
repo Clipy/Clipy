@@ -77,11 +77,13 @@ struct PasteboardHistorySearch: FTS5, Equatable {
 struct SnippetFolder: Identifiable, Equatable {
     typealias ID = Tagged<Self, UUID>
 
+    static let defaultTitle = "untitled folder"
+
     @Column(primaryKey: true)
     let id: ID
-    let title: String
-    let index: Int
-    let isEnabled: Bool
+    var title: String
+    var index: Int
+    var isEnabled: Bool
 }
 
 @Table
@@ -94,13 +96,15 @@ struct SnippetFolderSearch: FTS5, Equatable {
 struct Snippet: Identifiable, Equatable {
     typealias ID = Tagged<Self, UUID>
 
+    static let defaultTitle = "untitled snippet"
+
     @Column(primaryKey: true)
     let id: ID
-    let folderID: SnippetFolder.ID
-    let title: String
-    let content: String
-    let index: Int
-    let isEnabled: Bool
+    var folderID: SnippetFolder.ID
+    var title: String
+    var content: String
+    var index: Int
+    var isEnabled: Bool
 }
 
 @Table
