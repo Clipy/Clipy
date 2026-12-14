@@ -137,10 +137,6 @@
 		FA1DB4B91DDCB452007F95C8 /* NSMenuItemExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4AE1DDCB452007F95C8 /* NSMenuItemExtensions.swift */; };
 		FA1DB4C91DDCB460007F95C8 /* MenuManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4C31DDCB460007F95C8 /* MenuManager.swift */; };
 		FA1DB4D21DDCB479007F95C8 /* ApplicationInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4CC1DDCB479007F95C8 /* ApplicationInformation.swift */; };
-		FA1DB4E81DDCB49C007F95C8 /* CPYDesignableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4DE1DDCB49C007F95C8 /* CPYDesignableView.swift */; };
-		FA1DB4E91DDCB49C007F95C8 /* CPYSplitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4E01DDCB49C007F95C8 /* CPYSplitView.swift */; };
-		FA1DB4EA1DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4E21DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift */; };
-		FA1DB4EB1DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1DB4E41DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift */; };
 		FA6DD5141C7DEDB600317E73 /* (null) in Resources */ = {isa = PBXBuildFile; };
 		FA6DD5151C7DEDB600317E73 /* (null) in Resources */ = {isa = PBXBuildFile; };
 		FAC0DCEF1DE3255E00309C49 /* NSImage+NSColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC0DCEE1DE3255E00309C49 /* NSImage+NSColor.swift */; };
@@ -296,10 +292,6 @@
 		FA1DB4AE1DDCB452007F95C8 /* NSMenuItemExtensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NSMenuItemExtensions.swift; sourceTree = "<group>"; };
 		FA1DB4C31DDCB460007F95C8 /* MenuManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MenuManager.swift; sourceTree = "<group>"; };
 		FA1DB4CC1DDCB479007F95C8 /* ApplicationInformation.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ApplicationInformation.swift; sourceTree = "<group>"; };
-		FA1DB4DE1DDCB49C007F95C8 /* CPYDesignableView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYDesignableView.swift; sourceTree = "<group>"; };
-		FA1DB4E01DDCB49C007F95C8 /* CPYSplitView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSplitView.swift; sourceTree = "<group>"; };
-		FA1DB4E21DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYSnippetsEditorCell.swift; sourceTree = "<group>"; };
-		FA1DB4E41DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CPYPlaceHolderTextView.swift; sourceTree = "<group>"; };
 		FAC0DCEE1DE3255E00309C49 /* NSImage+NSColor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSImage+NSColor.swift"; sourceTree = "<group>"; };
 		FAC0DCF01DE576F300309C49 /* PasteService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasteService.swift; sourceTree = "<group>"; };
 		FAC43DC61B35D8B100C06102 /* Clipy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Clipy.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -737,7 +729,6 @@
 				FA0D5CE61DDCC5D000AC9052 /* Services */,
 				AD1B91DD401D4ABD966EF5E0 /* Settings */,
 				FA1DB50C1DDCB4C0007F95C8 /* SnippetsEditor */,
-				FA1DB4DB1DDCB49C007F95C8 /* Views */,
 				FA1DB4CB1DDCB479007F95C8 /* Models */,
 				FC12098A36B73A0000000090 /* Menus */,
 				FA1DB4BE1DDCB460007F95C8 /* Managers */,
@@ -792,49 +783,6 @@
 				B8359F43D19F4E9BA26D0535 /* Appearance.swift */,
 			);
 			path = Models;
-			sourceTree = "<group>";
-		};
-		FA1DB4DB1DDCB49C007F95C8 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				FA1DB4DC1DDCB49C007F95C8 /* DesignableView */,
-				FA1DB4DF1DDCB49C007F95C8 /* SplitViews */,
-				FA1DB4E11DDCB49C007F95C8 /* TableViewCell */,
-				FA1DB4E31DDCB49C007F95C8 /* TextViews */,
-			);
-			path = Views;
-			sourceTree = "<group>";
-		};
-		FA1DB4DC1DDCB49C007F95C8 /* DesignableView */ = {
-			isa = PBXGroup;
-			children = (
-				FA1DB4DE1DDCB49C007F95C8 /* CPYDesignableView.swift */,
-			);
-			path = DesignableView;
-			sourceTree = "<group>";
-		};
-		FA1DB4DF1DDCB49C007F95C8 /* SplitViews */ = {
-			isa = PBXGroup;
-			children = (
-				FA1DB4E01DDCB49C007F95C8 /* CPYSplitView.swift */,
-			);
-			path = SplitViews;
-			sourceTree = "<group>";
-		};
-		FA1DB4E11DDCB49C007F95C8 /* TableViewCell */ = {
-			isa = PBXGroup;
-			children = (
-				FA1DB4E21DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift */,
-			);
-			path = TableViewCell;
-			sourceTree = "<group>";
-		};
-		FA1DB4E31DDCB49C007F95C8 /* TextViews */ = {
-			isa = PBXGroup;
-			children = (
-				FA1DB4E41DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift */,
-			);
-			path = TextViews;
 			sourceTree = "<group>";
 		};
 		FA1DB50C1DDCB4C0007F95C8 /* SnippetsEditor */ = {
@@ -1157,8 +1105,6 @@
 				EDF1B70A411D49EC87C03090 /* AlternativeMenuSearchBar.swift in Sources */,
 				18BEECEE03EB48DA8046CE39 /* MenuSearchScope.swift in Sources */,
 				FC12098A36B73A000000008A /* AlternativeMenuExtensions.swift in Sources */,
-				FA1DB4E91DDCB49C007F95C8 /* CPYSplitView.swift in Sources */,
-				FA1DB4E81DDCB49C007F95C8 /* CPYDesignableView.swift in Sources */,
 				C57100072FCEB02000C8F965 /* PasteboardContent.swift in Sources */,
 				C52D212A301D9718009D832A /* AppMigrator.swift in Sources */,
 				C57447202FD09FC6000D64D3 /* CPYClip.swift in Sources */,
@@ -1171,12 +1117,10 @@
 				C567A88D3026DEC90070292B /* AppStorageKeys.swift in Sources */,
 				C5A900023035000100000001 /* AppStorageValues.swift in Sources */,
 				C54C29D92FC3E22000EF30FB /* SQLiteDataSchema.swift in Sources */,
-				FA1DB4EA1DDCB49C007F95C8 /* CPYSnippetsEditorCell.swift in Sources */,
 				C5E8EE642FFA260700270F1F /* PasteboardHistoryExtensions.swift in Sources */,
 				C5A67BCA2FECF8670015A0DE /* Firebase.swift in Sources */,
 				FA1DB4D21DDCB479007F95C8 /* ApplicationInformation.swift in Sources */,
 				FAE911B91DE045E2008A4BEC /* HotKeyService.swift in Sources */,
-				FA1DB4EB1DDCB49C007F95C8 /* CPYPlaceHolderTextView.swift in Sources */,
 				C563FF103120000100000007 /* SnippetsEditorWindowController.swift in Sources */,
 				FCD3CF02F49C4E6092DA996E /* SnippetsEditorOutlineView.swift in Sources */,
 				76DAED71FEFB45FBBC3C5667 /* SnippetsEditorState.swift in Sources */,
