@@ -40,6 +40,12 @@
             "value" : "Adicionar apps…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama Ekle…"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -91,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar um item de menu para limpar o histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano geçmişini temizlemek için bir menü öğesi ekle"
           }
         },
         "uk" : {
@@ -146,6 +158,12 @@
             "value" : "Adicione os apps cujo conteúdo copiado não deve ser salvo no histórico."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano geçmişinin kaydedilmesini durdurmak istediğiniz uygulamayı ekleyin."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os itens que excederem esse limite serão agrupados em pastas. Defina como 0 para agrupar todo o histórico em pastas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazladan geçmiş öğeleri klasörlerde gruplanır. Tüm geçmişi klasörlerde gruplamak için 0 olarak ayarlayın."
           }
         },
         "uk" : {
@@ -252,6 +276,12 @@
             "value" : "Aparência:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görünüm:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exclusão automática do histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişin Otomatik Silinmesi"
           }
         },
         "uk" : {
@@ -358,6 +394,12 @@
             "value" : "Verificar atualizações automaticamente"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellemeleri otomatik olarak denetle"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -411,6 +453,12 @@
             "value" : "Comportamento:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davranış:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +507,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beta"
@@ -517,6 +571,12 @@
             "value" : "As configurações dos recursos beta podem não ser mantidas após uma atualização."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta özelliklerin ayarları bir güncellemeden sonra korunmayabilir."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -568,6 +628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As alterações entram em vigor na próxima vez que o Clipy for iniciado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler Clipy bir sonraki açılışında geçerli olur."
           }
         },
         "uk" : {
@@ -623,6 +689,12 @@
             "value" : "As alterações entram em vigor na próxima vez que o Clipy for iniciado. Os registros de uso não incluem informações pessoais nem conteúdo copiado."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler Clipy bir sonraki açılışında geçerli olur. Kullanım günlükleri kişisel bilgi veya kopyalanan içerik barındırmaz."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -674,6 +746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificar agora…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Denetle…"
           }
         },
         "uk" : {
@@ -729,6 +807,12 @@
             "value" : "Intervalo de verificação"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denetleme aralığı"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -782,6 +866,12 @@
             "value" : "Limpar histórico periodicamente"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi Düzenli Olarak Temizle"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -832,6 +922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar histórico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi Temizle:"
           }
         },
         "uk" : {
@@ -888,6 +984,12 @@
             "value" : "Limpar histórico ao encerrar o Clipy"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy’den çıkıldığında geçmişi temizle"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1043,12 @@
             "value" : "Histórico da área de transferência:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano Geçmişi:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1097,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command (⌘)"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Command (⌘)"
@@ -1047,6 +1161,12 @@
             "value" : "O conteúdo copiado em outros dispositivos Apple não será salvo no histórico."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer Apple aygıtlarında kopyalanan içerik geçmişe kaydedilmez."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1215,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control (⌃)"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Control (⌃)"
@@ -1153,6 +1279,12 @@
             "value" : "Diariamente"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1204,6 +1336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escura"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koyu"
           }
         },
         "uk" : {
@@ -1259,6 +1397,12 @@
             "value" : "Data de criação"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oluşturulma Tarihi"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1310,6 +1454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar do histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişten sil"
           }
         },
         "uk" : {
@@ -1365,6 +1515,12 @@
             "value" : "Diagnóstico:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanılama:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1416,6 +1572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não salvar no histórico o conteúdo marcado como confidencial"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli olarak işaretlenen içeriği geçmişe kaydetme"
           }
         },
         "uk" : {
@@ -1471,6 +1633,12 @@
             "value" : "Não salvar no histórico o conteúdo da Área de Transferência Universal"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evrensel Pano içeriğini geçmişe kaydetme"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1522,6 +1690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağış Yap"
           }
         },
         "uk" : {
@@ -1584,6 +1758,12 @@
             "value" : "Todos os recursos do Clipy são gratuitos e não temos planos de torná-los pagos.\n\nAs doações nos ajudam a continuar desenvolvendo o Clipy. Se quiser apoiar nosso trabalho, você pode contribuir por uma das opções abaixo."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy’nin tüm özellikleri ücretsizdir ve bunlar için ücret almayı planlamıyoruz.\n\nBağışlar Clipy’yi geliştirmeye devam etmemize yardımcı olur. Çalışmamızı desteklemek isterseniz aşağıdaki seçeneklerden biriyle katkıda bulunabilirsiniz."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1635,6 +1815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar snippets:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metinleri Düzenle:"
           }
         },
         "uk" : {
@@ -1690,6 +1876,12 @@
             "value" : "A cada 3 dias"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 günde bir"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1741,6 +1933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 30 minutos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 dakikada bir"
           }
         },
         "uk" : {
@@ -1796,6 +1994,12 @@
             "value" : "A cada 4 horas"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 saatte bir"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +2051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 5 minutos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 dakikada bir"
           }
         },
         "uk" : {
@@ -1902,6 +2112,12 @@
             "value" : "A cada 7 dias"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 günde bir"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1953,6 +2169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 8 horas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 saatte bir"
           }
         },
         "uk" : {
@@ -2008,6 +2230,12 @@
             "value" : "A cada dia"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2059,6 +2287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada hora"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her saat"
           }
         },
         "uk" : {
@@ -2114,6 +2348,12 @@
             "value" : "Exceções"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç Tut"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2165,6 +2405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps excluídos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç tutulan uygulamalar"
           }
         },
         "uk" : {
@@ -2220,6 +2466,12 @@
             "value" : "Arquivos"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2271,6 +2523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir o sistema"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistemi İzle"
           }
         },
         "uk" : {
@@ -2332,6 +2590,12 @@
             "value" : "Geral"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genel"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2383,6 +2647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altura"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükseklik"
           }
         },
         "uk" : {
@@ -2438,6 +2708,12 @@
             "value" : "Oculto"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2489,6 +2765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Destacar o primeiro item ao abrir o menu com um atalho"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü bir kestirmeyle açıldığında ilk öğeyi vurgula"
           }
         },
         "uk" : {
@@ -2544,6 +2826,12 @@
             "value" : "Itens do histórico no nível principal:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üst düzeyde gösterilen geçmiş öğeleri:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2595,6 +2883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite de itens no histórico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş sınırı:"
           }
         },
         "uk" : {
@@ -2650,6 +2944,12 @@
             "value" : "Histórico:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2703,6 +3003,12 @@
             "value" : "Mantenha a tecla definida pressionada ao selecionar um item do histórico para executar a ação correspondente."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylemi gerçekleştirmek için bir geçmiş öğesini seçerken seçili tuşu basılı tutun."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2751,6 +3057,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HTML"
@@ -2809,6 +3121,12 @@
             "value" : "Imagens"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüler"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2860,6 +3178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens do histórico por pasta:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör başına öğe:"
           }
         },
         "uk" : {
@@ -2915,6 +3239,12 @@
             "value" : "Último uso"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son Kullanılan"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2966,6 +3296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última verificação:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son denetleme:"
           }
         },
         "uk" : {
@@ -3021,6 +3357,12 @@
             "value" : "Abrir ao iniciar sessão"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum Açıldığında Başlat"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3072,6 +3414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clara"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık"
           }
         },
         "uk" : {
@@ -3127,6 +3475,12 @@
             "value" : "Menu principal:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana Menü:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3178,6 +3532,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar números no início dos itens do menu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü öğelerini numaralandır"
           }
         },
         "uk" : {
@@ -3233,6 +3593,12 @@
             "value" : "Máximo de caracteres:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla karakter:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3284,6 +3650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite de caracteres exibidos:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gösterilen en fazla metin uzunluğu:"
           }
         },
         "uk" : {
@@ -3345,6 +3717,12 @@
             "value" : "Menu"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3396,6 +3774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens do menu:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü Öğeleri:"
           }
         },
         "uk" : {
@@ -3451,6 +3835,12 @@
             "value" : "Ícone na barra de menus:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu simgesi:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3502,6 +3892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ações com modificadores:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değiştirici Tuş Eylemleri:"
           }
         },
         "uk" : {
@@ -3557,6 +3953,12 @@
             "value" : "Mensalmente"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aylık"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3608,6 +4010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nunca"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir zaman"
           }
         },
         "uk" : {
@@ -3663,6 +4071,12 @@
             "value" : "Nenhum app excluído"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç Tutulan Uygulama Yok"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3716,6 +4130,12 @@
             "value" : "Option (⌥)"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option (⌥)"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3764,6 +4184,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF"
@@ -3828,6 +4254,12 @@
             "value" : "Tipo"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3886,6 +4318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar barra de busca nos menus de atalhos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestirme Menülerinde Arama Çubuğunu Göster"
           }
         },
         "uk" : {
@@ -3947,6 +4385,12 @@
             "value" : "Para que você possa abrir os ajustes mesmo quando não conseguir abrir o menu, este atalho pode ser alterado, mas não removido."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüyü açamasanız bile Ayarlar’a erişebilmeniz için bu kestirme değiştirilebilir ama kaldırılamaz."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4006,6 +4450,12 @@
             "value" : "Abrir ajustes"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarları Aç"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4057,6 +4507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar e apagar do histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıştır ve geçmişten sil"
           }
         },
         "uk" : {
@@ -4112,6 +4568,12 @@
             "value" : "Colar como texto simples"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düz metin olarak yapıştır"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4165,6 +4627,12 @@
             "value" : "Colar automaticamente após a seleção"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçimden sonra otomatik olarak yapıştır"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4216,6 +4684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto simples"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düz Metin"
           }
         },
         "uk" : {
@@ -4276,6 +4750,12 @@
             "value" : "Prévias:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önizlemeler:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4327,6 +4807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
           }
         },
         "uk" : {
@@ -4382,6 +4868,12 @@
             "value" : "Substituir o item anterior"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki kaydın yerine koy"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4433,6 +4925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invertido"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ters"
           }
         },
         "uk" : {
@@ -4488,6 +4986,12 @@
             "value" : "Texto formatado (RTF)"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zengin Metin Biçimi (RTF)"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4539,6 +5043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto formatado com anexos (RTFD)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zengin Metin Biçimi Dizini (RTFD)"
           }
         },
         "uk" : {
@@ -4594,6 +5104,12 @@
             "value" : "Salvar no histórico o conteúdo copiado novamente"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen pano içeriğini kaydet"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4645,6 +5161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar capturas de tela no histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran görüntülerini geçmişe kaydet"
           }
         },
         "uk" : {
@@ -4700,6 +5222,12 @@
             "value" : "Salvar no histórico:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişe Kaydet:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4751,6 +5279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Captura de tela:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Görüntüsü:"
           }
         },
         "uk" : {
@@ -4806,6 +5340,12 @@
             "value" : "Enviar relatórios de falhas e registros de uso"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çökme raporlarını ve kullanım günlüklerini gönder"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4854,6 +5394,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift (⇧)"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shift (⇧)"
@@ -4918,6 +5464,12 @@
             "value" : "Atalhos"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestirmeler"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4969,6 +5521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar um aviso antes de limpar o histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi temizlemeden önce uyarı göster"
           }
         },
         "uk" : {
@@ -5024,6 +5582,12 @@
             "value" : "Mostrar prévias dos códigos de cor"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renk kodu önizlemesini göster"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5075,6 +5639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar imagens"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüleri göster"
           }
         },
         "uk" : {
@@ -5130,6 +5700,12 @@
             "value" : "Mostrar snippets acima do histórico"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır metinleri geçmişin üstünde göster"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5181,6 +5757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar dicas nos itens do menu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü öğelerinde ipuçlarını göster"
           }
         },
         "uk" : {
@@ -5236,6 +5818,12 @@
             "value" : "Snippets:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metinler:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5287,6 +5875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualização de software:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılım Güncelleme:"
           }
         },
         "uk" : {
@@ -5342,6 +5936,12 @@
             "value" : "Alguns apps, como gerenciadores de senhas, marcam conteúdo sensível como confidencial."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola yöneticileri gibi bazı uygulamalar hassas içeriği gizli olarak işaretler."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5393,6 +5993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordenar histórico por:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi sıralama ölçütü:"
           }
         },
         "uk" : {
@@ -5448,6 +6054,12 @@
             "value" : "Padrão"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standart"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5499,6 +6111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Começar a numeração em 0"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numaralandırmaya 0’dan başla"
           }
         },
         "uk" : {
@@ -5554,6 +6172,12 @@
             "value" : "Apoiar"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destek"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5607,6 +6231,12 @@
             "value" : "Dicas:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İpuçları:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5655,6 +6285,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL"
@@ -5719,6 +6355,12 @@
             "value" : "Atualizações"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellemeler"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5770,6 +6412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar as teclas numéricas como atalhos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rakam tuşlarını kestirme olarak kullan"
           }
         },
         "uk" : {
@@ -5825,6 +6473,12 @@
             "value" : "Versão:"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm:"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5876,6 +6530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semanalmente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık"
           }
         },
         "uk" : {
@@ -5931,6 +6591,12 @@
             "value" : "Largura"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genişlik"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5982,6 +6648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "caracteres"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "karakter"
           }
         },
         "uk" : {
@@ -6043,6 +6715,12 @@
             "value" : "As prévias usam as configurações do momento da cópia. As prévias salvas não mudam."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önizlemeler kopyalama anındaki ayarları kullanır. Kaydedilmiş önizlemeler değişmez."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6100,6 +6778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desative para que a tecla de seta para cima leve ao último item."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapatıldığında Yukarı Ok tuşu son öğeye gider."
           }
         },
         "uk" : {
@@ -6161,6 +6845,12 @@
             "value" : "Limpa todo o histórico no intervalo selecionado enquanto o Clipy estiver em execução. Os trechos não são excluídos."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy çalışırken seçilen aralıkla tüm geçmişi temizler. Hazır metinler silinmez."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6212,6 +6902,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "itens"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "öğe"
           }
         },
         "uk" : {
@@ -6273,6 +6969,12 @@
             "value" : "Nomes de cores CSS"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSS renk adları"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6332,6 +7034,12 @@
             "value" : "Códigos de cor sem # no início"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "# ile başlamayan renk kodları"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6380,6 +7088,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "px"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "px"

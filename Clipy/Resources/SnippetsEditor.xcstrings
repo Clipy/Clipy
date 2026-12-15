@@ -33,6 +33,12 @@
             "value" : "Adicionar Pasta"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör Ekle"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +90,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar Snippet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metin Ekle"
           }
         },
         "zh-Hans" : {
@@ -145,6 +157,12 @@
             "value" : "Tem certeza de que deseja excluir este item?"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu öğeyi silmek istediğinizden emin misiniz?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil"
           }
         },
         "zh-Hans" : {
@@ -251,6 +275,12 @@
             "value" : "Excluir pasta"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasörü Sil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -304,6 +334,12 @@
             "value" : "Excluir snippet"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metni Sil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -349,6 +385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desativar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devre Dışı Bırak"
           }
         },
         "zh-Hans" : {
@@ -404,6 +446,12 @@
             "value" : "Ativar"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinleştir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habilitar/Desabilitar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkinleştir/Devre Dışı Bırak"
           }
         },
         "zh-Hans" : {
@@ -510,6 +564,12 @@
             "value" : "Exportar"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışa Aktar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -561,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçe Aktar"
           }
         },
         "zh-Hans" : {
@@ -622,6 +688,12 @@
             "value" : "Por favor, preencha o conteúdo do snippet"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lütfen hazır metnin içeriğini doldurun"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -667,6 +739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecione um snippet ou uma pasta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir Hazır Metin veya Klasör Seçin"
           }
         },
         "zh-Hans" : {
@@ -720,6 +798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atalho"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestirme"
           }
         },
         "zh-Hans" : {
@@ -781,6 +865,12 @@
             "value" : "Título"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlık"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -826,6 +916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editor de Snippets"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metin Düzenleyici"
           }
         },
         "zh-Hans" : {
@@ -892,6 +988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sil…"
           }
         },
         "uk" : {
