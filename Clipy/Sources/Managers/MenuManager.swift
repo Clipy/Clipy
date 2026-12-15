@@ -10,6 +10,7 @@
 //  Copyright © 2015-2018 Clipy Project.
 //
 
+import AlternativeMenu
 import Cocoa
 import Combine
 import Dependencies
@@ -18,21 +19,15 @@ import Sharing
 final class MenuManager: NSObject {
 
     // MARK: - Properties
-    // Menus
-    private var clipMenu: NSMenu?
-    private var historyMenu: NSMenu?
-    private var snippetMenu: NSMenu?
-    // StatusMenu
-    private lazy var statusBarItem: NSStatusItem = {
+    @MainActor private var preparedMenus: [MenuType: NSMenu] = [:]
+    @MainActor private var searchMenu: AlternaiveSearchMenu?
+    @MainActor private lazy var statusBarItem: NSStatusItem = {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.toolTip = Bundle.main.appName
-        item.menu = clipMenu
         return item
     }()
-    // Icon Cache
-    private let folderIcon = NSImage(resource: .iconFolder)
-    private let snippetIcon = NSImage(resource: .iconText)
-    private let kMaxKeyEquivalents = 10
+    private let nativeBuilder: NSMenuBuilder
+    private let alternativeBuilder: AlternativeMenuBuilder
 
     @Dependency(\.pasteboardHistoryRepository)
     private var pasteboardHistoryRepository
@@ -43,339 +38,166 @@ final class MenuManager: NSObject {
     private var cancellables: Set<AnyCancellable> = []
     private var snippetFolderDetails = [SnippetFolderDetail]()
 
-    @Shared(.statusItemDisplayMode)
-    private var statusItemDisplayMode
+    @Shared(.appearance)
+    private var appearance
     @Shared(.reordersClipsAfterPasting)
     private var reordersClipsAfterPasting
     @Shared(.showsClearHistoryMenuItem)
     private var showsClearHistoryMenuItem
     @Shared(.maximumHistoryCount)
     private var maximumHistoryCount
-    @Shared(.showsIconsInMenu)
-    private var showsIconsInMenu
-    @Shared(.inlineMenuItemLimit)
-    private var inlineMenuItemLimit
-    @Shared(.folderMenuItemLimit)
-    private var folderMenuItemLimit
-    @Shared(.maximumMenuItemTitleLength)
-    private var maximumMenuItemTitleLength
-    @Shared(.startsMenuItemTitlesAtZero)
-    private var startsMenuItemTitlesAtZero
-    @Shared(.marksMenuItemsWithNumbers)
-    private var marksMenuItemsWithNumbers
-    @Shared(.showsToolTipsOnMenuItems)
-    private var showsToolTipsOnMenuItems
+    @Shared(.highlightsFirstItemOnPopUp)
+    private var highlightsFirstItemOnPopUp
+    @Shared(.showsSearchBar)
+    private var showsSearchBar
     @Shared(.showsImagesInMenu)
     private var showsImagesInMenu
-    @Shared(.addsNumericKeyEquivalents)
-    private var addsNumericKeyEquivalents
-    @Shared(.maximumToolTipLength)
-    private var maximumToolTipLength
     @Shared(.showsColorPreviewInMenu)
     private var showsColorPreviewInMenu
-    @Shared(.thumbnailWidth)
-    private var thumbnailWidth
-    @Shared(.thumbnailHeight)
-    private var thumbnailHeight
 
     // MARK: - Enum Values
     enum StatusType: Int {
         case none, black, white
     }
 
-    // MARK: - Initialize
     override init() {
+        let nativeBuilder = NSMenuBuilder()
+        self.nativeBuilder = nativeBuilder
+        self.alternativeBuilder = AlternativeMenuBuilder(nativeBuilder: nativeBuilder)
         super.init()
-        folderIcon.isTemplate = true
-        folderIcon.size = NSSize(width: 15, height: 13)
-        snippetIcon.isTemplate = true
-        snippetIcon.size = NSSize(width: 12, height: 13)
     }
 
+    @MainActor
     func setup() {
         bind()
     }
-
 }
 
 // MARK: - Popup Menu
 extension MenuManager {
+    @MainActor
     func popUpMenu(_ type: MenuType) {
-        let menu: NSMenu?
-        switch type {
-        case .main:
-            menu = clipMenu
-        case .history:
-            menu = historyMenu
-        case .snippet:
-            menu = snippetMenu
-        }
-        menu?.highlightingFirstItemIfPossible()
-        menu?.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        popUpMenu(preparedMenus[type], scope: .menu(type))
     }
 
+    @MainActor
     func popUpSnippetFolder(_ folderDetail: SnippetFolderDetail) {
-        let folderMenu = NSMenu(title: folderDetail.folder.title)
-        // Folder title
-        let labelItem = NSMenuItem(title: folderDetail.folder.title, action: nil)
-        labelItem.isEnabled = false
-        folderMenu.addItem(labelItem)
-        // Snippets
-        var index = firstIndexOfMenuItems()
-        folderDetail.snippets
-            .filter { $0.isEnabled }
-            .forEach { snippet in
-                let subMenuItem = makeSnippetMenuItem(snippet, listNumber: index)
-                folderMenu.addItem(subMenuItem)
-                index += 1
-            }
-        folderMenu.highlightingFirstItemIfPossible()
-        folderMenu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        let menu = nativeBuilder.makeSnippetFolderMenu(detail: folderDetail)
+        popUpMenu(menu, scope: .snippetFolder(folderDetail.folder.id))
+    }
+
+    @MainActor
+    private func popUpMenu(_ menu: NSMenu?, scope: MenuSearchScope) {
+        guard let menu else { return }
+        guard showsSearchBar else {
+            popUp(menu)
+            return
+        }
+        if searchMenu?.scope != scope {
+            searchMenu?.dismiss()
+            searchMenu = AlternaiveSearchMenu(scope: scope, builder: alternativeBuilder)
+        }
+        searchMenu?.present(initialItems: alternativeBuilder.makeItems(from: menu.items))
+    }
+
+    @MainActor
+    private func popUp(_ menu: NSMenu) {
+        if highlightsFirstItemOnPopUp {
+            menu.popUpHighlightingFirstItem(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        } else {
+            menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        }
     }
 }
 
 // MARK: - Binding
 private extension MenuManager {
+    @MainActor
     func bind() {
+        $appearance.changes()
+            .receive(on: UIScheduler.shared)
+            .sink { [weak self] appearance in self?.statusBarItem.menu?.appearance = appearance.nsAppearance }
+            .store(in: &cancellables)
         pasteboardHistoryRepository.observeHistories()
             .receive(on: mainQueue)
-            .sink { [weak self] _ in self?.createClipMenu() }
+            .sink { [weak self] _ in self?.updateMenus() }
             .store(in: &cancellables)
         snippetRepository.observeFolderDetails()
             .receive(on: mainQueue)
             .sink { [weak self] folderDetails in
                 self?.snippetFolderDetails = folderDetails
-                self?.createClipMenu()
+                self?.updateMenus()
             }
             .store(in: &cancellables)
         // Menu icon
-        $statusItemDisplayMode.changes(includingInitialValue: true)
+        Shared(.statusItemDisplayMode).changes(includingInitialValue: true)
             .receive(on: mainQueue)
             .sink { [weak self] key in
                 self?.changeStatusItem(StatusType(rawValue: key) ?? .black)
             }
             .store(in: &cancellables)
-        // Sort clips
-        $reordersClipsAfterPasting.changes()
-            .receive(on: mainQueue)
-            .sink { [weak self] _ in
-                self?.createClipMenu()
-            }
-            .store(in: &cancellables)
         // Observe change preference settings
         Publishers.MergeMany(
             [
+                $reordersClipsAfterPasting.changeEvents(),
                 $showsClearHistoryMenuItem.changeEvents(),
                 $maximumHistoryCount.changeEvents(),
-                $showsIconsInMenu.changeEvents(),
-                $inlineMenuItemLimit.changeEvents(),
-                $folderMenuItemLimit.changeEvents(),
-                $maximumMenuItemTitleLength.changeEvents(),
-                $startsMenuItemTitlesAtZero.changeEvents(),
-                $marksMenuItemsWithNumbers.changeEvents(),
-                $showsToolTipsOnMenuItems.changeEvents(),
+                Shared(.showsSnippetsAboveHistory).changeEvents(),
+                Shared(.inlineMenuItemLimit).changeEvents(),
+                Shared(.folderMenuItemLimit).changeEvents(),
+                Shared(.maximumMenuItemTitleLength).changeEvents(),
+                Shared(.startsMenuItemTitlesAtZero).changeEvents(),
+                Shared(.marksMenuItemsWithNumbers).changeEvents(),
+                Shared(.showsToolTipsOnMenuItems).changeEvents(),
                 $showsImagesInMenu.changeEvents(),
-                $addsNumericKeyEquivalents.changeEvents(),
-                $maximumToolTipLength.changeEvents(),
-                $showsColorPreviewInMenu.changeEvents()
+                Shared(.addsNumericKeyEquivalents).changeEvents(),
+                Shared(.maximumToolTipLength).changeEvents(),
+                $showsColorPreviewInMenu.changeEvents(),
+                Shared(.thumbnailWidth).changeEvents(),
+                Shared(.thumbnailHeight).changeEvents()
             ]
         )
         .throttle(for: .seconds(1), scheduler: mainQueue, latest: true)
         .sink { [weak self] in
-            self?.createClipMenu()
+            self?.updateMenus()
         }
         .store(in: &cancellables)
     }
 }
 
 // MARK: - Menus
-private extension MenuManager {
-     func createClipMenu() {
-        clipMenu = NSMenu(title: Bundle.main.appName ?? "")
-        historyMenu = NSMenu(title: MenuType.history.rawValue)
-        snippetMenu = NSMenu(title: MenuType.snippet.rawValue)
-
-        addHistoryItems(clipMenu!)
-        addHistoryItems(historyMenu!)
-
-        addSnippetItems(clipMenu!, separateMenu: true, details: snippetFolderDetails)
-        addSnippetItems(snippetMenu!, separateMenu: false, details: snippetFolderDetails)
-
-        clipMenu?.addItem(NSMenuItem.separator())
-
-        if showsClearHistoryMenuItem {
-            clipMenu?.addItem(NSMenuItem(title: String(localized: "Clear History"), action: #selector(AppDelegate.clearAllHistory)))
-        }
-
-        clipMenu?.addItem(NSMenuItem(title: String(localized: "Edit Snippets"), action: #selector(AppDelegate.showSnippetEditorWindow)))
-        clipMenu?.addItem(NSMenuItem(title: String(localized: "Settings…"), action: #selector(AppDelegate.showSettingsWindow), keyEquivalent: ","))
-        clipMenu?.addItem(NSMenuItem.separator())
-        clipMenu?.addItem(NSMenuItem(title: String(localized: "Quit Clipy"), action: #selector(AppDelegate.terminate)))
-
-        statusBarItem.menu = clipMenu
-    }
-
-    func makeSubmenuItem(_ count: Int, start: Int, end: Int, numberOfItems: Int) -> NSMenuItem {
-        var count = count
-        if start == 0 {
-            count -= 1
-        }
-        var lastNumber = count + numberOfItems
-        if end < lastNumber {
-            lastNumber = end
-        }
-        let menuItemTitle = MonospacedDigitFormatter.rangeTitle(
-            firstNumber: count + 1,
-            lastNumber: lastNumber
+extension MenuManager {
+    @MainActor
+    func updateMenus() {
+        let histories = fetchHistoryDetails()
+        let main = nativeBuilder.makeMainMenu(
+            histories: histories,
+            folders: snippetFolderDetails
         )
-        let subMenuItem = makeSubmenuItem(menuItemTitle.string)
-        subMenuItem.attributedTitle = menuItemTitle
-        return subMenuItem
-    }
-
-    func makeSubmenuItem(_ title: String) -> NSMenuItem {
-        let subMenu = NSMenu(title: "")
-        let subMenuItem = NSMenuItem(title: title, action: nil)
-        subMenuItem.submenu = subMenu
-        subMenuItem.image = showsIconsInMenu ? folderIcon : nil
-        return subMenuItem
+        main.appearance = appearance.nsAppearance
+        preparedMenus = [
+            .main: main,
+            .history: nativeBuilder.makeHistoryMenu(details: histories),
+            .snippet: nativeBuilder.makeSnippetMenu(details: snippetFolderDetails)
+        ]
+        statusBarItem.menu = main
     }
 }
 
 // MARK: - Clips
 private extension MenuManager {
-    func addHistoryItems(_ menu: NSMenu) {
-        let placeInLine = inlineMenuItemLimit
-        let placeInsideFolder = folderMenuItemLimit
-        let maxHistory = maximumHistoryCount
-
-        // History title
-        let labelItem = NSMenuItem(title: String(localized: "History"), action: nil)
-        labelItem.isEnabled = false
-        menu.addItem(labelItem)
-
-        // History
-        let firstIndex = firstIndexOfMenuItems()
-        var listNumber = firstIndex
-        var subMenuCount = placeInLine
-        var subMenuIndex = 1 + placeInLine
-
-        let historyDetails = pasteboardHistoryRepository.fetchHistoryDetails(
+    func fetchHistoryDetails() -> [PasteboardHistoryDetail] {
+        pasteboardHistoryRepository.fetchHistoryDetails(
             sortsByCreatedAt: !reordersClipsAfterPasting,
             includesThumbnailAsset: showsImagesInMenu || showsColorPreviewInMenu,
-            limit: maxHistory
+            limit: maximumHistoryCount
         )
-        let currentSize = historyDetails.count
-        var i = 0
-        historyDetails.forEach { historyDetail in
-            if placeInLine < 1 || placeInLine - 1 < i {
-                // Folder
-                if i == subMenuCount {
-                    let subMenuItem = makeSubmenuItem(subMenuCount, start: firstIndex, end: currentSize, numberOfItems: placeInsideFolder)
-                    menu.addItem(subMenuItem)
-                    listNumber = firstIndex
-                }
-
-                // Clip
-                if let subMenu = menu.item(at: subMenuIndex)?.submenu {
-                    let menuItem = makeClipMenuItem(historyDetail, index: i, listNumber: listNumber)
-                    subMenu.addItem(menuItem)
-                    listNumber += 1
-                }
-            } else {
-                // Clip
-                let menuItem = makeClipMenuItem(historyDetail, index: i, listNumber: listNumber)
-                menu.addItem(menuItem)
-                listNumber += 1
-            }
-
-            i += 1
-            if i == subMenuCount + placeInsideFolder {
-                subMenuCount += placeInsideFolder
-                subMenuIndex += 1
-            }
-        }
-    }
-
-    func makeClipMenuItem(_ historyDetail: PasteboardHistoryDetail, index: Int, listNumber: Int) -> NSMenuItem {
-        let history = historyDetail.history
-        var keyEquivalent = ""
-        if addsNumericKeyEquivalents && (index < kMaxKeyEquivalents) {
-            var shortCutNumber = startsMenuItemTitlesAtZero ? index : index + 1
-            if shortCutNumber == kMaxKeyEquivalents {
-                shortCutNumber = 0
-            }
-            keyEquivalent = "\(shortCutNumber)"
-        }
-
-        let titleWithMark = MonospacedDigitFormatter.numberedTitle(history.typedTitle, listNumber: listNumber, showsNumber: marksMenuItemsWithNumbers)
-        let menuItem = NSMenuItem(title: titleWithMark.string, action: #selector(AppDelegate.selectClipMenuItem(_:)), keyEquivalent: keyEquivalent)
-        menuItem.attributedTitle = titleWithMark
-        menuItem.representedObject = history.id
-        menuItem.toolTip = history.toolTip
-
-        if showsImagesInMenu || showsColorPreviewInMenu,
-           let thumbnailAsset = historyDetail.thumbnailAsset,
-           let image = NSImage(data: thumbnailAsset.data),
-           (thumbnailAsset.kind == .image && showsImagesInMenu) || (thumbnailAsset.kind == .colorCode && showsColorPreviewInMenu) {
-            menuItem.image = image.aspectFitImage(CGFloat(thumbnailWidth), CGFloat(thumbnailHeight))
-        }
-
-        return menuItem
-    }
-}
-
-// MARK: - Snippets
-private extension MenuManager {
-    func addSnippetItems(_ menu: NSMenu, separateMenu: Bool, details: [SnippetFolderDetail]) {
-        guard !details.isEmpty else { return }
-
-        if separateMenu {
-            menu.addItem(NSMenuItem.separator())
-        }
-
-        // Snippet title
-        let labelItem = NSMenuItem(title: String(localized: "Snippet"), action: nil)
-        labelItem.isEnabled = false
-        menu.addItem(labelItem)
-
-        var subMenuIndex = menu.numberOfItems - 1
-        let firstIndex = firstIndexOfMenuItems()
-        details
-            .filter { $0.folder.isEnabled }
-            .forEach { detail in
-                let folderTitle = detail.folder.title
-                let subMenuItem = makeSubmenuItem(folderTitle)
-                menu.addItem(subMenuItem)
-                subMenuIndex += 1
-
-                var i = firstIndex
-                detail.snippets
-                    .filter { $0.isEnabled }
-                    .forEach { snippet in
-                        let subMenuItem = makeSnippetMenuItem(snippet, listNumber: i)
-                        if let subMenu = menu.item(at: subMenuIndex)?.submenu {
-                            subMenu.addItem(subMenuItem)
-                            i += 1
-                        }
-                    }
-            }
-    }
-
-    func makeSnippetMenuItem(_ snippet: Snippet, listNumber: Int) -> NSMenuItem {
-        let titleWithMark = MonospacedDigitFormatter.numberedTitle(snippet.title.trimmedMenuTitle, listNumber: listNumber, showsNumber: marksMenuItemsWithNumbers)
-        let menuItem = NSMenuItem(title: titleWithMark.string, action: #selector(AppDelegate.selectSnippetMenuItem(_:)), keyEquivalent: "")
-        menuItem.attributedTitle = titleWithMark
-        menuItem.representedObject = snippet.id
-        menuItem.toolTip = snippet.toolTip
-        menuItem.image = showsIconsInMenu ? snippetIcon : nil
-
-        return menuItem
     }
 }
 
 // MARK: - Status Item
 private extension MenuManager {
+    @MainActor
     func changeStatusItem(_ type: StatusType) {
         switch type {
         case .black:
@@ -391,13 +213,6 @@ private extension MenuManager {
         case .none:
             statusBarItem.isVisible = false
         }
-    }
-}
-
-// MARK: - Settings
-private extension MenuManager {
-    func firstIndexOfMenuItems() -> NSInteger {
-        return startsMenuItemTitlesAtZero ? 0 : 1
     }
 }
 

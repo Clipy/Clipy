@@ -17,13 +17,19 @@ import SQLiteData
 
 protocol PasteboardHistoryRepositoryProtocol {
     func observeHistories() -> AnyPublisher<[PasteboardHistory], Never>
-    func hasHistories() -> Bool
     func fetchHistoryDetails(
         sortsByCreatedAt: Bool,
         includesThumbnailAsset: Bool,
         limit: Int,
     ) -> [PasteboardHistoryDetail]
+    func searchHistoryDetails(
+        query: String,
+        sortsByCreatedAt: Bool,
+        includesThumbnailAsset: Bool,
+        limit: Int
+    ) -> [PasteboardHistoryDetail]
     func fetchHistory(id: PasteboardHistory.ID) -> PasteboardHistory?
+    func fetchHistoryID(contentHash: String) -> PasteboardHistory.ID?
     func fetchContent(id: PasteboardHistory.ID) -> PasteboardContent?
 
     func save(id: PasteboardHistory.ID, content: PasteboardContent, updateAt: Int)
@@ -31,6 +37,12 @@ protocol PasteboardHistoryRepositoryProtocol {
     func deleteHistory(id: PasteboardHistory.ID)
     func deleteAll()
     func deleteOverflowingHistories(sortsByCreatedAt: Bool, maxHistorySize: Int)
+}
+
+extension PasteboardHistoryRepositoryProtocol {
+    func save(id: PasteboardHistory.ID, content: PasteboardContent, at date: Date = .now) {
+        save(id: id, content: content, updateAt: Int(date.timeIntervalSince1970))
+    }
 }
 
 final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
@@ -44,17 +56,6 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
 
     func observeHistories() -> AnyPublisher<[PasteboardHistory], Never> {
         _histories.publisher.eraseToAnyPublisher()
-    }
-
-    func hasHistories() -> Bool {
-        withErrorReporting {
-            try database.read { database in
-                try PasteboardHistory
-                    .select { $0.id }
-                    .limit(1)
-                    .fetchOne(database) != nil
-            }
-        } ?? false
     }
 
     func fetchHistoryDetails(
@@ -89,10 +90,72 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
         } ?? []
     }
 
+    func searchHistoryDetails(
+        query: String,
+        sortsByCreatedAt: Bool,
+        includesThumbnailAsset: Bool,
+        limit: Int
+    ) -> [PasteboardHistoryDetail] {
+        let terms = SQLiteDataDatabase.normalizeSearchText(query).split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !terms.isEmpty, !query.utf8.contains(0) else {
+            return []
+        }
+
+        return withErrorReporting {
+            try database.read { database in
+                let matches = PasteboardHistorySearch.where { columns in
+                    for term in terms {
+                        if term.unicodeScalars.count >= 3 {
+                            let phrase = "\"\(term.replacingOccurrences(of: "\"", with: "\"\""))\""
+                            columns.match(phrase)
+                        } else {
+                            // Trigram MATCH requires three scalars. Search the same normalized text for shorter terms.
+                            columns.title.instr(term) > 0 || columns.ocrText.instr(term) > 0
+                        }
+                    }
+                }
+                .join(PasteboardHistory.all) { $0.id.eq($1.id) }
+                .order { _, histories in
+                    if sortsByCreatedAt {
+                        histories.createdAt.desc()
+                    } else {
+                        histories.updateAt.desc()
+                    }
+                }
+                .limit(limit)
+
+                guard includesThumbnailAsset else {
+                    return try matches
+                        .select { $1 }
+                        .fetchAll(database)
+                        .map { PasteboardHistoryDetail(history: $0, thumbnailAsset: nil) }
+                }
+
+                return try matches
+                    .leftJoin(PasteboardHistoryThumbnailAsset.all) { $1.id.eq($2.pasteboardHistoryID) }
+                    .select { PasteboardHistoryDetail.Columns(history: $1, thumbnailAsset: $2) }
+                    .fetchAll(database)
+            }
+        } ?? []
+    }
+
     func fetchHistory(id: PasteboardHistory.ID) -> PasteboardHistory? {
         withErrorReporting {
             try database.read { database in
                 try PasteboardHistory.find(id).fetchOne(database)
+            }
+        }
+    }
+
+    func fetchHistoryID(contentHash: String) -> PasteboardHistory.ID? {
+        withErrorReporting {
+            try database.read { database in
+                try PasteboardHistory
+                    .where { $0.contentHash.eq(contentHash) }
+                    .order { $0.updateAt.desc() }
+                    .select(\.id)
+                    .limit(1)
+                    .fetchOne(database)
             }
         }
     }
@@ -121,21 +184,22 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
                     .fetchOne(database)
                 let history = PasteboardHistory(
                     id: id,
-                    title: content.stringValue.map { String($0.prefix(10000)) } ?? "",
+                    contentHash: existingHistory?.contentHash ?? content.hash,
+                    title: existingHistory?.title ?? content.stringValue.map { String($0.prefix(10000)) } ?? "",
                     ocrText: existingHistory?.ocrText,
-                    pasteboardTypes: content.types,
+                    pasteboardTypes: existingHistory?.pasteboardTypes ?? content.types,
                     createdAt: existingHistory?.createdAt ?? updateAt,
                     updateAt: updateAt,
-                    deviceID: deviceIdentifier
+                    deviceID: existingHistory?.deviceID ?? deviceIdentifier
                 )
                 try PasteboardHistory
                     .upsert { history }
                     .execute(database)
-                // When a history already exists, its ID is derived from the content hash,
-                // so the assets are guaranteed to be identical and do not need to be inserted again.
+                // Keep the existing assets when reusing a history entry.
                 if existingHistory == nil {
                     let assets = content.assets.enumerated().map { index, asset in
-                        PasteboardHistoryAsset.Draft(
+                        PasteboardHistoryAsset(
+                            id: PasteboardHistoryAsset.id(for: id, index: index),
                             pasteboardHistoryID: id,
                             index: index,
                             pasteboardType: asset.type,

@@ -27,6 +27,8 @@ final class HotKeyService: NSObject {
     @Dependency(\.clipService)
     private var clipService
 
+    @Shared(.settingsKeyCombo)
+    private var settingsKeyCombo
     @Shared(.mainKeyCombo)
     private var mainKeyCombo
     @Shared(.historyKeyCombo)
@@ -39,6 +41,8 @@ final class HotKeyService: NSObject {
     private var clearHistoryKeyCombo
     @Shared(.folderKeyCombos)
     private var folderKeyCombos
+    @Shared(.showsSearchBar)
+    private var showsSearchBar
 }
 
 // MARK: - Setup
@@ -46,7 +50,6 @@ extension HotKeyService {
     func setupDefaultHotKeys() {
         // Snippet hotkey
         setupSnippetHotKeys()
-
         // Main menu
         change(with: .main, keyCombo: mainKeyCombo)
         // History menu
@@ -57,6 +60,8 @@ extension HotKeyService {
         changeEditSnippetsKeyCombo(editSnippetsKeyCombo)
         // Clear History
         changeClearHistoryKeyCombo(clearHistoryKeyCombo)
+        // Settings
+        changeSettingsKeyCombo(settingsKeyCombo)
     }
 
     func change(with type: MenuType, keyCombo: KeyCombo?) {
@@ -73,8 +78,10 @@ extension HotKeyService {
         // Register new hotkey
         guard let keyCombo = keyCombo else { return }
         let hotKey = HotKey(identifier: type.rawValue, keyCombo: keyCombo) { [weak self] _ in
-            self?.menuManager.popUpMenu(type)
-            self?.firebase.logEvent(event: .popUpMenu(type))
+            MainActor.assumeIsolated {
+                self?.menuManager.popUpMenu(type)
+                self?.firebase.logEvent(event: .popUpMenu(type, withSearch: self?.showsSearchBar ?? false))
+            }
         }
         hotKey.register()
     }
@@ -98,10 +105,19 @@ extension HotKeyService {
         // Register new hotkey
         guard let keyCombo = keyCombo else { return }
         let hotkey = HotKey(identifier: "EditSnippets", keyCombo: keyCombo) { _ in
-            NSApp.activate(ignoringOtherApps: true)
-            CPYSnippetsEditorWindowController.sharedController.showWindow(nil)
+            NSApp.sendAction(#selector(AppDelegate.showSnippetEditorWindow), to: NSApp.delegate, from: nil)
         }
         hotkey.register()
+    }
+
+    func changeSettingsKeyCombo(_ keyCombo: KeyCombo?) {
+        guard let keyCombo = keyCombo else { return }
+        $settingsKeyCombo.withLock { $0 = keyCombo }
+        HotKeyCenter.shared.unregisterHotKey(with: "Settings")
+        let hotKey = HotKey(identifier: "Settings", keyCombo: keyCombo) { _ in
+            NSApp.sendAction(#selector(AppDelegate.showSettingsWindow), to: NSApp.delegate, from: nil)
+        }
+        hotKey.register()
     }
 }
 
@@ -124,8 +140,10 @@ extension HotKeyService {
                 return
             }
             guard folderDetail.folder.isEnabled else { return }
-            menuManager.popUpSnippetFolder(folderDetail)
-            firebase.logEvent(event: .popUpSnippetFolderMenu)
+            MainActor.assumeIsolated {
+                self.menuManager.popUpSnippetFolder(folderDetail)
+                self.firebase.logEvent(event: .popUpSnippetFolderMenu(withSearch: self.showsSearchBar))
+            }
         }
         hotKey.register()
         // Save key combos

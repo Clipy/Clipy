@@ -19,8 +19,10 @@ protocol SnippetRepositoryProtocol {
     func fetchFolderDetails() -> [SnippetFolderDetail]
     func fetchFolderDetail(id: SnippetFolder.ID) -> SnippetFolderDetail?
 
+    func searchSnippets(query: String, folderID: SnippetFolder.ID?, limit: Int) -> [SnippetSearchResult]
+
     func insertFolder() -> SnippetFolder?
-    func insertFolders(_ folders: [(title: String, snippets: [(title: String, content: String)])]) -> [SnippetFolderDetail]?
+    func insertFolders(_ folders: [SnippetsXMLFile.XMLFolder]) -> [SnippetFolderDetail]?
     func updateFolderTitle(_ id: SnippetFolder.ID, title: String)
     func updateFolderIsEnabled(_ id: SnippetFolder.ID, isEnabled: Bool)
     func updateFolderIndexes(_ folderIDs: [SnippetFolder.ID])
@@ -75,6 +77,62 @@ final class SnippetRepository: SnippetRepositoryProtocol {
         }
     }
 
+    func searchSnippets(query: String, folderID: SnippetFolder.ID?, limit: Int) -> [SnippetSearchResult] {
+        let terms = SQLiteDataDatabase.normalizeSearchText(query).split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !terms.isEmpty, !query.utf8.contains(0) else {
+            return []
+        }
+
+        return withErrorReporting {
+            try database.read { database in
+                let matches = terms.map { term in
+                    let searchIDs = SnippetSearch.where { columns in
+                        if term.unicodeScalars.count >= 3 {
+                            let phrase = "\"\(term.replacingOccurrences(of: "\"", with: "\"\""))\""
+                            columns.match(phrase)
+                        } else {
+                            columns.title.instr(term) > 0 || columns.content.instr(term) > 0
+                        }
+                    }
+                    .select(\.id)
+                    let folderIDs = SnippetFolderSearch.where { columns in
+                        if term.unicodeScalars.count >= 3 {
+                            let phrase = "\"\(term.replacingOccurrences(of: "\"", with: "\"\""))\""
+                            columns.match(phrase)
+                        } else {
+                            columns.title.instr(term) > 0
+                        }
+                    }
+                    .select(\.id)
+                    return (searchIDs: searchIDs, folderIDs: folderIDs)
+                }
+                let directMatches = matches.reduce(Snippet.none) { snippets, match in
+                    snippets.or(Snippet.where { $0.id.in(match.searchIDs) })
+                }
+                .select(\.id)
+
+                var snippets = Snippet
+                    .where(\.isEnabled)
+                    .where { columns in
+                        for match in matches {
+                            columns.id.in(match.searchIDs) || columns.folderID.in(match.folderIDs)
+                        }
+                    }
+                if let folderID {
+                    snippets = snippets
+                        .where { $0.folderID.eq(folderID) }
+                }
+
+                return try snippets
+                    .join(SnippetFolder.where(\.isEnabled)) { $0.folderID.eq($1.id) }
+                    .order { ($0.id.in(directMatches).desc(), $1.index, $0.index) }
+                    .limit(limit)
+                    .select { SnippetSearchResult.Columns(folderTitle: $1.title, snippet: $0) }
+                    .fetchAll(database)
+            }
+        } ?? []
+    }
+
     func insertFolder() -> SnippetFolder? {
         withErrorReporting {
             return try database.write { database in
@@ -82,7 +140,7 @@ final class SnippetRepository: SnippetRepositoryProtocol {
                     .select { $0.index }
                     .fetchOne(database) ?? -1
                 let folder = SnippetFolder.Draft(
-                    title: "untitled folder",
+                    title: SnippetFolder.defaultTitle,
                     index: lastIndex + 1,
                     isEnabled: true
                 )
@@ -91,23 +149,23 @@ final class SnippetRepository: SnippetRepositoryProtocol {
         }
     }
 
-    func insertFolders(_ folders: [(title: String, snippets: [(title: String, content: String)])]) -> [SnippetFolderDetail]? {
+    func insertFolders(_ folders: [SnippetsXMLFile.XMLFolder]) -> [SnippetFolderDetail]? {
         withErrorReporting {
             try database.write { database in
                 let lastIndex = try SnippetFolder.order { $0.index.desc() }
                     .select { $0.index }
                     .fetchOne(database) ?? -1
                 var details = [SnippetFolderDetail]()
-                try folders.enumerated().forEach { index, folders in
-                    let folder = SnippetFolder.Draft(
-                        title: folders.title,
+                try folders.enumerated().forEach { index, folder in
+                    let draft = SnippetFolder.Draft(
+                        title: folder.title,
                         index: lastIndex + index + 1,
                         isEnabled: true
                     )
-                    guard let insertedFolder = try SnippetFolder.insert(values: { folder }).returning(\.self).fetchOne(database) else {
+                    guard let insertedFolder = try SnippetFolder.insert(values: { draft }).returning(\.self).fetchOne(database) else {
                         return
                     }
-                    let snippets = folders.snippets.enumerated().map { snippetIndex, snippet in
+                    let snippets = folder.snippets.enumerated().map { snippetIndex, snippet in
                         Snippet.Draft(
                             folderID: insertedFolder.id,
                             title: snippet.title,
@@ -181,12 +239,15 @@ final class SnippetRepository: SnippetRepositoryProtocol {
                     .fetchOne(database) ?? -1
                 let snippet = Snippet.Draft(
                     folderID: id,
-                    title: "untitled snippet",
+                    title: Snippet.defaultTitle,
                     content: "",
                     index: lastIndex + 1,
                     isEnabled: true
                 )
-                return try Snippet.insert { snippet }.returning(\.self).fetchOne(database)
+                // On macOS 13, fetchOne caused snippet insertion to fail with "Transaction was aborted".
+                // Use fetchAll to consume the RETURNING result completely before committing.
+                // https://github.com/Clipy/Clipy/issues/660
+                return try Snippet.insert { snippet }.returning(\.self).fetchAll(database).first
             }
         }
     }

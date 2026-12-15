@@ -12,10 +12,14 @@
 
 /// These case names are persisted as UserDefaults keys. Do not rename or reuse them without a migration.
 enum AppStorageKeys: String {
+    case appearance
     case menuIconSize = "kCPYPrefMenuIconSizeKey"
     case maxHistorySize = "kCPYPrefMaxHistorySizeKey"
     case inputPasteCommand = "kCPYPrefInputPasteCommandKey"
-    case showIconInTheMenu = "kCPYPrefShowIconInTheMenuKey"
+    case showsSnippetsAboveHistory
+    case highlightsFirstItemOnPopUp
+    case showsSearchBar
+    case searchSettingsViewCount
     case numberOfItemsPlaceInline = "kCPYPrefNumberOfItemsPlaceInlineKey"
     case numberOfItemsPlaceInsideFolder = "kCPYPrefNumberOfItemsPlaceInsideFolderKey"
     case maxMenuItemTitleLength = "kCPYPrefMaxMenuItemTitleLengthKey"
@@ -23,6 +27,9 @@ enum AppStorageKeys: String {
     case reorderClipsAfterPasting = "kCPYPrefReorderClipsAfterPasting"
     case addClearHistoryMenuItem = "kCPYPrefAddClearHistoryMenuItemKey"
     case showAlertBeforeClearHistory = "kCPYPrefShowAlertBeforeClearHistoryKey"
+    case clearsHistoryOnQuit
+    case clearsHistoryPeriodically
+    case historyClearInterval
     case menuItemsAreMarkedWithNumbers
     case showToolTipOnMenuItem
     case showImageInTheMenu
@@ -37,7 +44,10 @@ enum AppStorageKeys: String {
     case copySameHistory = "kCPYPrefCopySameHistroy"
     case collectCrashReport = "kCPYCollectCrashReport"
     case showColorPreviewInTheMenu = "kCPYPrefShowColorPreviewInTheMenu"
+    case parsesColorCodesWithoutHash
+    case parsesCSSNamedColors
     case ignoreConcealedPasteboardType = "kCPYPrefIgnoreConcealedPasteboardType"
+    case ignoresUniversalClipboard
     case pastePlainText = "kCPYBetaPastePlainText"
     case pastePlainTextModifier = "kCPYBetaPastePlainTextModifier"
     case deleteHistory = "kCPYBetaDeleteHistory"
@@ -48,6 +58,7 @@ enum AppStorageKeys: String {
     case pasteboardTypeSettings
     case excludedApplications
     case mainKeyCombo
+    case settingsKeyCombo
     case historyKeyCombo
     case snippetKeyCombo
     case editSnippetsKeyCombo

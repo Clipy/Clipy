@@ -11,7 +11,6 @@
 //
 
 import Cocoa
-import Clocks
 import Combine
 import Dependencies
 import Magnet
@@ -20,7 +19,7 @@ import ServiceManagement
 import Settings
 import Sharing
 
-class AppDelegate: NSObject, NSMenuItemValidation {
+class AppDelegate: NSObject {
 
     // MARK: - Properties
     private let screenshotObserver = ScreenShotObserver()
@@ -31,6 +30,20 @@ class AppDelegate: NSObject, NSMenuItemValidation {
             animated: false
         )
         controller.window?.delegate = self
+        if #available(macOS 26.0, *) {
+            Shared(.searchSettingsViewCount).changes(includingInitialValue: true)
+                .receive(on: mainQueue)
+                .sink { [weak controller] viewCount in
+                    let item = controller?.window?.toolbar?.items.first { $0.itemIdentifier.rawValue == SettingsPane.menu.rawValue }
+                    item?.badge = viewCount == 0 ? .indicator : nil
+                }
+                .store(in: &cancellables)
+        }
+        return controller
+    }()
+    @MainActor private lazy var snippetsEditorWindowController: SnippetsEditorWindowController = {
+        let controller = SnippetsEditorWindowController()
+        controller.window?.delegate = self
         return controller
     }()
 
@@ -38,12 +51,6 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     var context
     @Dependency(\.mainQueue)
     private var mainQueue
-    @Dependency(\.excludeAppService)
-    private var excludeAppService
-    @Dependency(\.pasteboardHistoryRepository)
-    private var pasteboardHistoryRepository
-    @Dependency(\.snippetRepository)
-    private var snippetRepository
     @Dependency(\.firebase)
     private var firebase
     @Dependency(\.clipService)
@@ -63,31 +70,23 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     private var suppressesLoginItemAlert
     @Shared(.pastesAutomatically)
     private var pastesAutomatically
-    @Shared(.maximumHistoryCount)
-    private var maximumHistoryCount
-    @Shared(.reordersClipsAfterPasting)
-    private var reordersClipsAfterPasting
     @Shared(.observesScreenshots)
     private var observesScreenshots
 
-    // MARK: - NSMenuItem Validation
-    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(AppDelegate.clearAllHistory) {
-            return pasteboardHistoryRepository.hasHistories()
-        }
-        return true
+    fileprivate enum URLSchemeDestination: String {
+        case settings
+        case snippetEditor
+
+        static let scheme = "clipy"
     }
 
     // MARK: - Menu Actions
     @MainActor @objc func showSettingsWindow() {
-        NSApp.activate(ignoringOtherApps: true)
-        settingsWindowController.show()
-        settingsWindowController.window?.orderFrontRegardless()
+        openWindow(.settings)
     }
 
-    @objc func showSnippetEditorWindow() {
-        NSApp.activate(ignoringOtherApps: true)
-        CPYSnippetsEditorWindowController.sharedController.showWindow(self)
+    @MainActor @objc func showSnippetEditorWindow() {
+        openWindow(.snippetEditor)
     }
 
     @objc func terminate() {
@@ -98,22 +97,20 @@ class AppDelegate: NSObject, NSMenuItemValidation {
         clipService.clearAllHistory()
     }
 
-    @objc func selectClipMenuItem(_ sender: NSMenuItem) {
-        guard let id = sender.representedObject as? PasteboardHistory.ID, let content = pasteboardHistoryRepository.fetchContent(id: id) else {
+    @MainActor @objc func selectClipMenuItem(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? PasteboardHistory.ID else {
             NSSound.beep()
             return
         }
-
-        pasteService.paste(id: id, content: content)
+        pasteService.paste(id: id)
     }
 
-    @objc func selectSnippetMenuItem(_ sender: AnyObject) {
-        guard let id = sender.representedObject as? Snippet.ID, let snippet = snippetRepository.fetchSnippet(id: id) else {
+    @MainActor @objc func selectSnippetMenuItem(_ sender: AnyObject) {
+        guard let id = sender.representedObject as? Snippet.ID else {
             NSSound.beep()
             return
         }
-        pasteService.copyToPasteboard(with: snippet.content)
-        pasteService.paste()
+        pasteService.paste(id: id)
     }
 
     func terminateApplication() {
@@ -123,10 +120,10 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     // MARK: - Login Item Methods
     private func promptToAddLoginItems() {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Launch Clipy on system startup?")
-        alert.informativeText = String(localized: "You can change this later in Settings.")
-        alert.addButton(withTitle: String(localized: "Launch on system startup"))
-        alert.addButton(withTitle: String(localized: "Don't Launch"))
+        alert.messageText = String(localized: .launchClipyOnSystemStartup)
+        alert.informativeText = String(localized: .youCanChangeThisLaterInSettings)
+        alert.addButton(withTitle: String(localized: .launchOnSystemStartup))
+        alert.addButton(withTitle: String(localized: .dontLaunch))
         alert.showsSuppressionButton = true
         NSApp.activate(ignoringOtherApps: true)
 
@@ -141,9 +138,9 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     }
 }
 
-// MARK: - Settings Window
+// MARK: - Window Delegate
 extension AppDelegate: NSWindowDelegate {
-    func windowWillClose(_ notification: Notification) {
+    @MainActor func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow, !window.makeFirstResponder(nil) else { return }
         window.endEditing(for: nil)
     }
@@ -151,6 +148,20 @@ extension AppDelegate: NSWindowDelegate {
 
 // MARK: - NSApplication Delegate
 extension AppDelegate: NSApplicationDelegate {
+    @MainActor func application(_ application: NSApplication, open urls: [URL]) {
+        guard let url = urls.first(where: { $0.scheme?.lowercased() == URLSchemeDestination.scheme }) else { return }
+        guard let destination = URLSchemeDestination(rawValue: url.host() ?? "") else { return }
+        open(destination)
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        guard !isTesting else { return }
+
+        Shared(.appearance).changes(includingInitialValue: true)
+            .receive(on: UIScheduler.shared)
+            .sink { NSApp.appearance = $0.nsAppearance }
+            .store(in: &cancellables)
+    }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         guard !isTesting else { return }
@@ -177,28 +188,18 @@ extension AppDelegate: NSApplicationDelegate {
 
         // Services
         clipService.startMonitoring()
-        excludeAppService.startMonitoring()
         hotKeyService.setupDefaultHotKeys()
 
         // Managers
         menuManager.setup()
         // Screenshot
         screenshotObserver.delegate = self
-
-        // Periodically trim excess history using the current size limit and sort preference.
-        Task(priority: .utility) { [weak self] in
-            @Dependency(\.continuousClock) var continuousClock
-
-            for await _ in continuousClock.timer(interval: .seconds(60)) {
-                guard let self else { return }
-                pasteboardHistoryRepository.deleteOverflowingHistories(
-                    sortsByCreatedAt: !reordersClipsAfterPasting,
-                    maxHistorySize: maximumHistoryCount
-                )
-            }
-        }
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        guard !isTesting else { return }
+        clipService.applicationWillTerminate()
+    }
 }
 
 // MARK: - Bind
@@ -233,13 +234,36 @@ private extension AppDelegate {
             }
             .store(in: &cancellables)
         $observesScreenshots.changes(includingInitialValue: true)
-            .filter { $0 }
-            .first()
+            .first(where: { $0 })
             .receive(on: mainQueue)
             .sink { [weak self] _ in
                 self?.screenshotObserver.start()
             }
             .store(in: &cancellables)
+    }
+}
+
+// MARK: - Windows
+private extension AppDelegate {
+    /// Opens the window through a URL scheme because forcing window activation
+    /// in a status bar application can be unreliable.
+    ///
+    /// ref: https://stackoverflow.com/questions/79710850/macos-cocoa-app-doesnt-become-active-focussed-despite-using-nsapp-activate#comment140612492_79710850
+    @MainActor private func openWindow(_ destination: URLSchemeDestination) {
+        guard let url = URL(string: "\(URLSchemeDestination.scheme)://\(destination.rawValue)") else { return }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        configuration.allowsRunningApplicationSubstitution = false
+        NSWorkspace.shared.open([url], withApplicationAt: Bundle.main.bundleURL, configuration: configuration)
+    }
+
+    @MainActor func open(_ destination: URLSchemeDestination) {
+        switch destination {
+        case .settings:
+            settingsWindowController.show()
+        case .snippetEditor:
+            snippetsEditorWindowController.showWindow(self)
+        }
     }
 }
 

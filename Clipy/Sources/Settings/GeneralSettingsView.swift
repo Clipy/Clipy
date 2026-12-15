@@ -11,8 +11,16 @@ struct GeneralSettingsView: View {
     private var maximumHistoryCount
     @Shared(.reordersClipsAfterPasting)
     private var reordersClipsAfterPasting
+    @Shared(.clearsHistoryOnQuit)
+    private var clearsHistoryOnQuit
+    @Shared(.clearsHistoryPeriodically)
+    private var clearsHistoryPeriodically
+    @Shared(.historyClearInterval)
+    private var historyClearInterval
     @Shared(.statusItemDisplayMode)
     private var statusItemDisplayMode
+    @Shared(.appearance)
+    private var appearance
     @Shared(.collectsCrashReports)
     private var collectsCrashReports
 
@@ -36,7 +44,7 @@ struct GeneralSettingsView: View {
                 )
             }
 
-            SettingsSection(title: .Settings.sortHistoryBy) {
+            SettingsSection(title: .Settings.sortHistoryBy, bottomDivider: true) {
                 Picker(
                     .Settings.sortHistoryBy,
                     selection: Binding($reordersClipsAfterPasting)
@@ -47,9 +55,35 @@ struct GeneralSettingsView: View {
                         .tag(true)
                 }
                 .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
             }
 
-            SettingsSection(title: .Settings.menuBarIcon, bottomDivider: true) {
+            SettingsSection(title: .Settings.automaticHistoryDeletion, bottomDivider: true) {
+                Toggle(
+                    .Settings.clearHistoryWhenClipyQuits,
+                    isOn: Binding($clearsHistoryOnQuit)
+                )
+                Toggle(
+                    .Settings.clearHistoryPeriodically,
+                    isOn: Binding($clearsHistoryPeriodically)
+                )
+                Picker(
+                    .Settings.clearHistoryPeriodically,
+                    selection: Binding($historyClearInterval)
+                ) {
+                    ForEach(HistoryClearInterval.allCases, id: \.self) { interval in
+                        Text(interval.title).tag(interval)
+                    }
+                }
+                .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
+                .padding(.leading, 20)
+                .disabled(!clearsHistoryPeriodically)
+                Text(.Settings.historyClearIntervalDescription)
+                    .settingDescription()
+            }
+
+            SettingsSection(title: .Settings.menuBarIcon) {
                 Picker(
                     .Settings.menuBarIcon,
                     selection: Binding($statusItemDisplayMode)
@@ -64,6 +98,30 @@ struct GeneralSettingsView: View {
                         .tag(0)
                 }
                 .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
+            }
+
+            SettingsSection(title: .Settings.appearance) {
+                Picker(
+                    .Settings.appearance,
+                    selection: Binding($appearance)
+                ) {
+                    Text(.Settings.followSystem)
+                        .tag(Appearance.system)
+                    Divider()
+                    Text(.Settings.light)
+                        .tag(Appearance.light)
+                    Text(.Settings.dark)
+                        .tag(Appearance.dark)
+                }
+                .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
+            }
+
+            SettingsSection(title: .Settings.preferredLanguage, bottomDivider: true) {
+                PreferredLanguagePicker()
+                Text(.Settings.changesTakeEffectTheNextTimeClipyLaunches)
+                    .settingDescription()
             }
 
             SettingsSection(title: .Settings.diagnostics) {
@@ -74,6 +132,38 @@ struct GeneralSettingsView: View {
                 Text(.Settings.changesTakeEffectTheNextTimeClipyLaunchesUsageLogsDoNotIncludePersonalInformationOrCopiedContent)
                     .settingDescription()
             }
+        }
+    }
+}
+
+private struct PreferredLanguagePicker: View {
+    private let appLanguage = AppLanguage()
+    @State private var selection: String?
+
+    var body: some View {
+        Picker(
+            .Settings.preferredLanguage,
+            selection: Binding(
+                get: { selection },
+                set: { language in
+                    appLanguage.selectedLanguage = language
+                    selection = language
+                }
+            )
+        ) {
+            Text(.Settings.followSystem)
+                .tag(String?.none)
+            Divider()
+            ForEach(AppLanguage.supportedLanguages, id: \.self) { language in
+                Text(verbatim: AppLanguage.displayName(for: language))
+                    .tag(language)
+            }
+        }
+        .labelsHidden()
+        .fixedSize(horizontal: true, vertical: false)
+        .onAppear { selection = appLanguage.selectedLanguage }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            selection = appLanguage.selectedLanguage
         }
     }
 }

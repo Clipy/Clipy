@@ -22,24 +22,28 @@ enum PasteboardAvailableType: String, Equatable, CaseIterable {
     case filenames = "Filenames"
     case url = "URL"
     case tiff = "TIFF"
+    case html = "HTML"
 
     static func availableTypes(
         from pasteboardTypes: [NSPasteboard.PasteboardType],
         storeAvailableTypes: [PasteboardAvailableType],
-        ignoresConcealedType: Bool
+        ignoresConcealedType: Bool,
+        ignoresUniversalClipboard: Bool
     ) -> [NSPasteboard.PasteboardType] {
         let uniquePasteboardTypes = OrderedSet(pasteboardTypes)
         // Do not save pasteboards marked as temporary.
         guard uniquePasteboardTypes.allSatisfy({ $0 != .transient }) else { return [] }
         // When concealed pasteboards are ignored, do not save items containing sensitive data.
-        guard !ignoresConcealedType || uniquePasteboardTypes.allSatisfy({ $0 != .concealed }) else { return [] }
+        guard !ignoresConcealedType || !uniquePasteboardTypes.contains(.concealed) else { return [] }
+        // When Universal Clipboard is ignored, do not save items copied on other Apple devices.
+        let isUniversalClipboard = uniquePasteboardTypes.contains(.universalClipboard)
+        guard !ignoresUniversalClipboard || !isUniversalClipboard else { return [] }
         // Universal Clipboard file URLs can point to Apple-managed temporary storage,
         // such as `Group Containers/group.com.apple.coreservices.useractivityd`.
         // When a non-Apple app stores and reuses that file URL, macOS may fail to
         // provide the required sandbox extension, so the paste target cannot open the
         // file. If the file URL is the primary data, do not save the history item.
         // Otherwise, drop only the file URL and keep other image or text representations.
-        let isUniversalClipboard = uniquePasteboardTypes.contains(.universalClipboard)
         if isUniversalClipboard && uniquePasteboardTypes.first?.isFileReference == true {
             return []
         }
@@ -59,14 +63,35 @@ enum PasteboardAvailableType: String, Equatable, CaseIterable {
             return pasteboardType
         }
         guard !availableTypes.isEmpty else { return [] }
-        if uniquePasteboardTypes.contains(.concealed) {
-            return availableTypes + [.concealed]
-        }
-        return availableTypes
+        let metadataTypes: [NSPasteboard.PasteboardType] = [.concealed, .universalClipboard]
+        return availableTypes + metadataTypes.filter { uniquePasteboardTypes.contains($0) }
     }
 }
 
-private extension NSPasteboard.PasteboardType {
+extension PasteboardAvailableType {
+    var symbol: Symbol {
+        switch self {
+        case .string, .rtf, .rtfd:
+            .textAlignLeft
+        case .html:
+            .chevronLeftForwardslashChevronRight
+        case .pdf:
+            .docText
+        case .filenames:
+            .doc
+        case .url:
+            .link
+        case .tiff:
+            .photo
+        }
+    }
+}
+
+extension NSPasteboard.PasteboardType {
+    var isFileReference: Bool {
+        self == .fileURL || self == .deprecatedFilenames
+    }
+
     var availableType: PasteboardAvailableType? {
         switch self {
         case .string, .deprecatedString:
@@ -75,6 +100,8 @@ private extension NSPasteboard.PasteboardType {
             return .rtf
         case .rtfd, .deprecatedRTFD:
             return .rtfd
+        case .html:
+            return .html
         case .pdf, .deprecatedPDF:
             return .pdf
         case .fileURL, .deprecatedFilenames:
@@ -87,7 +114,9 @@ private extension NSPasteboard.PasteboardType {
             return nil
         }
     }
+}
 
+private extension NSPasteboard.PasteboardType {
     var modernType: NSPasteboard.PasteboardType? {
         switch self {
         case .deprecatedString:
@@ -118,10 +147,6 @@ private extension NSPasteboard.PasteboardType {
         default:
             return false
         }
-    }
-
-    var isFileReference: Bool {
-        self == .fileURL || self == .deprecatedFilenames
     }
 }
 

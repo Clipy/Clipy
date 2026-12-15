@@ -139,17 +139,19 @@ struct PasteboardContentTests {
     }
 
     @Test
-    func writeObjectsPreservesConcealedMarker() throws {
+    func writeObjectsPreservesUniversalClipboardAndConcealedMarkers() throws {
         let pasteboard = NSPasteboard.withUniqueName()
         defer { pasteboard.clearContents() }
 
-        let stringAsset = PasteboardContent.Asset(type: .string, data: Data("Secret".utf8))
-        let concealedAsset = PasteboardContent.Asset(type: .concealed, data: Data("concealed".utf8))
+        let stringAsset = PasteboardContent.Asset(type: .string, data: Data("Hello".utf8))
+        let concealedAsset = PasteboardContent.Asset(type: .concealed, data: Data())
+        let universalClipboardAsset = PasteboardContent.Asset(type: .universalClipboard, data: Data())
         let content = try #require(
             PasteboardContent(
                 assets: [
                     stringAsset,
-                    concealedAsset
+                    concealedAsset,
+                    universalClipboardAsset
                 ]
             )
         )
@@ -157,11 +159,14 @@ struct PasteboardContentTests {
         content.writeObjects(to: pasteboard)
 
         #expect(pasteboard.types?.contains(.concealed) == true)
-        let restoredContent = try #require(PasteboardContent(
-            pasteboard: pasteboard,
-            types: [.string, .concealed]
-        ))
-        #expect(restoredContent.assets == [stringAsset, concealedAsset])
+        #expect(pasteboard.types?.contains(.universalClipboard) == true)
+        let restoredContent = try #require(
+            PasteboardContent(
+                pasteboard: pasteboard,
+                types: [.string, .concealed, .universalClipboard]
+            )
+        )
+        #expect(restoredContent.assets == [stringAsset, concealedAsset, universalClipboardAsset])
     }
 
     @Test
@@ -218,23 +223,59 @@ struct PasteboardContentTests {
     }
 
     @Test
-    func colorCodeImageIsCreatedFromHexString() throws {
-        let colorContent = try #require(
+    func stringValueUsesURLWhenStringIsMissing() throws {
+        let url = "https://example.com/"
+        let content = try #require(
             PasteboardContent(
                 assets: [
-                    PasteboardContent.Asset(type: .string, data: Data("#ff0000".utf8))
+                    PasteboardContent.Asset(type: .URL, data: Data(url.utf8))
                 ]
             )
         )
-        let invalidContent = try #require(
+
+        #expect(content.stringValue == url)
+    }
+
+    @Test
+    func stringValuePrefersStringOverURL() throws {
+        let content = try #require(
             PasteboardContent(
                 assets: [
-                    PasteboardContent.Asset(type: .string, data: Data("not a color".utf8))
+                    PasteboardContent.Asset(type: .URL, data: Data("https://example.com/".utf8)),
+                    PasteboardContent.Asset(type: .string, data: Data("Shared link title".utf8))
+                ]
+            )
+        )
+
+        #expect(content.stringValue == "Shared link title")
+    }
+
+    @Test(arguments: ["#ff0000", "  #f00\n", "ff0000", "123456", "decade", "rgb(255 0 0)", "oklch(0.627955 0.257683 29.2339)"])
+    func colorCodeImageIsCreatedFromColorString(code: String) throws {
+        let colorContent = try #require(
+            PasteboardContent(
+                assets: [
+                    PasteboardContent.Asset(type: .string, data: Data(code.utf8))
                 ]
             )
         )
 
         #expect(colorContent.colorCodeImage?.size == NSSize(width: 20, height: 20))
+    }
+
+    @Test(arguments: ["not a color", "ff0000", "123456", "decade", "tomato"])
+    func colorCodeImageRejectsInvalidAndAmbiguousStringsWhenOptionsAreDisabled(code: String) throws {
+        @Shared(.parsesColorCodesWithoutHash) var parsesColorCodesWithoutHash = false
+        @Shared(.parsesCSSNamedColors) var parsesCSSNamedColors = false
+
+        let invalidContent = try #require(
+            PasteboardContent(
+                assets: [
+                    PasteboardContent.Asset(type: .string, data: Data(code.utf8))
+                ]
+            )
+        )
+
         #expect(invalidContent.colorCodeImage == nil)
     }
 

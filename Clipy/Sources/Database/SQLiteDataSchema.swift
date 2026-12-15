@@ -20,6 +20,7 @@ struct PasteboardHistory: Identifiable, Equatable {
 
     @Column(primaryKey: true)
     let id: ID
+    let contentHash: String
     let title: String
     let ocrText: String?
     @Column(as: [NSPasteboard.PasteboardType].JSONRepresentation.self)
@@ -31,7 +32,7 @@ struct PasteboardHistory: Identifiable, Equatable {
 
 @Table
 struct PasteboardHistoryAsset: Identifiable, Equatable {
-    typealias ID = Tagged<Self, UUID>
+    typealias ID = Tagged<Self, String>
 
     @Column(primaryKey: true)
     let id: ID
@@ -39,6 +40,10 @@ struct PasteboardHistoryAsset: Identifiable, Equatable {
     let index: Int
     let pasteboardType: NSPasteboard.PasteboardType
     let data: Data
+
+    static func id(for historyID: PasteboardHistory.ID, index: Int) -> ID {
+        ID(rawValue: "\(historyID.rawValue)_\(index)")
+    }
 }
 
 @Table
@@ -68,34 +73,38 @@ struct PasteboardHistorySearch: FTS5, Equatable {
     let ocrText: String
 }
 
-@Selection
-struct PasteboardHistorySearchResult: Equatable {
-    let history: PasteboardHistory?
-    let thumbnailAsset: PasteboardHistoryThumbnailAsset?
-}
-
 @Table
 struct SnippetFolder: Identifiable, Equatable {
     typealias ID = Tagged<Self, UUID>
 
+    static let defaultTitle = "untitled folder"
+
     @Column(primaryKey: true)
     let id: ID
+    var title: String
+    var index: Int
+    var isEnabled: Bool
+}
+
+@Table
+struct SnippetFolderSearch: FTS5, Equatable {
+    let id: SnippetFolder.ID
     let title: String
-    let index: Int
-    let isEnabled: Bool
 }
 
 @Table
 struct Snippet: Identifiable, Equatable {
     typealias ID = Tagged<Self, UUID>
 
+    static let defaultTitle = "untitled snippet"
+
     @Column(primaryKey: true)
     let id: ID
-    let folderID: SnippetFolder.ID
-    let title: String
-    let content: String
-    let index: Int
-    let isEnabled: Bool
+    var folderID: SnippetFolder.ID
+    var title: String
+    var content: String
+    var index: Int
+    var isEnabled: Bool
 }
 
 @Table
@@ -106,8 +115,9 @@ struct SnippetSearch: FTS5, Equatable {
 }
 
 @Selection
-struct SnippetSearchResult: Equatable {
-    let snippet: Snippet?
+struct SnippetSearchResult {
+    let folderTitle: String
+    let snippet: Snippet
 }
 
 extension NSPasteboard.PasteboardType: @retroactive SQLiteType {}

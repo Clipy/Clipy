@@ -43,12 +43,28 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
         Self[.appStorage(AppStorageKeys.showAlertBeforeClearHistory.rawValue), default: true]
     }
 
+    static var clearsHistoryOnQuit: Self {
+        Self[.appStorage(AppStorageKeys.clearsHistoryOnQuit.rawValue), default: false]
+    }
+
+    static var clearsHistoryPeriodically: Self {
+        Self[.appStorage(AppStorageKeys.clearsHistoryPeriodically.rawValue), default: false]
+    }
+
     static var showsClearHistoryMenuItem: Self {
         Self[.appStorage(AppStorageKeys.addClearHistoryMenuItem.rawValue), default: true]
     }
 
-    static var showsIconsInMenu: Self {
-        Self[.appStorage(AppStorageKeys.showIconInTheMenu.rawValue), default: true]
+    static var showsSnippetsAboveHistory: Self {
+        Self[.appStorage(AppStorageKeys.showsSnippetsAboveHistory.rawValue), default: false]
+    }
+
+    static var highlightsFirstItemOnPopUp: Self {
+        Self[.appStorage(AppStorageKeys.highlightsFirstItemOnPopUp.rawValue), default: true]
+    }
+
+    static var showsSearchBar: Self {
+        Self[.appStorage(AppStorageKeys.showsSearchBar.rawValue), default: false]
     }
 
     static var marksMenuItemsWithNumbers: Self {
@@ -79,8 +95,20 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
         Self[.appStorage(AppStorageKeys.showColorPreviewInTheMenu.rawValue), default: true]
     }
 
+    static var parsesColorCodesWithoutHash: Self {
+        Self[.appStorage(AppStorageKeys.parsesColorCodesWithoutHash.rawValue), default: true]
+    }
+
+    static var parsesCSSNamedColors: Self {
+        Self[.appStorage(AppStorageKeys.parsesCSSNamedColors.rawValue), default: false]
+    }
+
     static var ignoresConcealedPasteboardTypes: Self {
         Self[.appStorage(AppStorageKeys.ignoreConcealedPasteboardType.rawValue), default: false]
+    }
+
+    static var ignoresUniversalClipboard: Self {
+        Self[.appStorage(AppStorageKeys.ignoresUniversalClipboard.rawValue), default: false]
     }
 
     static var pastesPlainTextWithModifier: Self {
@@ -101,6 +129,10 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
 }
 
 extension SharedKey where Self == AppStorageKey<Int>.Default {
+    static var searchSettingsViewCount: Self {
+        Self[.appStorage(AppStorageKeys.searchSettingsViewCount.rawValue), default: 0]
+    }
+
     static var maximumHistoryCount: Self {
         Self[.appStorage(AppStorageKeys.maxHistorySize.rawValue), default: 30]
     }
@@ -159,6 +191,18 @@ extension SharedKey where Self == AppStorageKey<PasteboardTypeSettings>.Default 
     }
 }
 
+extension SharedKey where Self == AppStorageKey<HistoryClearInterval>.Default {
+    static var historyClearInterval: Self {
+        Self[.appStorage(AppStorageKeys.historyClearInterval.rawValue), default: .oneHour]
+    }
+}
+
+extension SharedKey where Self == AppStorageKey<Appearance>.Default {
+    static var appearance: Self {
+        Self[.appStorage(AppStorageKeys.appearance.rawValue), default: .system]
+    }
+}
+
 extension SharedKey where Self == AppStorageKey<KeyCombo?>.Default {
     static var mainKeyCombo: Self {
         Self[
@@ -190,6 +234,15 @@ extension SharedKey where Self == AppStorageKey<KeyCombo?>.Default {
 
     static var clearHistoryKeyCombo: Self {
         Self[.appStorage(AppStorageKeys.clearHistoryKeyCombo.rawValue), default: nil]
+    }
+}
+
+extension SharedKey where Self == AppStorageKey<KeyCombo>.Default {
+    static var settingsKeyCombo: Self {
+        Self[
+            .appStorage(AppStorageKeys.settingsKeyCombo.rawValue),
+            default: KeyCombo(key: .v, cocoaModifiers: [.control, .option, .shift, .command])
+        ]
     }
 }
 

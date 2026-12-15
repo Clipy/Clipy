@@ -13,15 +13,28 @@ Clipy is a Clipboard extension app for macOS.
 
 ---
 
-__Requirement__: macOS 13 Ventura or later
+__Requirement__: macOS 14 Sonoma or later
 
 __Distribution Site__ : <https://clipy-app.com>
 
-<img src="http://clipy-app.com/img/screenshot1.png" width="400">
+<img src="https://clipy-app.com/static/clipboard-history.png" width="400">
+
+### Keyboard Shortcuts
+
+Use these default shortcuts while Clipy is running:
+
+| Action | Default shortcut | Usage |
+| --- | --- | --- |
+| Main menu | ⇧⌘V (Shift + Command + V) | Open the main menu to access clipboard history, snippets, and settings. |
+| History | ⌃⌘V (Control + Command + V) | Open clipboard history to select a previously copied item. |
+| Snippets | ⇧⌘B (Shift + Command + B) | Open the snippets menu to select a saved snippet. |
+| Settings | ⌃⌥⇧⌘V (Control + Option + Shift + Command + V) | Open Settings, including when the menu bar icon is hidden or you cannot open the menu. |
+
+You can change these shortcuts in **Settings > Shortcuts**. The Settings shortcut can be changed but cannot be removed, so you can still access Settings after removing the other shortcuts.
 
 ### Development Environment
-* macOS 26 Tahoe
-* Xcode 26.5
+* macOS 26.6 Tahoe or later
+* Xcode 27.0
 
 ### How to Build
 macOS checks Accessibility permission by the app's code signature. If Clipy is built without a stable signing certificate, macOS may ask for Accessibility permission again for every build.
@@ -38,8 +51,7 @@ For this reason, the default signing settings use the Clipy signing certificate.
 If you want to use Firebase features, place your own `GoogleService-Info.plist` in `Clipy/GoogleService`. This file is not required for local builds without Firebase.
 
 ### Localization Contributors
-Clipy is looking for localization contributors.  
-If you can contribute, please see [CONTRIBUTING.md](https://github.com/Clipy/Clipy/blob/master/.github/CONTRIBUTING.md)
+See the [localization guide](./.github/CONTRIBUTING.md#localization) to add a language or update a translation.
 
 ### Distribution
 If you distribute derived work, especially in the Mac App Store, I ask you to follow two rules:

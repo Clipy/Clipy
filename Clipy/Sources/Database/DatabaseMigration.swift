@@ -57,6 +57,7 @@ struct DatabaseMigration {
                 if historiesByID[id]?.updateAt ?? Int.min < clip.updateTime {
                     historiesByID[id] = PasteboardHistory(
                         id: id,
+                        contentHash: content.hash,
                         title: clip.title,
                         ocrText: nil,
                         pasteboardTypes: content.types,
@@ -68,7 +69,7 @@ struct DatabaseMigration {
                 if assetsByHistoryID[id] == nil {
                     assetsByHistoryID[id] = content.assets.enumerated().map { index, asset in
                         PasteboardHistoryAsset(
-                            id: .init(UUID()),
+                            id: PasteboardHistoryAsset.id(for: id, index: index),
                             pasteboardHistoryID: id,
                             index: index,
                             pasteboardType: asset.type,

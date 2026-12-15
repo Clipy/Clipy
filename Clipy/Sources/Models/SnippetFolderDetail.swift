@@ -11,6 +11,6 @@
 //
 
 struct SnippetFolderDetail: Equatable {
-    let folder: SnippetFolder
-    let snippets: [Snippet]
+    var folder: SnippetFolder
+    var snippets: [Snippet]
 }

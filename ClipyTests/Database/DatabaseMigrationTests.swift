@@ -94,6 +94,7 @@ final class DatabaseMigrationTests {
             let id = PasteboardHistory.ID(rawValue: content.hash)
             #expect(histories.count == 1)
             #expect(histories.first?.id == id)
+            #expect(histories.first?.contentHash == content.hash)
             #expect(histories.first?.title == "String")
             #expect(histories.first?.pasteboardTypes == [.string, .deprecatedFilenames, .URL, .rtf, .pdf, .tiff])
             #expect(histories.first?.createdAt == 2)
@@ -102,7 +103,9 @@ final class DatabaseMigrationTests {
 
             #expect(assets.count == 6)
             #expect(assets.map(\.pasteboardHistoryID).allSatisfy { $0 == id })
+            #expect(assets.map(\.id.rawValue) == content.assets.indices.map { "\(id.rawValue)_\($0)" })
             #expect(assets.map(\.pasteboardType) == [.string, .deprecatedFilenames, .URL, .rtf, .pdf, .tiff])
+            #expect(assets.map(\.data) == content.assets.map(\.data))
         }
     }
 
