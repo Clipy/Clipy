@@ -128,6 +128,12 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
     }
 }
 
+extension SharedKey where Self == AppStorageKey<String>.Default {
+    static var snippetExportDirectoryPath: Self {
+        Self[.appStorage(AppStorageKeys.snippetExportDirectoryPath.rawValue), default: ""]
+    }
+}
+
 extension SharedKey where Self == AppStorageKey<Int>.Default {
     static var searchSettingsViewCount: Self {
         Self[.appStorage(AppStorageKeys.searchSettingsViewCount.rawValue), default: 0]

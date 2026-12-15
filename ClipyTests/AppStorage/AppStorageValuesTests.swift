@@ -19,6 +19,17 @@ import Testing
 @Suite(.dependencies)
 struct AppStorageValuesTests {
     @Test
+    func snippetFolderCanBeSavedAndReset() {
+        @Shared(.snippetExportDirectoryPath) var path
+        #expect(path.isEmpty)
+        $path.withLock { $0 = "/tmp/ClipyExports" }
+        @Shared(.snippetExportDirectoryPath) var reloaded
+        #expect(reloaded == "/tmp/ClipyExports")
+        $path.withLock { $0 = "" }
+        #expect(reloaded.isEmpty)
+    }
+
+    @Test
     func loadDefaultBooleanSettings() {
         @Shared(.isLaunchAtLogin) var isLaunchAtLogin
         @Shared(.suppressesLoginItemAlert) var suppressesLoginItemAlert

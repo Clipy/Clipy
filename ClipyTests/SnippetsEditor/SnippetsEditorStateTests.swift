@@ -161,4 +161,27 @@ struct SnippetsEditorStateTests {
         #expect(state.snippet(id: snippet) == nil)
         #expect(state.folders == repository.fetchFolderDetails())
     }
+
+    @Test
+    func directExportUsesDatedNameAndRequiresExplicitReplacement() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        #expect(SnippetsXMLFile.directory(at: "") == nil)
+        #expect(SnippetsXMLFile.directory(at: folder.path) == nil)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(SnippetsXMLFile.directory(at: folder.path)?.path == folder.path)
+        let date = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 9, day: 30)))
+        let name = SnippetsXMLFile.filename(for: date)
+        #expect(name == "snippets_20260930.xml")
+        let url = folder.appending(path: name)
+        let file = SnippetsEditorState().makeExportFile()
+        try file.write(to: url)
+        #expect(try SnippetsXMLFile(contentsOf: url).folders == file.folders)
+        #expect(SnippetsXMLFile.directory(at: url.path) == nil)
+        let empty = SnippetsXMLFile(folderDetails: [])
+        #expect(throws: CocoaError.self) { try empty.write(to: url) }
+        #expect(try SnippetsXMLFile(contentsOf: url).folders == file.folders)
+        try empty.write(to: url, replacingExisting: true)
+        #expect(try SnippetsXMLFile(contentsOf: url).folders.isEmpty)
+    }
 }
