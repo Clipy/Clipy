@@ -321,7 +321,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不要打开"
+            "value" : "不要自动启动"
           }
         }
       }
@@ -380,7 +380,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "编辑片断..."
+            "value" : "编辑片段..."
           }
         }
       }
@@ -486,7 +486,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系统启动时打开 Clipy?"
+            "value" : "开机自动启动Clipy？"
           }
         }
       }
@@ -539,7 +539,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系统启动时打开"
+            "value" : "开机启动"
           }
         }
       }
@@ -711,7 +711,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please allow Accessibility."
+            "value" : "请允许辅助功能"
           }
         }
       }
@@ -930,7 +930,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "片断"
+            "value" : "片段"
           }
         }
       }
@@ -989,7 +989,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你可以稍后在“设置”中更改此选项。"
+            "value" : "您可以稍后在“设置”中更改此选项。"
           }
         }
       }

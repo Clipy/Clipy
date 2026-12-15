@@ -473,7 +473,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "测试功能"
+            "value" : "测试版"
           }
         }
       }
@@ -526,7 +526,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "测试功能的设置可能不会在版本更新后保留。"
+            "value" : "测试版功能的设置可能不会在版本更新后保留。"
           }
         }
       }
@@ -6394,7 +6394,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "像素 (px)"
           }
         }
       }
