@@ -1,53 +1,76 @@
 fastlane documentation
-================
+----
+
 # Installation
 
 Make sure you have the latest version of the Xcode command line tools installed:
 
-```
+```sh
 xcode-select --install
 ```
 
-## Choose your installation method:
-
-<table width="100%" >
-<tr>
-<th width="33%"><a href="http://brew.sh">Homebrew</a></td>
-<th width="33%">Installer Script</td>
-<th width="33%">Rubygems</td>
-</tr>
-<tr>
-<td width="33%" align="center">macOS</td>
-<td width="33%" align="center">macOS</td>
-<td width="33%" align="center">macOS or Linux with Ruby 2.0.0 or above</td>
-</tr>
-<tr>
-<td width="33%"><code>brew cask install fastlane</code></td>
-<td width="33%"><a href="https://download.fastlane.tools">Download the zip file</a>. Then double click on the <code>install</code> script (or run it in a terminal window).</td>
-<td width="33%"><code>sudo gem install fastlane -NV</code></td>
-</tr>
-</table>
+For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
 
 # Available Actions
+
 ## Mac
-### mac setup
+
+### mac sync_development_signing
+
+```sh
+[bundle exec] fastlane mac sync_development_signing
 ```
-fastlane mac setup
+
+Sync macOS development certificates and profiles (read-only by default)
+
+Use force:true to allow certificate creation and regenerate provisioning profiles
+
+API key options key_id, issuer_id, and key_content override ENV; key_content must be Base64 encoded
+
+### mac sync_developer_id_signing
+
+```sh
+[bundle exec] fastlane mac sync_developer_id_signing
 ```
-Setup development
-### mac setup_release_id
+
+Sync Developer ID certificates and profiles for production distribution (read-only by default)
+
+Use force:true to regenerate provisioning profiles using a valid imported certificate
+
+API key options key_id, issuer_id, and key_content override ENV; key_content must be Base64 encoded
+
+### mac build_release_app
+
+```sh
+[bundle exec] fastlane mac build_release_app
 ```
-fastlane mac setup_release_id
+
+Build Clipy for Developer ID distribution
+
+### mac notarize_dmg
+
+```sh
+[bundle exec] fastlane mac notarize_dmg
 ```
-Setup release developer id account settings. (only use admin)
-### mac test
+
+Notarize and staple a disk image, for example package:Clipy_2.0.0.dmg
+
+### mac import_developer_id_signing
+
+```sh
+[bundle exec] fastlane mac import_developer_id_signing
 ```
-fastlane mac test
-```
-Runs all the tests
+
+Import a manually created Developer ID certificate and private key into match storage
+
+Prompts for the .cer and .p12 paths and an optional provisioning profile
+
+API key options key_id, issuer_id, and key_content override ENV; key_content must be Base64 encoded
 
 ----
 
-This README.md is auto-generated and will be re-generated every time [fastlane](https://fastlane.tools) is run.
-More information about fastlane can be found on [fastlane.tools](https://fastlane.tools).
-The documentation of fastlane can be found on [docs.fastlane.tools](https://docs.fastlane.tools).
+This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
+
+More information about _fastlane_ can be found on [fastlane.tools](https://fastlane.tools).
+
+The documentation of _fastlane_ can be found on [docs.fastlane.tools](https://docs.fastlane.tools).

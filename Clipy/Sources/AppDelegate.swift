@@ -11,55 +11,82 @@
 //
 
 import Cocoa
-import Sparkle
-import RxCocoa
-import RxSwift
-import LoginServiceKit
+import Combine
+import Dependencies
 import Magnet
 import Screeen
-import RxScreeen
-import RealmSwift
-import LetsMove
+import ServiceManagement
+import Settings
+import Sharing
 
-@NSApplicationMain
-class AppDelegate: NSObject, NSMenuItemValidation {
+class AppDelegate: NSObject {
 
     // MARK: - Properties
-    let screenshotObserver = ScreenShotObserver()
-    let disposeBag = DisposeBag()
-
-    // MARK: - Init
-    override func awakeFromNib() {
-        super.awakeFromNib()
-        // Migrate Realm
-        Realm.migration()
-    }
-
-    // MARK: - NSMenuItem Validation
-    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(AppDelegate.clearAllHistory) {
-            let realm = try! Realm()
-            return !realm.objects(CPYClip.self).isEmpty
+    private let screenshotObserver = ScreenShotObserver()
+    private var cancellables: Set<AnyCancellable> = []
+    @MainActor private lazy var settingsWindowController: SettingsWindowController = {
+        let controller = SettingsWindowController(
+            panes: SettingsPane.allCases.map { $0.asPanelConvertible() },
+            animated: false
+        )
+        controller.window?.delegate = self
+        if #available(macOS 26.0, *) {
+            Shared(.searchSettingsViewCount).changes(includingInitialValue: true)
+                .receive(on: mainQueue)
+                .sink { [weak controller] viewCount in
+                    let item = controller?.window?.toolbar?.items.first { $0.itemIdentifier.rawValue == SettingsPane.menu.rawValue }
+                    item?.badge = viewCount == 0 ? .indicator : nil
+                }
+                .store(in: &cancellables)
         }
-        return true
-    }
+        return controller
+    }()
+    @MainActor private lazy var snippetsEditorWindowController: SnippetsEditorWindowController = {
+        let controller = SnippetsEditorWindowController()
+        controller.window?.delegate = self
+        return controller
+    }()
 
-    // MARK: - Class Methods
-    static func storeTypesDictinary() -> [String: NSNumber] {
-        var storeTypes = [String: NSNumber]()
-        CPYClipData.availableTypesString.forEach { storeTypes[$0] = NSNumber(value: true) }
-        return storeTypes
+    @Dependency(\.context)
+    var context
+    @Dependency(\.mainQueue)
+    private var mainQueue
+    @Dependency(\.firebase)
+    private var firebase
+    @Dependency(\.clipService)
+    private var clipService
+    @Dependency(\.hotKeyService)
+    private var hotKeyService
+    @Dependency(\.pasteService)
+    private var pasteService
+    @Dependency(\.menuManager)
+    private var menuManager
+    @Dependency(\.sparkle)
+    private var sparkle
+
+    @Shared(.isLaunchAtLogin)
+    private var isLaunchAtLogin
+    @Shared(.suppressesLoginItemAlert)
+    private var suppressesLoginItemAlert
+    @Shared(.pastesAutomatically)
+    private var pastesAutomatically
+    @Shared(.observesScreenshots)
+    private var observesScreenshots
+
+    fileprivate enum URLSchemeDestination: String {
+        case settings
+        case snippetEditor
+
+        static let scheme = "clipy"
     }
 
     // MARK: - Menu Actions
-    @objc func showPreferenceWindow() {
-        NSApp.activate(ignoringOtherApps: true)
-        CPYPreferencesWindowController.sharedController.showWindow(self)
+    @MainActor @objc func showSettingsWindow() {
+        openWindow(.settings)
     }
 
-    @objc func showSnippetEditorWindow() {
-        NSApp.activate(ignoringOtherApps: true)
-        CPYSnippetsEditorWindowController.sharedController.showWindow(self)
+    @MainActor @objc func showSnippetEditorWindow() {
+        openWindow(.snippetEditor)
     }
 
     @objc func terminate() {
@@ -67,61 +94,23 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     }
 
     @objc func clearAllHistory() {
-        let isShowAlert = AppEnvironment.current.defaults.bool(forKey: Constants.UserDefaults.showAlertBeforeClearHistory)
-        if isShowAlert {
-            let alert = NSAlert()
-            alert.messageText = L10n.clearHistory
-            alert.informativeText = L10n.areYouSureYouWantToClearYourClipboardHistory
-            alert.addButton(withTitle: L10n.clearHistory)
-            alert.addButton(withTitle: L10n.cancel)
-            alert.showsSuppressionButton = true
-
-            NSApp.activate(ignoringOtherApps: true)
-
-            let result = alert.runModal()
-            if result != NSApplication.ModalResponse.alertFirstButtonReturn { return }
-
-            if alert.suppressionButton?.state == NSControl.StateValue.on {
-                AppEnvironment.current.defaults.set(false, forKey: Constants.UserDefaults.showAlertBeforeClearHistory)
-            }
-            AppEnvironment.current.defaults.synchronize()
-        }
-
-        AppEnvironment.current.clipService.clearAll()
+        clipService.clearAllHistory()
     }
 
-    @objc func selectClipMenuItem(_ sender: NSMenuItem) {
-        CPYUtilities.sendCustomLog(with: "selectClipMenuItem")
-        guard let primaryKey = sender.representedObject as? String else {
-            CPYUtilities.sendCustomLog(with: "Cannot fetch clip primary key")
+    @MainActor @objc func selectClipMenuItem(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? PasteboardHistory.ID else {
             NSSound.beep()
             return
         }
-        let realm = try! Realm()
-        guard let clip = realm.object(ofType: CPYClip.self, forPrimaryKey: primaryKey) else {
-            CPYUtilities.sendCustomLog(with: "Cannot fetch clip data")
-            NSSound.beep()
-            return
-        }
-
-        AppEnvironment.current.pasteService.paste(with: clip)
+        pasteService.paste(id: id)
     }
 
-    @objc func selectSnippetMenuItem(_ sender: AnyObject) {
-        CPYUtilities.sendCustomLog(with: "selectSnippetMenuItem")
-        guard let primaryKey = sender.representedObject as? String else {
-            CPYUtilities.sendCustomLog(with: "Cannot fetch snippet primary key")
+    @MainActor @objc func selectSnippetMenuItem(_ sender: AnyObject) {
+        guard let id = sender.representedObject as? Snippet.ID else {
             NSSound.beep()
             return
         }
-        let realm = try! Realm()
-        guard let snippet = realm.object(ofType: CPYSnippet.self, forPrimaryKey: primaryKey) else {
-            CPYUtilities.sendCustomLog(with: "Cannot fetch snippet data")
-            NSSound.beep()
-            return
-        }
-        AppEnvironment.current.pasteService.copyToPasteboard(with: snippet.content)
-        AppEnvironment.current.pasteService.paste()
+        pasteService.paste(id: id)
     }
 
     func terminateApplication() {
@@ -131,115 +120,158 @@ class AppDelegate: NSObject, NSMenuItemValidation {
     // MARK: - Login Item Methods
     private func promptToAddLoginItems() {
         let alert = NSAlert()
-        alert.messageText = L10n.launchClipyOnSystemStartup
-        alert.informativeText = L10n.youCanChangeThisSettingInThePreferencesIfYouWant
-        alert.addButton(withTitle: L10n.launchOnSystemStartup)
-        alert.addButton(withTitle: L10n.donTLaunch)
+        alert.messageText = String(localized: .launchClipyOnSystemStartup)
+        alert.informativeText = String(localized: .youCanChangeThisLaterInSettings)
+        alert.addButton(withTitle: String(localized: .launchOnSystemStartup))
+        alert.addButton(withTitle: String(localized: .dontLaunch))
         alert.showsSuppressionButton = true
         NSApp.activate(ignoringOtherApps: true)
 
         //  Launch on system startup
         if alert.runModal() == NSApplication.ModalResponse.alertFirstButtonReturn {
-            AppEnvironment.current.defaults.set(true, forKey: Constants.UserDefaults.loginItem)
-            AppEnvironment.current.defaults.synchronize()
-            reflectLoginItemState()
+            $isLaunchAtLogin.withLock { $0 = true }
         }
         // Do not show this message again
         if alert.suppressionButton?.state == NSControl.StateValue.on {
-            AppEnvironment.current.defaults.set(true, forKey: Constants.UserDefaults.suppressAlertForLoginItem)
-            AppEnvironment.current.defaults.synchronize()
+            $suppressesLoginItemAlert.withLock { $0 = true }
         }
     }
+}
 
-    private func toggleAddingToLoginItems(_ isEnable: Bool) {
-        let appPath = Bundle.main.bundlePath
-        LoginServiceKit.removeLoginItems(at: appPath)
-        guard isEnable else { return }
-        LoginServiceKit.addLoginItems(at: appPath)
-    }
-
-    private func reflectLoginItemState() {
-        let isInLoginItems = AppEnvironment.current.defaults.bool(forKey: Constants.UserDefaults.loginItem)
-        toggleAddingToLoginItems(isInLoginItems)
+// MARK: - Window Delegate
+extension AppDelegate: NSWindowDelegate {
+    @MainActor func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow, !window.makeFirstResponder(nil) else { return }
+        window.endEditing(for: nil)
     }
 }
 
 // MARK: - NSApplication Delegate
 extension AppDelegate: NSApplicationDelegate {
+    @MainActor func application(_ application: NSApplication, open urls: [URL]) {
+        guard let url = urls.first(where: { $0.scheme?.lowercased() == URLSchemeDestination.scheme }) else { return }
+        guard let destination = URLSchemeDestination(rawValue: url.host() ?? "") else { return }
+        open(destination)
+    }
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        guard !isTesting else { return }
+
+        Shared(.appearance).changes(includingInitialValue: true)
+            .receive(on: UIScheduler.shared)
+            .sink { NSApp.appearance = $0.nsAppearance }
+            .store(in: &cancellables)
+    }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        // Environments
-        AppEnvironment.replaceCurrent(environment: AppEnvironment.fromStorage())
-        // UserDefaults
-        CPYUtilities.registerUserDefaultKeys()
+        guard !isTesting else { return }
+
+        AppMigrator().run()
+
         // SDKs
-        CPYUtilities.initSDKs()
+        firebase.configure()
         // Check Accessibility Permission
-        AppEnvironment.current.accessibilityService.isAccessibilityEnabled(isPrompt: true)
+        if pastesAutomatically {
+            Accessibility.isAccessibilityEnabled(isPrompt: true)
+        }
 
         // Show Login Item
-        if !AppEnvironment.current.defaults.bool(forKey: Constants.UserDefaults.loginItem) && !AppEnvironment.current.defaults.bool(forKey: Constants.UserDefaults.suppressAlertForLoginItem) {
+        if !isLaunchAtLogin && !suppressesLoginItemAlert {
             promptToAddLoginItems()
         }
 
         // Sparkle
-        let updater = SUUpdater.shared()
-        updater?.feedURL = Constants.Application.appcastURL
-        updater?.automaticallyChecksForUpdates = AppEnvironment.current.defaults.bool(forKey: Constants.Update.enableAutomaticCheck)
-        updater?.updateCheckInterval = TimeInterval(AppEnvironment.current.defaults.integer(forKey: Constants.Update.checkInterval))
+        sparkle.configure()
 
         // Binding Events
         bind()
 
         // Services
-        AppEnvironment.current.clipService.startMonitoring()
-        AppEnvironment.current.dataCleanService.startMonitoring()
-        AppEnvironment.current.excludeAppService.startMonitoring()
-        AppEnvironment.current.hotKeyService.setupDefaultHotKeys()
+        clipService.startMonitoring()
+        hotKeyService.setupDefaultHotKeys()
 
         // Managers
-        AppEnvironment.current.menuManager.setup()
+        menuManager.setup()
+        // Screenshot
+        screenshotObserver.delegate = self
     }
 
-    func applicationWillFinishLaunching(_ notification: Notification) {
-        #if RELEASE
-            PFMoveToApplicationsFolderIfNecessary()
-        #endif
+    func applicationWillTerminate(_ notification: Notification) {
+        guard !isTesting else { return }
+        clipService.applicationWillTerminate()
     }
-
 }
 
 // MARK: - Bind
 private extension AppDelegate {
     func bind() {
-        // Login Item
-        AppEnvironment.current.defaults.rx.observe(Bool.self, Constants.UserDefaults.loginItem, retainSelf: false)
-            .compactMap { $0 }
-            .subscribe(onNext: { [weak self] _ in
-                self?.reflectLoginItemState()
-            })
-            .disposed(by: disposeBag)
-        // Observe Screenshot
-        let observerScreenshot = AppEnvironment.current.defaults.rx.observe(Bool.self, Constants.Beta.observerScreenshot, retainSelf: false)
-            .compactMap { $0 }
-            .share(replay: 1)
-        observerScreenshot
-            .subscribe(onNext: { [weak self] enabled in
-                self?.screenshotObserver.isEnabled = enabled
-            })
-            .disposed(by: disposeBag)
-        observerScreenshot
+        // Accessibility Permission
+        $pastesAutomatically.changes()
             .filter { $0 }
-            .take(1)
-            .subscribe(onNext: { [weak self] _ in
+            .receive(on: mainQueue)
+            .sink { _ in
+                Accessibility.isAccessibilityEnabled(isPrompt: true)
+            }
+            .store(in: &cancellables)
+        // Login Item
+        $isLaunchAtLogin.changes(includingInitialValue: true)
+            .receive(on: mainQueue)
+            .sink { isEnabled in
+                if isEnabled {
+                    guard SMAppService.mainApp.status != .enabled else { return }
+                    try? SMAppService.mainApp.register()
+                } else {
+                    guard SMAppService.mainApp.status != .notRegistered else { return }
+                    try? SMAppService.mainApp.unregister()
+                }
+            }
+            .store(in: &cancellables)
+        // Observe Screenshot
+        $observesScreenshots.changes(includingInitialValue: true)
+            .receive(on: mainQueue)
+            .sink { [weak self] enabled in
+                self?.screenshotObserver.isEnabled = enabled
+            }
+            .store(in: &cancellables)
+        $observesScreenshots.changes(includingInitialValue: true)
+            .first(where: { $0 })
+            .receive(on: mainQueue)
+            .sink { [weak self] _ in
                 self?.screenshotObserver.start()
-            })
-            .disposed(by: disposeBag)
-        // Observe Screenshot image
-        screenshotObserver.rx.addedImage
-            .subscribe(onNext: { image in
-                AppEnvironment.current.clipService.create(with: image)
-            })
-            .disposed(by: disposeBag)
+            }
+            .store(in: &cancellables)
+    }
+}
+
+// MARK: - Windows
+private extension AppDelegate {
+    /// Opens the window through a URL scheme because forcing window activation
+    /// in a status bar application can be unreliable.
+    ///
+    /// ref: https://stackoverflow.com/questions/79710850/macos-cocoa-app-doesnt-become-active-focussed-despite-using-nsapp-activate#comment140612492_79710850
+    @MainActor private func openWindow(_ destination: URLSchemeDestination) {
+        guard let url = URL(string: "\(URLSchemeDestination.scheme)://\(destination.rawValue)") else { return }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        configuration.allowsRunningApplicationSubstitution = false
+        NSWorkspace.shared.open([url], withApplicationAt: Bundle.main.bundleURL, configuration: configuration)
+    }
+
+    @MainActor func open(_ destination: URLSchemeDestination) {
+        switch destination {
+        case .settings:
+            settingsWindowController.show()
+        case .snippetEditor:
+            snippetsEditorWindowController.showWindow(self)
+        }
+    }
+}
+
+// MARK: - ScreenShotObserver Delegate
+extension AppDelegate: ScreenShotObserverDelegate {
+    func screenShotObserver(_ observer: ScreenShotObserver, addedItem item: NSMetadataItem) {
+        guard let path = item.value(forAttribute: NSMetadataItemPathKey) as? String else { return }
+        guard let image = NSImage(contentsOfFile: path) else { return }
+        clipService.create(with: image)
     }
 }

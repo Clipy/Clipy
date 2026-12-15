@@ -10,166 +10,275 @@
 //  Copyright © 2015-2018 Clipy Project.
 //
 
-import Foundation
 import Cocoa
-import RealmSwift
-import PINCache
-import RxSwift
-import RxCocoa
+import Clocks
+import Combine
+import Dependencies
+import Foundation
+import Sharing
+import SQLiteData
 
 final class ClipService {
 
     // MARK: - Properties
-    fileprivate var cachedChangeCount = BehaviorRelay<Int>(value: 0)
-    fileprivate var storeTypes = [String: NSNumber]()
-    fileprivate let scheduler = SerialDispatchQueueScheduler(qos: .userInteractive)
-    fileprivate let lock = NSRecursiveLock(name: "com.clipy-app.Clipy.ClipUpdatable")
-    fileprivate var disposeBag = DisposeBag()
+    private var cachedChangeCount: Int?
+    private let lock = NSRecursiveLock(name: "com.clipy-app.Clipy.ClipUpdatable")
+    private var pasteboardMonitoringTask: Task<Void, Never>?
+    private var historyTrimmingTask: Task<Void, Never>?
+    private var historyCleanupTask: Task<Void, Never>?
+    private var cancellables: Set<AnyCancellable> = []
+
+    @Dependency(\.pasteboard)
+    private var pasteboard
+    @Dependency(\.pasteboardHistoryRepository)
+    private var pasteboardHistoryRepository
+    @Dependency(\.textRecognizer)
+    private var textRecognizer
+    @Dependency(\.defaultDatabase)
+    private var database
+    @Dependency(\.mainQueue)
+    private var mainQueue
+
+    @Shared(.showsClearHistoryAlert)
+    private var showsClearHistoryAlert
+    @Shared(.excludedApplications)
+    private var excludedApplications
+    @Shared(.ignoresConcealedPasteboardTypes)
+    private var ignoresConcealedPasteboardTypes
+    @Shared(.ignoresUniversalClipboard)
+    private var ignoresUniversalClipboard
+    @Shared(.allowsDuplicateHistory)
+    private var allowsDuplicateHistory
+    @Shared(.overwritesDuplicateHistory)
+    private var overwritesDuplicateHistory
+    @Shared(.pasteboardTypeSettings)
+    private var pasteboardTypeSettings
+    @Shared(.maximumHistoryCount)
+    private var maximumHistoryCount
+    @Shared(.reordersClipsAfterPasting)
+    private var reordersClipsAfterPasting
+    @Shared(.clearsHistoryOnQuit)
+    private var clearsHistoryOnQuit
+    @Shared(.clearsHistoryPeriodically)
+    private var clearsHistoryPeriodically
+    @Shared(.historyClearInterval)
+    private var historyClearInterval
 
     // MARK: - Clips
-    func startMonitoring() {
-        disposeBag = DisposeBag()
-        // Pasteboard observe timer
-        Observable<Int>.interval(.microseconds(750), scheduler: scheduler)
-            .map { _ in NSPasteboard.general.changeCount }
-            .withLatestFrom(cachedChangeCount.asObservable()) { ($0, $1) }
-            .filter { $0 != $1 }
-            .subscribe(onNext: { [weak self] changeCount, _ in
-                self?.cachedChangeCount.accept(changeCount)
-                self?.create()
-            })
-            .disposed(by: disposeBag)
-        // Store types
-        AppEnvironment.current.defaults.rx
-            .observe([String: NSNumber].self, Constants.UserDefaults.storeTypes)
-            .compactMap { $0 }
-            .asDriver(onErrorDriveWith: .empty())
-            .drive(onNext: { [weak self] in
-                self?.storeTypes = $0
-            })
-            .disposed(by: disposeBag)
-    }
+    @MainActor func startMonitoring() {
+        startPasteboardMonitoring()
 
-    func clearAll() {
-        let realm = try! Realm()
-        let clips = realm.objects(CPYClip.self)
+        historyTrimmingTask = Task(priority: .utility) { @MainActor [weak self] in
+            @Dependency(\.continuousClock) var continuousClock
 
-        // Delete saved images
-        clips
-            .filter { !$0.thumbnailPath.isEmpty }
-            .map { $0.thumbnailPath }
-            .forEach { PINCache.shared.removeObject(forKey: $0) }
-        // Delete Realm
-        realm.transaction { realm.delete(clips) }
-        // Delete writed datas
-        AppEnvironment.current.dataCleanService.cleanDatas()
-    }
-
-    func delete(with clip: CPYClip) {
-        let realm = try! Realm()
-        // Delete saved images
-        let path = clip.thumbnailPath
-        if !path.isEmpty {
-            PINCache.shared.removeObject(forKey: path)
+            for await _ in continuousClock.timer(interval: .seconds(60)) {
+                guard let self else { return }
+                pasteboardHistoryRepository.deleteOverflowingHistories(
+                    sortsByCreatedAt: !reordersClipsAfterPasting,
+                    maxHistorySize: maximumHistoryCount
+                )
+            }
         }
-        // Delete Realm
-        realm.transaction { realm.delete(clip) }
+
+        $clearsHistoryPeriodically.changes(includingInitialValue: true)
+            .combineLatest($historyClearInterval.changes(includingInitialValue: true))
+            .receive(on: mainQueue)
+            .sink { [weak self] isEnabled, interval in
+                self?.scheduleHistoryCleanup(interval, isEnabled: isEnabled)
+            }
+            .store(in: &cancellables)
     }
 
-    func incrementChangeCount() {
-        cachedChangeCount.accept(cachedChangeCount.value + 1)
+    func applicationWillTerminate() {
+        guard clearsHistoryOnQuit else { return }
+        pasteboardHistoryRepository.deleteAll()
     }
 
+    @objc func clearAllHistory() {
+        if showsClearHistoryAlert {
+            let alert = NSAlert()
+            alert.messageText = String(localized: .clearHistory)
+            alert.informativeText = String(localized: .areYouSureYouWantToClearYourClipboardHistory)
+            alert.addButton(withTitle: String(localized: .clearHistory))
+            alert.addButton(withTitle: String(localized: .cancel))
+            alert.showsSuppressionButton = true
+
+            NSApp.activate(ignoringOtherApps: true)
+
+            let result = alert.runModal()
+            if result != NSApplication.ModalResponse.alertFirstButtonReturn { return }
+
+            if alert.suppressionButton?.state == NSControl.StateValue.on {
+                $showsClearHistoryAlert.withLock { $0 = false }
+            }
+        }
+
+        pasteboardHistoryRepository.deleteAll()
+        Task(priority: .utility) { [database] in
+            await withErrorReporting {
+                try await database.vacuum()
+            }
+        }
+        // Clear legacy Realm-backed history caches used through v1.2.1.
+        try? FileManager.default.removeLegacyHistoryCacheDirectory()
+    }
+
+    func delete(id: PasteboardHistory.ID) {
+        pasteboardHistoryRepository.deleteHistory(id: id)
+    }
+
+    deinit {
+        pasteboardMonitoringTask?.cancel()
+        historyTrimmingTask?.cancel()
+        historyCleanupTask?.cancel()
+    }
+}
+
+// MARK: - Pasteboard Monitoring
+@MainActor
+extension ClipService {
+    func withPasteboardMonitoringPaused(_ operation: (any PasteboardProtocol) -> Void) {
+        guard let pasteboardMonitoringTask else {
+            operation(pasteboard)
+            return
+        }
+        pasteboardMonitoringTask.cancel()
+        self.pasteboardMonitoringTask = nil
+        operation(pasteboard)
+        startPasteboardMonitoring()
+    }
+
+    func ignoreCurrentPasteboardChange() {
+        cachedChangeCount = pasteboard.changeCount
+    }
+
+    private func startPasteboardMonitoring() {
+        pasteboardMonitoringTask = Task { [weak self] in
+            @Dependency(\.continuousClock) var continuousClock
+
+            for await _ in continuousClock.timer(interval: .milliseconds(500)) {
+                guard !Task.isCancelled, let self else { return }
+                checkPasteboard()
+            }
+        }
+        checkPasteboard()
+    }
+
+    private func checkPasteboard() {
+        let changeCount = pasteboard.changeCount
+        guard changeCount != cachedChangeCount else { return }
+        cachedChangeCount = changeCount
+        create(expectedChangeCount: changeCount)
+    }
+}
+
+// MARK: - Automatic History Cleanup
+extension ClipService {
+    private func scheduleHistoryCleanup(_ interval: HistoryClearInterval, isEnabled: Bool) {
+        historyCleanupTask?.cancel()
+        historyCleanupTask = nil
+        guard isEnabled else { return }
+
+        historyCleanupTask = Task { @MainActor [weak self] in
+            @Dependency(\.continuousClock) var continuousClock
+
+            await withErrorReporting { [weak self] in
+                let duration = Duration.seconds(interval.rawValue)
+                let clock = AnyClock(continuousClock)
+                var nextDeadline = clock.now.advanced(by: duration)
+
+                while !Task.isCancelled {
+                    try await clock.sleep(until: nextDeadline, tolerance: nil)
+                    guard !Task.isCancelled, let self, clearsHistoryPeriodically, historyClearInterval == interval else { return }
+                    pasteboardHistoryRepository.deleteAll()
+                    nextDeadline = clock.now.advanced(by: duration)
+                }
+            }
+        }
+    }
 }
 
 // MARK: - Create Clip
 extension ClipService {
-    fileprivate func create() {
+    fileprivate func create(expectedChangeCount: Int) {
         lock.lock(); defer { lock.unlock() }
 
-        // Store types
-        if !storeTypes.values.contains(NSNumber(value: true)) { return }
-        // Pasteboard types
-        let pasteboard = NSPasteboard.general
-        let types = self.types(with: pasteboard)
-        if types.isEmpty { return }
+        // Prefer the root pasteboard types because they are comprehensive and can include root-only
+        // fallback types such as .deprecatedFilenames and .tiff. Fall back to item types when needed,
+        // then let PasteboardAvailableType filter the storeable types.
+        let pasteboardTypes = pasteboard.types ?? pasteboard.pasteboardItems?.flatMap(\.types) ?? []
+        let types = PasteboardAvailableType.availableTypes(
+            from: pasteboardTypes,
+            storeAvailableTypes: pasteboardTypeSettings.enabledTypes,
+            ignoresConcealedType: ignoresConcealedPasteboardTypes,
+            ignoresUniversalClipboard: ignoresUniversalClipboard
+        )
+        guard !types.isEmpty else { return }
 
-        // Excluded application
-        guard !AppEnvironment.current.excludeAppService.frontProcessIsExcludedApplication() else { return }
-        // Special applications
-        guard !AppEnvironment.current.excludeAppService.copiedProcessIsExcludedApplications(pasteboard: pasteboard) else { return }
+        guard !isExcludedApplication(
+            frontmostApplicationIdentifier: NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+            pasteboardTypes: pasteboardTypes
+        ) else { return }
 
-        // Create data
-        let data = CPYClipData(pasteboard: pasteboard, types: types)
-        save(with: data)
+        guard let content = PasteboardContent(pasteboard: pasteboard, types: types) else { return }
+        guard pasteboard.changeCount == expectedChangeCount else { return }
+        save(content)
     }
 
     func create(with image: NSImage) {
         lock.lock(); defer { lock.unlock() }
 
-        // Create only image data
-        let data = CPYClipData(image: image)
-        save(with: data)
+        guard let content = PasteboardContent(image: image) else { return }
+        save(content)
     }
 
-    fileprivate func save(with data: CPYClipData) {
-        let realm = try! Realm()
-        // Copy already copied history
-        let isCopySameHistory = AppEnvironment.current.defaults.bool(forKey: Constants.UserDefaults.copySameHistory)
-        if realm.object(ofType: CPYClip.self, forPrimaryKey: "\(data.hash)") != nil, !isCopySameHistory { return }
-        // Don't save invalidated clip
-        if let clip = realm.object(ofType: CPYClip.self, forPrimaryKey: "\(data.hash)"), clip.isInvalidated { return }
+    private func save(_ content: PasteboardContent) {
+        // Don't save empty or whitespace-only text history
+        guard !content.isBlankText else { return }
 
-        // Don't save empty string history
-        if data.isOnlyStringType && data.stringValue.isEmpty { return }
+        let existingID = pasteboardHistoryRepository.fetchHistoryID(contentHash: content.hash)
+        if !allowsDuplicateHistory, existingID != nil {
+            // Don't save already saved history
+            return
+        }
 
-        // Overwrite same history
-        let isOverwriteHistory = AppEnvironment.current.defaults.bool(forKey: Constants.UserDefaults.overwriteSameHistory)
-        let savedHash = (isOverwriteHistory) ? data.hash : Int(arc4random() % 1000000)
+        let id: PasteboardHistory.ID
+        if overwritesDuplicateHistory {
+            id = existingID ?? PasteboardHistory.ID(rawValue: content.hash)
+        } else {
+            id = PasteboardHistory.ID(rawValue: UUID().uuidString)
+        }
 
-        // Saved time and path
-        let unixTime = Int(Date().timeIntervalSince1970)
-        let savedPath = CPYUtilities.applicationSupportFolder() + "/\(NSUUID().uuidString).data"
-        // Create Realm object
-        let clip = CPYClip()
-        clip.dataPath = savedPath
-        clip.title = data.stringValue[0...10000]
-        clip.dataHash = "\(savedHash)"
-        clip.updateTime = unixTime
-        clip.primaryType = data.primaryType?.rawValue ?? ""
+        pasteboardHistoryRepository.save(id: id, content: content)
+        textRecognizer.recognizeTextIfNeeded(id: id)
+    }
+}
 
-        DispatchQueue.main.async {
-            // Save thumbnail image
-            if let thumbnailImage = data.thumbnailImage {
-                PINCache.shared.setObjectAsync(thumbnailImage, forKey: "\(unixTime)", completion: nil)
-                clip.thumbnailPath = "\(unixTime)"
+// MARK: - Excluded Applications
+extension ClipService {
+    private func isExcludedApplication(
+        frontmostApplicationIdentifier: String?,
+        pasteboardTypes: [NSPasteboard.PasteboardType]
+    ) -> Bool {
+        excludedApplications.contains { application in
+            if application.identifier == frontmostApplicationIdentifier {
+                return true
             }
-            if let colorCodeImage = data.colorCodeImage {
-                PINCache.shared.setObjectAsync(colorCodeImage, forKey: "\(unixTime)", completion: nil)
-                clip.thumbnailPath = "\(unixTime)"
-                clip.isColorCode = true
-            }
-            // Save Realm and .data file
-            let dispatchRealm = try! Realm()
-            if CPYUtilities.prepareSaveToPath(CPYUtilities.applicationSupportFolder()) {
-                if NSKeyedArchiver.archiveRootObject(data, toFile: savedPath) {
-                    dispatchRealm.transaction {
-                        dispatchRealm.add(clip, update: .all)
-                    }
-                }
-            }
+
+            // Extensions and menu bar apps can mark copied data without taking focus.
+            // The marker can be a prefix of the installed application's bundle identifier.
+            return pasteboardTypes.contains { application.identifier.hasPrefix($0.rawValue) }
         }
     }
+}
 
-    private func types(with pasteboard: NSPasteboard) -> [NSPasteboard.PasteboardType] {
-        let types = pasteboard.types?.filter { canSave(with: $0) } ?? []
-        return NSOrderedSet(array: types).array as? [NSPasteboard.PasteboardType] ?? []
+extension DependencyValues {
+    var clipService: ClipService {
+        get { self[ClipServiceKey.self] }
+        set { self[ClipServiceKey.self] = newValue }
     }
 
-    private func canSave(with type: NSPasteboard.PasteboardType) -> Bool {
-        let dictionary = CPYClipData.availableTypesDictinary
-        guard let value = dictionary[type] else { return false }
-        guard let number = storeTypes[value] else { return false }
-        return number.boolValue
+    private enum ClipServiceKey: DependencyKey {
+        static let liveValue = ClipService()
     }
 }

@@ -1,0 +1,4 @@
+rules:
+  template-injection:
+    pedantic: true
+  secrets-outside-env: error

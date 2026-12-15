@@ -1,0 +1,48 @@
+//
+//  TextRecognizer.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/07/10.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
+import Dependencies
+import Foundation
+
+protocol TextRecognizerProtocol {
+    func recognizeTextIfNeeded(id: PasteboardHistory.ID)
+}
+
+final class TextRecognizer: TextRecognizerProtocol {
+    @Dependency(\.pasteboardHistoryRepository)
+    private var pasteboardHistoryRepository
+    @Dependency(\.recognizeTextRequest)
+    private var recognizeTextRequest
+
+    private let queue = DispatchQueue(label: "com.clipy-app.Clipy.TextRecognizer", qos: .utility)
+
+    func recognizeTextIfNeeded(id: PasteboardHistory.ID) {
+        queue.async { [weak self] in
+            guard let self else { return }
+            guard let history = self.pasteboardHistoryRepository.fetchHistory(id: id), history.ocrText == nil else { return }
+            guard let imageData = self.pasteboardHistoryRepository.fetchContent(id: id)?.imageData else { return }
+            let text = (try? recognizeTextRequest.perform(imageData)) ?? ""
+            pasteboardHistoryRepository.updateOCRText(id: id, ocrText: String(text.prefix(10000)))
+        }
+    }
+}
+
+extension DependencyValues {
+    var textRecognizer: any TextRecognizerProtocol {
+        get { self[TextRecognizerKey.self] }
+        set { self[TextRecognizerKey.self] = newValue }
+    }
+
+    private enum TextRecognizerKey: DependencyKey {
+        static let liveValue: any TextRecognizerProtocol = TextRecognizer()
+    }
+}

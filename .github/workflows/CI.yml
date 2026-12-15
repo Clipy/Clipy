@@ -1,46 +1,70 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [develop, master]
+  pull_request: {}
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_12.2.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
 
 jobs:
   test:
-    runs-on: macos-10.15
+    # branch protection requires the "test" status check; keep this name in sync
+    name: test
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: read
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+        persist-credentials: false
 
-    - name: Setup ruby
-      uses: actions/setup-ruby@v1
+    - name: Install XcodeSelectiveTesting
+      if: github.event_name == 'pull_request' && !contains(github.event.pull_request.title, '[ci full]')
+      uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       with:
-        ruby-version: '2.6'
-  
-    - name: Cache RubyGems
-      uses: actions/cache@v2
-      with:
-        path: vendor/bundle
-        key: ${{ runner.os }}-gem-${{ hashFiles('**/Gemfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-gem-
-      
-    - name: Cache CocoaPods
-      uses: actions/cache@v2
-      with:
-        path: Pods
-        key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-pods-
+        install_args: spm:mikeger/XcodeSelectiveTesting
 
-    - name: Bundle install
+    - name: Update test plan for pull request
+      if: github.event_name == 'pull_request' && !contains(github.event.pull_request.title, '[ci full]')
+      id: test_plan
+      env:
+        PR_BASE_BRANCH: origin/${{ github.base_ref }}
       run: |
-        gem install bundler
-        bundle config path vendor/bundle
-        bundle install --jobs 4 --retry 3
+        plan=Clipy/TestPlans/Clipy.xctestplan
+        xcode-selective-test Clipy.xcodeproj --test-plan "$plan" --base-branch "$PR_BASE_BRANCH"
+        jq -r '"has_tests=\(any(.testTargets[]; .enabled != false))"' "$plan" >> "$GITHUB_OUTPUT"
 
-    - name: Pod install
-      run: bundle exec pod install
+    - name: Cache Swift packages
+      if: steps.test_plan.outputs.has_tests != 'false'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .spm-cache
+        key: spm-${{ runner.os }}-${{ hashFiles('**/Package.resolved') }}
+        restore-keys: |
+          spm-${{ runner.os }}-
 
-    - name: Run fastlane
-      run: bundle exec fastlane test
-    
+    - name: Run tests
+      if: steps.test_plan.outputs.has_tests != 'false'
+      run: |
+        xcodebuild \
+          CODE_SIGN_IDENTITY=- \
+          CODE_SIGNING_REQUIRED=NO \
+          CODE_SIGNING_ALLOWED=NO \
+          -scheme Clipy \
+          -testPlan Clipy \
+          -project Clipy.xcodeproj \
+          -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/.spm-cache/SourcePackages" \
+          -packageCachePath "$GITHUB_WORKSPACE/.spm-cache/PackageCache" \
+          -skipPackagePluginValidation \
+          -skipMacroValidation \
+          clean test
