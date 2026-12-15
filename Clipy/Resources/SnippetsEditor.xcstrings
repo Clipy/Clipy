@@ -9,6 +9,12 @@
             "value" : "Ordner hinzufügen"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj mapu"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -54,6 +60,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snippet hinzufügen"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj isječak"
           }
         },
         "it" : {
@@ -109,6 +121,12 @@
             "value" : "آیا از حذف این مورد اطمینان دارید؟"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stvarno želiš izbrisati ovaj element?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -148,6 +166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Löschen"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši"
           }
         },
         "it" : {
@@ -203,6 +227,12 @@
             "value" : "حذف پوشه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši mapu"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -250,6 +280,12 @@
             "value" : "حذف قطعه‌متن"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši isječak"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deaktivieren"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deaktiviraj"
           }
         },
         "it" : {
@@ -338,6 +380,12 @@
             "value" : "Aktivieren"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviraj"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktivieren/Deaktivieren"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviraj/Deaktiviraj"
           }
         },
         "it" : {
@@ -432,6 +486,12 @@
             "value" : "Exportieren"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvezi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importieren"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uvezi"
           }
         },
         "it" : {
@@ -532,6 +598,12 @@
             "value" : "لطفاً محتوای قطعه‌متن را وارد کنید"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ispuni sadržaj isječka"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -571,6 +643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snippet oder Ordner auswählen"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odaberi isječak ili mapu"
           }
         },
         "it" : {
@@ -618,6 +696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tastenkombinationen"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prečac"
           }
         },
         "it" : {
@@ -673,6 +757,12 @@
             "value" : "عنوان"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naslov"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -712,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snippets Editor"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uređivač isječaka"
           }
         },
         "it" : {
@@ -772,6 +868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši …"
           }
         },
         "it" : {
