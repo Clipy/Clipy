@@ -32,6 +32,7 @@ enum Symbol: String, CaseIterable {
     case photo
     case photoBadgeCloud = "photo.badge.cloud"
     case plus
+    case plusSquareOnSquare = "plus.square.on.square"
     case squareAndArrowDown = "square.and.arrow.down"
     case squareAndArrowUp = "square.and.arrow.up"
     case testTube2 = "testtube.2"

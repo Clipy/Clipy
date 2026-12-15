@@ -372,6 +372,23 @@
       },
       "extractionState" : "manual"
     },
+    "Duplicate Snippet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スニペットを複製"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建片段副本"
+          }
+        }
+      }
+    },
     "Enable" : {
       "localizations" : {
         "de" : {

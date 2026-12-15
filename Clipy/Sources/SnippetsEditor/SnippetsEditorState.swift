@@ -108,6 +108,24 @@ extension SnippetsEditorState {
         renameTarget = selection
     }
 
+    var canDuplicateSnippet: Bool {
+        guard case .snippet(let id) = selection else { return false }
+        return snippetIndex(id: id) != nil
+    }
+
+    func duplicateSnippet() {
+        guard case .snippet(let id) = selection, let (folderIndex, _) = snippetIndex(id: id) else { return }
+        guard let copy = snippetRepository.duplicateSnippet(id),
+              let detail = snippetRepository.fetchFolderDetail(id: copy.folderID) else {
+            NSSound.beep()
+            return
+        }
+        folders[folderIndex] = detail
+        structureVersion += 1
+        selection = .snippet(copy.id)
+        renameTarget = selection
+    }
+
     func addFolder() {
         guard let folder = snippetRepository.insertFolder() else {
             NSSound.beep()

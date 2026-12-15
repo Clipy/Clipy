@@ -30,6 +30,7 @@ protocol SnippetRepositoryProtocol {
 
     func fetchSnippet(id: Snippet.ID) -> Snippet?
     func insertSnippet(to id: SnippetFolder.ID) -> Snippet?
+    func duplicateSnippet(_ id: Snippet.ID) -> Snippet?
     func updateSnippetTitle(_ id: Snippet.ID, title: String)
     func updateSnippetContent(_ id: Snippet.ID, content: String)
     func updateSnippetIsEnabled(_ id: Snippet.ID, isEnabled: Bool)
@@ -248,6 +249,34 @@ final class SnippetRepository: SnippetRepositoryProtocol {
                 // Use fetchAll to consume the RETURNING result completely before committing.
                 // https://github.com/Clipy/Clipy/issues/660
                 return try Snippet.insert { snippet }.returning(\.self).fetchAll(database).first
+            }
+        }
+    }
+
+    func duplicateSnippet(_ id: Snippet.ID) -> Snippet? {
+        withErrorReporting {
+            try database.write { database in
+                guard let source = try Snippet.find(id).fetchOne(database) else { return nil }
+                let siblings = try Snippet.where { $0.folderID.eq(source.folderID) }
+                    .order(by: \.index)
+                    .fetchAll(database)
+                guard let position = siblings.firstIndex(where: { $0.id == id }) else { return nil }
+                let draft = Snippet.Draft(
+                    folderID: source.folderID,
+                    title: source.title,
+                    content: source.content,
+                    index: position + 1,
+                    isEnabled: source.isEnabled
+                )
+                guard let copy = try Snippet.insert { draft }.returning(\.self).fetchAll(database).first else { return nil }
+                for (offset, sibling) in siblings.enumerated() {
+                    let index = offset > position ? offset + 1 : offset
+                    guard sibling.index != index else { continue }
+                    try Snippet.where { $0.id.eq(sibling.id) }
+                        .update { $0.index = index }
+                        .execute(database)
+                }
+                return copy
             }
         }
     }

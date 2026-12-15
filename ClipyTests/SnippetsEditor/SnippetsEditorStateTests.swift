@@ -42,6 +42,26 @@ struct SnippetsEditorStateTests {
     }
 
     @Test
+    func duplicateSelectsCopyForRenamingAndPersistsOrder() throws {
+        let state = SnippetsEditorState()
+        let source = state.folders[0].snippets[1]
+        #expect(!state.canDuplicateSnippet)
+        state.duplicateSnippet()
+        #expect(state.folders[0].snippets.count == 3)
+        state.selection = .snippet(source.id)
+        #expect(state.canDuplicateSnippet)
+        state.duplicateSnippet()
+
+        let snippets = state.folders[0].snippets
+        #expect(snippets.map(\.title) == ["A", "B", "B", "C"])
+        let copy = try #require(snippets.first { $0.index == 2 })
+        #expect(copy.id != source.id)
+        #expect(state.selection == .snippet(copy.id))
+        #expect(state.renameTarget == state.selection)
+        #expect(SnippetsEditorState().folders == state.folders)
+    }
+
+    @Test
     func importingAppendsFoldersAndPreservesSelection() throws {
         let state = SnippetsEditorState()
         let selected = state.folders[1].folder
