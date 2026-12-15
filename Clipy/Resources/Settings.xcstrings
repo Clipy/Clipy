@@ -16,6 +16,12 @@
             "value" : "افزودن برنامه‌ها…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj aplikacije …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61,6 +67,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "افزودن گزینه‌ای به منو برای پاک کردن تاریخچهٔ کلیپ‌بورد"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj jedan element izbornika za brisanje povijesti međuspremnika"
           }
         },
         "it" : {
@@ -110,6 +122,12 @@
             "value" : "یک برنامه اضافه کنید تا ذخیرهٔ تاریخچهٔ کلیپ‌بورد آن متوقف شود."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj aplikaciju kako se sadržaj kopiran iz nje više ne bi spremao u povijest."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تاریخچهٔ اضافی در پوشه‌ها گروه‌بندی می‌شود. برای گروه‌بندی تمام تاریخچه در پوشه‌ها، آن را روی 0 تنظیم کنید."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preostali elementi povijesti grupiraju se u mape. Postavi na 0 za grupiranje cijele povijesti u mape."
           }
         },
         "ja" : {
@@ -204,6 +228,12 @@
             "value" : "ظاهر:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izgled:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -249,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف خودکار تاریخچه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatsko brisanje povijesti"
           }
         },
         "it" : {
@@ -298,6 +334,12 @@
             "value" : "بررسی خودکار به‌روزرسانی‌ها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži aktualiziranja automatski"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رفتار:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponašanje:"
           }
         },
         "it" : {
@@ -392,6 +440,12 @@
             "value" : "بتا"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ممکن است تنظیمات ویژگی‌های بتا پس از به‌روزرسانی حفظ نشوند."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavke beta funkcija možda se neće sačuvati nakon aktualiziranja."
           }
         },
         "it" : {
@@ -486,6 +546,12 @@
             "value" : "تغییرات در راه‌اندازی بعدی Clipy اعمال می‌شوند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promjene stupaju na snagu pri sljedećem pokretanju aplikacije Clipy."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تغییرات در راه‌اندازی بعدی Clipy اعمال می‌شوند. گزارش‌های استفاده شامل اطلاعات شخصی یا محتوای کپی‌شده نیستند."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promjene stupaju na snagu pri sljedećem pokretanju aplikacije Clipy. Dnevnici korištenja ne sadrže osobne podatke ni kopirani sadržaj."
           }
         },
         "ja" : {
@@ -580,6 +652,12 @@
             "value" : "بررسی اکنون…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži sada …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بازهٔ زمانی بررسی"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interval provjere"
           }
         },
         "it" : {
@@ -674,6 +758,12 @@
             "value" : "پاک کردن دوره‌ای تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povremeno izbriši povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -718,6 +808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پاک کردن تاریخچه:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši povijest:"
           }
         },
         "it" : {
@@ -768,6 +864,12 @@
             "value" : "پاک کردن تاریخچه هنگام خروج از Clipy"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši povijest pri zatvaranju aplikacije Clipy"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +917,12 @@
             "value" : "تاریخچهٔ کلیپ‌بورد:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povijest međuspremnika:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -857,6 +965,12 @@
           }
         },
         "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command (⌘)"
+          }
+        },
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Command (⌘)"
@@ -909,6 +1023,12 @@
             "value" : "محتوای کپی‌شده در دستگاه‌های دیگر Apple در تاریخچه ذخیره نخواهد شد."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sadržaj kopiran na drugim Appleovim uređajima neće se spremati u povijest."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1071,12 @@
           }
         },
         "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control (⌃)"
+          }
+        },
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Control (⌃)"
@@ -1003,6 +1129,12 @@
             "value" : "روزانه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnevno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1048,6 +1180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تیره"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamno"
           }
         },
         "it" : {
@@ -1097,6 +1235,12 @@
             "value" : "تاریخ ایجاد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum stvaranja"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1144,6 +1288,12 @@
             "value" : "حذف از تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši iz povijesti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1183,6 +1333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "عیب‌یابی:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijagnostika:"
           }
         },
         "ja" : {
@@ -1238,6 +1394,12 @@
             "value" : "محتوای علامت‌گذاری‌شده به‌عنوان محرمانه در تاریخچه ذخیره نشود"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne spremaj sadržaj označen kao povjerljiv u povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +1447,12 @@
             "value" : "محتوای Universal Clipboard در تاریخچه ذخیره نشود"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne spremaj sadržaj univerzalnog međuspremnika u povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1330,6 +1498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حمایت مالی"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doniraj"
           }
         },
         "it" : {
@@ -1386,6 +1560,12 @@
             "value" : "تمام ویژگی‌های Clipy به‌صورت رایگان ارائه می‌شود و هیچ برنامه‌ای برای دریافت هزینه بابت آن‌ها نداریم.\n\nحمایت‌های مالی به ما در ادامهٔ توسعهٔ Clipy کمک می‌کند. اگر مایل به حمایت از کار ما هستید، می‌توانید از طریق هر یک از گزینه‌های زیر کمک کنید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy nudi sve svoje funkcije besplatno i ne planiramo ih naplaćivati.\n\nDonacije nam pomažu da nastavimo razvijati Clipy. Ako želiš podržati naš rad, doprinesi putem jedne od dolje navedenih opcija."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1431,6 +1611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ویرایش قطعه‌متن‌ها:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uredi isječke:"
           }
         },
         "it" : {
@@ -1480,6 +1666,12 @@
             "value" : "هر ۳ روز"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaka 3 dana"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1525,6 +1717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هر ۳۰ دقیقه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 30 minuta"
           }
         },
         "it" : {
@@ -1574,6 +1772,12 @@
             "value" : "هر ۴ ساعت"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaka 4 sata"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1619,6 +1823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هر ۵ دقیقه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 5 minuta"
           }
         },
         "it" : {
@@ -1668,6 +1878,12 @@
             "value" : "هر ۷ روز"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 7 dana"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1713,6 +1929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هر ۸ ساعت"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 8 sati"
           }
         },
         "it" : {
@@ -1762,6 +1984,12 @@
             "value" : "هر روز"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaki dan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1807,6 +2035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هر ساعت"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaki sat"
           }
         },
         "it" : {
@@ -1856,6 +2090,12 @@
             "value" : "استثناها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1901,6 +2141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "برنامه‌های مستثنا"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključene aplikacije"
           }
         },
         "it" : {
@@ -1950,6 +2196,12 @@
             "value" : "فایل‌ها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteke"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1995,6 +2247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مطابق تنظیمات سیستم"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prema postavkama sustava"
           }
         },
         "it" : {
@@ -2050,6 +2308,12 @@
             "value" : "عمومی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opće"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +2359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ارتفاع"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visina"
           }
         },
         "it" : {
@@ -2144,6 +2414,12 @@
             "value" : "پنهان"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriveno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2189,6 +2465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "برجسته کردن اولین مورد هنگام باز کردن منو با میانبر"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Istakni prvi element pri otvaranju izbornika prečacem"
           }
         },
         "it" : {
@@ -2238,6 +2520,12 @@
             "value" : "موارد تاریخچهٔ نمایش‌داده‌شده در بالاترین سطح:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broj elemenata povijesti na najvišoj razini:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2283,6 +2571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "محدودیت تاریخچه:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimalna veličina povijesti međuspremnika:"
           }
         },
         "it" : {
@@ -2332,6 +2626,12 @@
             "value" : "تاریخچه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povijest:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2379,6 +2679,12 @@
             "value" : "هنگام انتخاب موردی از تاریخچه، کلید انتخاب‌شده را نگه دارید تا این اقدام انجام شود."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za izvršavanje radnje drži odabranu tipku pritisnutom pri odabiru elementa povijesti."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2421,6 +2727,12 @@
           }
         },
         "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
+          }
+        },
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HTML"
@@ -2473,6 +2785,12 @@
             "value" : "تصاویر"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slike"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2518,6 +2836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تعداد موارد در هر پوشه:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broj elemenata u jednoj mapi:"
           }
         },
         "it" : {
@@ -2567,6 +2891,12 @@
             "value" : "آخرین استفاده"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadnje korišteni"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2612,6 +2942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آخرین بررسی:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadnja provjera:"
           }
         },
         "it" : {
@@ -2661,6 +2997,12 @@
             "value" : "اجرا هنگام ورود"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokreni nakon prijave"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2706,6 +3048,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "روشن"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svijetlo"
           }
         },
         "it" : {
@@ -2755,6 +3103,12 @@
             "value" : "منوی اصلی:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glavni izbornik:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2800,6 +3154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شماره‌گذاری موارد منو"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Označi elemente izbornika brojevima"
           }
         },
         "it" : {
@@ -2849,6 +3209,12 @@
             "value" : "حداکثر نویسه‌ها:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimalan broj znakova:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2894,6 +3260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حداکثر طول متن نمایشی:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimalna duljina prikazanog teksta:"
           }
         },
         "it" : {
@@ -2949,6 +3321,12 @@
             "value" : "منو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbornik"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2988,6 +3366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "موارد منو:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elementi izbornika:"
           }
         },
         "ja" : {
@@ -3043,6 +3427,12 @@
             "value" : "آیکون نوار منو:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikona u traci izbornika:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3088,6 +3478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "عملکرد کلید‌های تغییر‌دهنده:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radnje modifikacijskih tipki:"
           }
         },
         "it" : {
@@ -3137,6 +3533,12 @@
             "value" : "ماهانه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mjesečno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3182,6 +3584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هرگز"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikad"
           }
         },
         "it" : {
@@ -3231,6 +3639,12 @@
             "value" : "هیچ برنامهٔ مستثنایی وجود ندارد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema isključenih aplikacija"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3278,6 +3692,12 @@
             "value" : "Option (⌥)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option (⌥)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3320,6 +3740,12 @@
           }
         },
         "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        },
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF"
@@ -3378,6 +3804,12 @@
             "value" : "نوع"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrsta"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3430,6 +3862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمایش نوار جستجو در منوهای میان‌بر"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži traku za pretraživanje u izbornicima otvorenima prečacem"
           }
         },
         "it" : {
@@ -3485,6 +3923,12 @@
             "value" : "برای در دسترس ماندن تنظیمات حتی اگر نتوانید منو را باز کنید، این میانبر قابل تغییر است اما قابل حذف نیست."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj prečac možeš promijeniti, ali ga ne možeš ukloniti kako bi postavke bile dostupne čak i ako ne možeš otvoriti izbornik."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3538,6 +3982,12 @@
             "value" : "باز کردن تنظیمات"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvori postavke"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3583,6 +4033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جای‌گذاری و حذف از تاریخچه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umetni i izbriši iz povijesti"
           }
         },
         "it" : {
@@ -3632,6 +4088,12 @@
             "value" : "جای‌گذاری به‌صورت متن ساده"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umetni kao neformatiran tekst"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3677,6 +4139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جای‌گذاری خودکار پس از انتخاب"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatski umetni nakon odabira"
           }
         },
         "it" : {
@@ -3726,6 +4194,12 @@
             "value" : "متن ساده"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neformatirani tekst"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3770,6 +4244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پیش‌نمایش‌ها:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregledi:"
           }
         },
         "ja" : {
@@ -3825,6 +4305,12 @@
             "value" : "حذف"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukloni"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3872,6 +4358,12 @@
             "value" : "جایگزینی مورد قبلی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamijeni prethodni unos"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3911,6 +4403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "معکوس"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrnuto"
           }
         },
         "ja" : {
@@ -3966,6 +4464,12 @@
             "value" : "Rich Text Format (RTF)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatirani tekst (RTF)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4011,6 +4515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rich Text Format Directory (RTFD)"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa formatiranog teksta (RTFD)"
           }
         },
         "it" : {
@@ -4060,6 +4570,12 @@
             "value" : "ذخیرهٔ محتوای تکراری کلیپ‌بورد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spremi duplikate sadržaja međuspremnika"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4105,6 +4621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ذخیرهٔ اسکرین‌شات‌ها در تاریخچه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spremi slike ekrana u povijest"
           }
         },
         "it" : {
@@ -4154,6 +4676,12 @@
             "value" : "ذخیره در تاریخچه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spremi u povijest:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4201,6 +4729,12 @@
             "value" : "اسکرین‌شات:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slika ekrana:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4240,6 +4774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ارسال گزارش‌های خرابی و گزارش‌های استفاده"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šalji izvještaje o prekidima programa i dnevnike korištenja"
           }
         },
         "ja" : {
@@ -4290,6 +4830,12 @@
           }
         },
         "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift (⇧)"
+          }
+        },
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shift (⇧)"
@@ -4348,6 +4894,12 @@
             "value" : "میانبرها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prečaci"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4393,6 +4945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمایش هشدار پیش از پاک کردن تاریخچه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži ploču upozorenja prije brisanja povijesti"
           }
         },
         "it" : {
@@ -4442,6 +5000,12 @@
             "value" : "نمایش پیش‌نمایش کد رنگ"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži pregled koda boje"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4487,6 +5051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمایش تصاویر"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži slike"
           }
         },
         "it" : {
@@ -4536,6 +5106,12 @@
             "value" : "نمایش قطعه‌متن‌ها بالای تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži isječke iznad povijesti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4581,6 +5157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نمایش راهنمای ابزار روی موارد منو"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži savjete alata za elemente izbornika"
           }
         },
         "it" : {
@@ -4630,6 +5212,12 @@
             "value" : "قطعه‌متن‌ها:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isječci:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4677,6 +5265,12 @@
             "value" : "به‌روزرسانی نرم‌افزار:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualiziranje softvera:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4716,6 +5310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "برخی از برنامه‌ها، مانند برنامه‌های مدیریت رمز عبور، محتوای حساس را محرمانه علامت‌گذاری می‌کنند."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neke aplikacije, poput upravljača lozinkama, označavaju osjetljiv sadržaj kao povjerljiv."
           }
         },
         "ja" : {
@@ -4771,6 +5371,12 @@
             "value" : "مرتب‌سازی تاریخچه بر اساس:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redoslijed povijesti:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4810,6 +5416,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "استاندارد"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardno"
           }
         },
         "ja" : {
@@ -4865,6 +5477,12 @@
             "value" : "شروع شماره‌گذاری از 0"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počni numeriranje od 0"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4912,6 +5530,12 @@
             "value" : "پشتیبانی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrška"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4951,6 +5575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "راهنمای ابزار:"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Savjeti alata:"
           }
         },
         "ja" : {
@@ -5001,6 +5631,12 @@
           }
         },
         "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL"
@@ -5059,6 +5695,12 @@
             "value" : "به‌روزرسانی‌ها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualiziranja"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5104,6 +5746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "استفاده از کلیدهای عددی به‌عنوان میانبر"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi numeričke tipke kao prečace"
           }
         },
         "it" : {
@@ -5153,6 +5801,12 @@
             "value" : "نسخه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzija:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5198,6 +5852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هفتگی"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjedno"
           }
         },
         "it" : {
@@ -5247,6 +5907,12 @@
             "value" : "عرض"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Širina"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5292,6 +5958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نویسه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "znakovi"
           }
         },
         "it" : {
@@ -5347,6 +6019,12 @@
             "value" : "از تنظیمات زمان کپی استفاده می‌شود. پیش‌نمایش‌های ذخیره‌شده تغییر نمی‌کنند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za preglede se koriste postavke koje su vrijedile pri kopiranju. Spremljeni pregledi ostaju nepromijenjeni."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5398,6 +6076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آن را غیرفعال کنید تا بتوانید با کلید جهت‌نمای بالا به آخرین مورد بروید."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključi ovu opciju za prelazak na zadnji element tipkom sa strelicom prema gore."
           }
         },
         "it" : {
@@ -5453,6 +6137,12 @@
             "value" : "در حین اجرای Clipy، تمام تاریخچه در بازهٔ زمانی انتخاب‌شده پاک می‌شود. قطعه‌متن‌ها حذف نمی‌شوند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dok je Clipy pokrenut, cijela se povijest briše u odabranom intervalu. Isječci se ne brišu."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5498,6 +6188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مورد"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "elementi"
           }
         },
         "it" : {
@@ -5553,6 +6249,12 @@
             "value" : "نام رنگ‌های CSS"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boje s CSS nazivima"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5606,6 +6308,12 @@
             "value" : "کدهای رنگ بدون پیشوند #"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodovi boja koji ne počinju znakom #"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5648,6 +6356,12 @@
           }
         },
         "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "px"
+          }
+        },
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "px"

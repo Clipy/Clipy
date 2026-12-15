@@ -22,6 +22,12 @@
             "value" : "برای انجام این اقدام، به Clipy در System Settings > Privacy & Security > Accessibility اجازه دهید.\n\nاگر این پیام همچنان نمایش داده می‌شود، Clipy را از فهرست حذف کرده و دوباره اضافه کنید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za ovu radnju dozvoli aplikaciji Clipy pristup u Postavkama sustava > Privatnost i sigurnost > Pristupačnost.\n\nAko se ova poruka i dalje pojavljuje, ukloni Clipy s popisa i ponovno ga dodaj."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آیا از پاک کردن تاریخچهٔ کلیپ‌بورد اطمینان دارید؟"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stvarno želiš izbrisati povijest međuspremnika?"
           }
         },
         "it" : {
@@ -116,6 +128,12 @@
             "value" : "لغو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odustani"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پاک کردن تاریخچه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši povijest"
           }
         },
         "it" : {
@@ -211,6 +235,12 @@
             "value" : "پاک کردن جستجو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Očisti pretragu"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -256,6 +286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اجرا نشود"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nemoj pokrenuti"
           }
         },
         "it" : {
@@ -311,6 +347,12 @@
             "value" : "ویرایش قطعه‌متن‌ها..."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uredi isječke …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -356,6 +398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تاریخچه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povijest"
           }
         },
         "it" : {
@@ -405,6 +453,12 @@
             "value" : "آیا Clipy هنگام راه‌اندازی سیستم اجرا شود؟"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokrenuti Clipy nakon pokretanja sustava?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -450,6 +504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اجرا هنگام راه‌اندازی سیستم"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokreni nakon pokretanja sustava"
           }
         },
         "it" : {
@@ -498,6 +558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هیچ نتیجه‌ای برای جستجو یافت نشد"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema rezultata pretrage"
           }
         },
         "it" : {
@@ -553,6 +619,12 @@
             "value" : "باز کردن System Settings"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvori postavke sustava"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -606,6 +678,12 @@
             "value" : "لطفاً به Accessibility اجازه دهید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozvoli aplikaciji Clipy pristup značajkama pristupačnosti."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -651,6 +729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "خروج از Clipy"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvori Clipy"
           }
         },
         "it" : {
@@ -699,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جستجو"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretraži"
           }
         },
         "it" : {
@@ -754,6 +844,12 @@
             "value" : "تنظیمات…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavke …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -799,6 +895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "قطعه‌متن"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isječak"
           }
         },
         "it" : {
@@ -852,6 +954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "می‌توانید بعداً این را در تنظیمات تغییر دهید."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako želiš, to možeš kasnije promijeniti u postavkama."
           }
         },
         "it" : {
