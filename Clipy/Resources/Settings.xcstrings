@@ -373,7 +373,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traži aktualiziranja automatski"
+            "value" : "Automatski traži nove verzije"
           }
         },
         "it" : {
@@ -2805,7 +2805,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Broj elemenata povijesti na najvišoj razini:"
+            "value" : "Broj stavki povijesti prikazane na najvišoj razini:"
           }
         },
         "it" : {
@@ -5260,7 +5260,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slika ekrana:"
+            "value" : "Snimka ekrana:"
           }
         },
         "it" : {
@@ -5738,7 +5738,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaži savjete alata za elemente izbornika"
+            "value" : "Pokaži savjete alata za stavke izbornika"
           }
         },
         "it" : {
@@ -6092,7 +6092,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Počni numeriranje od 0"
+            "value" : "Počni brojati od 0"
           }
         },
         "it" : {
