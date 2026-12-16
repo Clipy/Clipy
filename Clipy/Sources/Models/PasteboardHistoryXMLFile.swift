@@ -31,10 +31,6 @@ struct PasteboardHistoryXMLFile: Transferable {
 
     /// History contents, from newest to oldest.
     let contents: [String]
-
-    init(contents: [String]) {
-        self.contents = contents
-    }
 }
 
 // MARK: - Import
