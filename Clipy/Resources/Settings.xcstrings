@@ -2442,6 +2442,12 @@
             "value" : "برون‌بری تاریخچه…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvezi povijest…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2458,6 +2464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar histórico…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi Dışa Aktar…"
           }
         },
         "uk" : {
@@ -2849,6 +2861,12 @@
             "value" : "پشتیبان تاریخچه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigurnosna kopija povijesti:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2865,6 +2883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup do histórico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş yedeği:"
           }
         },
         "uk" : {
@@ -2896,6 +2920,12 @@
             "value" : "تاریخچه درون‌ریزی شد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povijest je uvezena"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2912,6 +2942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico importado"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş içe aktarıldı"
           }
         },
         "uk" : {
@@ -3126,6 +3162,12 @@
             "value" : "تاریخچهٔ متنی را در یک فایل XML برون‌بری می‌کند. تصاویر و فایل‌ها شامل نمی‌شوند. هنگام درون‌ریزی، موارد موجود در تاریخچه نادیده گرفته می‌شوند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvozi tekstualnu povijest u XML datoteku. Slike i datoteke nisu uključene. Pri uvozu se preskače povijest koja već postoji."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3142,6 +3184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporta o histórico de texto para um arquivo XML. Imagens e arquivos não são incluídos. Ao importar, o histórico que já existe é ignorado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin geçmişini bir XML dosyasına aktarır. Görseller ve dosyalar dahil edilmez. İçe aktarırken zaten var olan geçmiş atlanır."
           }
         },
         "uk" : {
@@ -3179,6 +3227,12 @@
             "value" : "فایل انتخاب‌شده فایل تاریخچهٔ Clipy نیست."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odabrana datoteka nije Clipy datoteka povijesti."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3195,6 +3249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O arquivo selecionado não é um arquivo de histórico do Clipy."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçilen dosya bir Clipy geçmiş dosyası değil."
           }
         },
         "uk" : {
@@ -3403,6 +3463,12 @@
             "value" : "درون‌ریزی تاریخچه…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uvezi povijest…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3419,6 +3485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importar histórico…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi İçe Aktar…"
           }
         },
         "uk" : {
@@ -6560,6 +6632,12 @@
             "value" : "درون‌ریزی تاریخچه ممکن نیست"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije moguće uvesti povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6576,6 +6654,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível importar o histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş içe aktarılamadı"
           }
         },
         "uk" : {
