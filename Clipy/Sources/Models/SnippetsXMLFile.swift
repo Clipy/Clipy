@@ -69,6 +69,34 @@ extension SnippetsXMLFile {
 
 // MARK: - Export
 extension SnippetsXMLFile {
+    static func directory(at path: String) -> URL? {
+        guard path.hasPrefix("/") else { return nil }
+        let url = URL(fileURLWithPath: path, isDirectory: true)
+        guard (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+              FileManager.default.isReadableFile(atPath: path) else { return nil }
+        return url
+    }
+
+    static func filename(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyyMMdd"
+        return "snippets_\(formatter.string(from: date)).xml"
+    }
+
+    func write(to url: URL, replacingExisting: Bool = false) throws {
+        if replacingExisting {
+            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+            guard values.isRegularFile == true, values.isSymbolicLink != true else {
+                throw CocoaError(.fileWriteNoPermission)
+            }
+            try data.write(to: url, options: .atomic)
+        } else {
+            try data.write(to: url, options: .withoutOverwriting)
+        }
+    }
+
     private var data: Data {
         let document = AEXMLDocument()
         let root = document.addChild(name: Element.folders.rawValue)

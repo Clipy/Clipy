@@ -11,12 +11,16 @@
 //
 
 import AppKit
+import Sharing
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct SnippetsEditor: View {
     static let minimumContentSize = CGSize(width: 800, height: 600)
 
+    @Shared(.snippetExportDirectoryPath)
+    private var snippetExportDirectoryPath
+    @State private var importDirectory: URL?
     @State private var state = SnippetsEditorState()
     @State private var isImporting = false
     @State private var isExporting = false
@@ -64,14 +68,12 @@ struct SnippetsEditor: View {
             }
             ToolbarItem {
                 Button(.SnippetsEditor.import, systemImage: Symbol.squareAndArrowDown.rawValue) {
+                    importDirectory = SnippetsXMLFile.directory(at: snippetExportDirectoryPath)
                     isImporting = true
                 }
             }
             ToolbarItem {
-                Button(.SnippetsEditor.export, systemImage: Symbol.squareAndArrowUp.rawValue) {
-                    exportFile = state.makeExportFile()
-                    isExporting = true
-                }
+                Button(.SnippetsEditor.export, systemImage: Symbol.squareAndArrowUp.rawValue, action: exportSnippets)
             }
         }
         .fileImporter(
@@ -98,7 +100,7 @@ struct SnippetsEditor: View {
                 exportFile = nil
             }
         )
-        .fileDialogDefaultDirectory(URL(fileURLWithPath: NSHomeDirectory()))
+        .fileDialogDefaultDirectory(importDirectory ?? URL(fileURLWithPath: NSHomeDirectory()))
         .alert(
             state.deleteTarget?.deleteTitle ?? "",
             item: $state.deleteTarget
@@ -109,6 +111,33 @@ struct SnippetsEditor: View {
         } message: { _ in
             Text(.SnippetsEditor.areYouSureWantToDeleteThisItem)
         }
+    }
+
+    private func exportSnippets() {
+        let file = state.makeExportFile()
+        if let folder = SnippetsXMLFile.directory(at: snippetExportDirectoryPath) {
+            let url = folder.appending(path: SnippetsXMLFile.filename(for: Date()))
+            do {
+                do {
+                    try file.write(to: url)
+                } catch CocoaError.fileWriteFileExists {
+                    let alert = NSAlert()
+                    alert.messageText = String(localized: .SnippetsEditor.replaceTheExistingFile)
+                    alert.informativeText = url.path
+                    alert.addButton(withTitle: String(localized: .SnippetsEditor.cancel))
+                    alert.addButton(withTitle: String(localized: .SnippetsEditor.replace)).hasDestructiveAction = true
+                    guard alert.runModal() == .alertSecondButtonReturn else { return }
+                    try file.write(to: url, replacingExisting: true)
+                }
+                return
+            } catch {
+                NSSound.beep()
+            }
+        }
+        // Preserve the standard Save dialog if no usable destination is available.
+        importDirectory = nil
+        exportFile = file
+        isExporting = true
     }
 }
 
