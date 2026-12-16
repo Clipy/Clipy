@@ -22,6 +22,12 @@
             "value" : "برای انجام این اقدام، به Clipy در System Settings > Privacy & Security > Accessibility اجازه دهید.\n\nاگر این پیام همچنان نمایش داده می‌شود، Clipy را از فهرست حذف کرده و دوباره اضافه کنید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za ovu radnju dozvoli aplikaciji Clipy pristup u Postavkama sustava > Privatnost i sigurnost > Pristupačnost.\n\nAko se ova poruka i dalje pojavljuje, ukloni Clipy s popisa i ponovno ga dodaj."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38,6 +44,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para realizar esta ação, permita o acesso do Clipy em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade.\n\nSe a mensagem continuar aparecendo, remova o Clipy da lista e adicione-o novamente."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu işlemi gerçekleştirmek için Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik bölümünde Clipy’ye izin verin.\n\nBu mesaj görünmeye devam ederse Clipy’yi listeden kaldırıp yeniden ekleyin."
           }
         },
         "uk" : {
@@ -69,6 +81,12 @@
             "value" : "آیا از پاک کردن تاریخچهٔ کلیپ‌بورد اطمینان دارید؟"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stvarno želiš izbrisati povijest međuspremnika?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tem certeza de que deseja limpar seu histórico da área de transferência?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano geçmişinizi temizlemek istediğinizden emin misiniz?"
           }
         },
         "uk" : {
@@ -116,6 +140,12 @@
             "value" : "لغو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odustani"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -132,6 +162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
           }
         },
         "uk" : {
@@ -163,6 +199,12 @@
             "value" : "پاک کردن تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -179,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar Histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi Temizle"
           }
         },
         "uk" : {
@@ -211,6 +259,12 @@
             "value" : "پاک کردن جستجو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Očisti pretragu"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -227,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar busca"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aramayı Temizle"
           }
         },
         "uk" : {
@@ -258,6 +318,12 @@
             "value" : "اجرا نشود"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nemoj pokrenuti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +342,12 @@
             "value" : "Não Iniciar"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlatma"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,7 +357,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不要打开"
+            "value" : "不要自动启动"
           }
         }
       }
@@ -311,6 +383,12 @@
             "value" : "ویرایش قطعه‌متن‌ها..."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uredi isječke …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +407,12 @@
             "value" : "Editar Snippets..."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metinleri Düzenle..."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -338,7 +422,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "编辑片断..."
+            "value" : "编辑片段..."
           }
         }
       }
@@ -358,6 +442,12 @@
             "value" : "تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -374,6 +464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş"
           }
         },
         "uk" : {
@@ -405,6 +501,12 @@
             "value" : "آیا Clipy هنگام راه‌اندازی سیستم اجرا شود؟"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokrenuti Clipy nakon pokretanja sustava?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -423,6 +525,12 @@
             "value" : "Iniciar o Clipy ao iniciar o sistema?"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy sistem açılışında başlatılsın mı?"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -432,7 +540,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系统启动时打开 Clipy?"
+            "value" : "开机自动启动Clipy？"
           }
         }
       }
@@ -450,6 +558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اجرا هنگام راه‌اندازی سیستم"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokreni nakon pokretanja sustava"
           }
         },
         "it" : {
@@ -470,6 +584,12 @@
             "value" : "Iniciar com o sistema"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem açılışında başlat"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,7 +599,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系统启动时打开"
+            "value" : "开机启动"
           }
         }
       }
@@ -500,6 +620,12 @@
             "value" : "هیچ نتیجه‌ای برای جستجو یافت نشد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema rezultata pretrage"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,6 +642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum resultado de pesquisa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama Sonucu Yok"
           }
         },
         "uk" : {
@@ -553,6 +685,12 @@
             "value" : "باز کردن System Settings"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvori postavke sustava"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Ajustes do Sistema"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları’nı Aç"
           }
         },
         "uk" : {
@@ -606,6 +750,12 @@
             "value" : "لطفاً به Accessibility اجازه دهید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozvoli aplikaciji Clipy pristup značajkama pristupačnosti."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -624,6 +774,12 @@
             "value" : "Por favor, permita Acessibilidade"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lütfen Erişilebilirlik izni verin."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -633,7 +789,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please allow Accessibility."
+            "value" : "请允许辅助功能"
           }
         }
       }
@@ -653,6 +809,12 @@
             "value" : "خروج از Clipy"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvori Clipy"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -669,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrar Clipy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy’den Çık"
           }
         },
         "uk" : {
@@ -701,6 +869,12 @@
             "value" : "جستجو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretraži"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -717,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara"
           }
         },
         "uk" : {
@@ -754,6 +934,12 @@
             "value" : "تنظیمات…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavke …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -770,6 +956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar…"
           }
         },
         "uk" : {
@@ -801,6 +993,12 @@
             "value" : "قطعه‌متن"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isječak"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +1017,12 @@
             "value" : "Snippet"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metin"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -828,7 +1032,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "片断"
+            "value" : "片段"
           }
         }
       }
@@ -854,6 +1058,12 @@
             "value" : "می‌توانید بعداً این را در تنظیمات تغییر دهید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako želiš, to možeš kasnije promijeniti u postavkama."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -872,6 +1082,12 @@
             "value" : "Você pode alterar isso depois nos Ajustes."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu daha sonra Ayarlar’dan değiştirebilirsiniz."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -881,7 +1097,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你可以稍后在“设置”中更改此选项。"
+            "value" : "您可以稍后在“设置”中更改此选项。"
           }
         }
       }

@@ -976,6 +976,8 @@
 				"pt-BR",
 				uk,
 				fa,
+				hr,
+				tr,
 			);
 			mainGroup = FAC43DBD1B35D8B100C06102;
 			packageReferences = (

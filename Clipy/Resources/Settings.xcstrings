@@ -16,6 +16,12 @@
             "value" : "افزودن برنامه‌ها…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj aplikacije …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32,6 +38,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar apps…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama Ekle…"
           }
         },
         "uk" : {
@@ -63,6 +75,12 @@
             "value" : "افزودن گزینه‌ای به منو برای پاک کردن تاریخچهٔ کلیپ‌بورد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj jedan element izbornika za brisanje povijesti međuspremnika"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +97,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar um item de menu para limpar o histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano geçmişini temizlemek için bir menü öğesi ekle"
           }
         },
         "uk" : {
@@ -110,6 +134,12 @@
             "value" : "یک برنامه اضافه کنید تا ذخیرهٔ تاریخچهٔ کلیپ‌بورد آن متوقف شود."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj aplikaciju kako se sadržaj kopiran iz nje više ne bi spremao u povijest."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -126,6 +156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicione os apps cujo conteúdo copiado não deve ser salvo no histórico."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano geçmişinin kaydedilmesini durdurmak istediğiniz uygulamayı ekleyin."
           }
         },
         "uk" : {
@@ -151,6 +187,12 @@
             "value" : "تاریخچهٔ اضافی در پوشه‌ها گروه‌بندی می‌شود. برای گروه‌بندی تمام تاریخچه در پوشه‌ها، آن را روی 0 تنظیم کنید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preostali elementi povijesti grupiraju se u mape. Postavi na 0 za grupiranje cijele povijesti u mape."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os itens que excederem esse limite serão agrupados em pastas. Defina como 0 para agrupar todo o histórico em pastas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazladan geçmiş öğeleri klasörlerde gruplanır. Tüm geçmişi klasörlerde gruplamak için 0 olarak ayarlayın."
           }
         },
         "uk" : {
@@ -204,6 +252,12 @@
             "value" : "ظاهر:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izgled:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -220,6 +274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aparência:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görünüm:"
           }
         },
         "uk" : {
@@ -251,6 +311,12 @@
             "value" : "حذف خودکار تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatsko brisanje povijesti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -267,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exclusão automática do histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişin Otomatik Silinmesi"
           }
         },
         "uk" : {
@@ -298,6 +370,12 @@
             "value" : "بررسی خودکار به‌روزرسانی‌ها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži aktualiziranja automatski"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -314,6 +392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificar atualizações automaticamente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellemeleri otomatik olarak denetle"
           }
         },
         "uk" : {
@@ -345,6 +429,12 @@
             "value" : "رفتار:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponašanje:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comportamento:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davranış:"
           }
         },
         "uk" : {
@@ -392,6 +488,12 @@
             "value" : "بتا"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -410,6 +512,12 @@
             "value" : "Beta"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,7 +527,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "测试功能"
+            "value" : "测试版"
           }
         }
       }
@@ -437,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ممکن است تنظیمات ویژگی‌های بتا پس از به‌روزرسانی حفظ نشوند."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavke beta funkcija možda se neće sačuvati nakon aktualiziranja."
           }
         },
         "it" : {
@@ -457,6 +571,12 @@
             "value" : "As configurações dos recursos beta podem não ser mantidas após uma atualização."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta özelliklerin ayarları bir güncellemeden sonra korunmayabilir."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -466,7 +586,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "测试功能的设置可能不会在版本更新后保留。"
+            "value" : "测试版功能的设置可能不会在版本更新后保留。"
           }
         }
       }
@@ -486,6 +606,12 @@
             "value" : "تغییرات در راه‌اندازی بعدی Clipy اعمال می‌شوند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promjene stupaju na snagu pri sljedećem pokretanju aplikacije Clipy."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -502,6 +628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As alterações entram em vigor na próxima vez que o Clipy for iniciado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler Clipy bir sonraki açılışında geçerli olur."
           }
         },
         "uk" : {
@@ -527,6 +659,12 @@
             "value" : "تغییرات در راه‌اندازی بعدی Clipy اعمال می‌شوند. گزارش‌های استفاده شامل اطلاعات شخصی یا محتوای کپی‌شده نیستند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promjene stupaju na snagu pri sljedećem pokretanju aplikacije Clipy. Dnevnici korištenja ne sadrže osobne podatke ni kopirani sadržaj."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As alterações entram em vigor na próxima vez que o Clipy for iniciado. Os registros de uso não incluem informações pessoais nem conteúdo copiado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler Clipy bir sonraki açılışında geçerli olur. Kullanım günlükleri kişisel bilgi veya kopyalanan içerik barındırmaz."
           }
         },
         "uk" : {
@@ -580,6 +724,12 @@
             "value" : "بررسی اکنون…"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traži sada …"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -596,6 +746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificar agora…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Denetle…"
           }
         },
         "uk" : {
@@ -627,6 +783,12 @@
             "value" : "بازهٔ زمانی بررسی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interval provjere"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intervalo de verificação"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denetleme aralığı"
           }
         },
         "uk" : {
@@ -674,6 +842,12 @@
             "value" : "پاک کردن دوره‌ای تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povremeno izbriši povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -690,6 +864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar histórico periodicamente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi Düzenli Olarak Temizle"
           }
         },
         "uk" : {
@@ -720,6 +900,12 @@
             "value" : "پاک کردن تاریخچه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši povijest:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -736,6 +922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar histórico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi Temizle:"
           }
         },
         "uk" : {
@@ -768,6 +960,12 @@
             "value" : "پاک کردن تاریخچه هنگام خروج از Clipy"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši povijest pri zatvaranju aplikacije Clipy"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -784,6 +982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar histórico ao encerrar o Clipy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy’den çıkıldığında geçmişi temizle"
           }
         },
         "uk" : {
@@ -815,6 +1019,12 @@
             "value" : "تاریخچهٔ کلیپ‌بورد:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povijest međuspremnika:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -831,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico da área de transferência:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano Geçmişi:"
           }
         },
         "uk" : {
@@ -862,6 +1078,12 @@
             "value" : "Command (⌘)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command (⌘)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +1097,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command (⌘)"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Command (⌘)"
@@ -909,6 +1137,12 @@
             "value" : "محتوای کپی‌شده در دستگاه‌های دیگر Apple در تاریخچه ذخیره نخواهد شد."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sadržaj kopiran na drugim Appleovim uređajima neće se spremati u povijest."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -925,6 +1159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O conteúdo copiado em outros dispositivos Apple não será salvo no histórico."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer Apple aygıtlarında kopyalanan içerik geçmişe kaydedilmez."
           }
         },
         "uk" : {
@@ -956,6 +1196,12 @@
             "value" : "Control (⌃)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control (⌃)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1215,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control (⌃)"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Control (⌃)"
@@ -1003,6 +1255,12 @@
             "value" : "روزانه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnevno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1019,6 +1277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diariamente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük"
           }
         },
         "uk" : {
@@ -1050,6 +1314,12 @@
             "value" : "تیره"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1066,6 +1336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escura"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koyu"
           }
         },
         "uk" : {
@@ -1097,6 +1373,12 @@
             "value" : "تاریخ ایجاد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum stvaranja"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1113,6 +1395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data de criação"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oluşturulma Tarihi"
           }
         },
         "uk" : {
@@ -1144,6 +1432,12 @@
             "value" : "حذف از تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši iz povijesti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1160,6 +1454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar do histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişten sil"
           }
         },
         "uk" : {
@@ -1185,6 +1485,12 @@
             "value" : "عیب‌یابی:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijagnostika:"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1207,6 +1513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnóstico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanılama:"
           }
         },
         "uk" : {
@@ -1238,6 +1550,12 @@
             "value" : "محتوای علامت‌گذاری‌شده به‌عنوان محرمانه در تاریخچه ذخیره نشود"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne spremaj sadržaj označen kao povjerljiv u povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1254,6 +1572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não salvar no histórico o conteúdo marcado como confidencial"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli olarak işaretlenen içeriği geçmişe kaydetme"
           }
         },
         "uk" : {
@@ -1285,6 +1609,12 @@
             "value" : "محتوای Universal Clipboard در تاریخچه ذخیره نشود"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne spremaj sadržaj univerzalnog međuspremnika u povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não salvar no histórico o conteúdo da Área de Transferência Universal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evrensel Pano içeriğini geçmişe kaydetme"
           }
         },
         "uk" : {
@@ -1332,6 +1668,12 @@
             "value" : "حمایت مالی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doniraj"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1348,6 +1690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağış Yap"
           }
         },
         "uk" : {
@@ -1386,6 +1734,12 @@
             "value" : "تمام ویژگی‌های Clipy به‌صورت رایگان ارائه می‌شود و هیچ برنامه‌ای برای دریافت هزینه بابت آن‌ها نداریم.\n\nحمایت‌های مالی به ما در ادامهٔ توسعهٔ Clipy کمک می‌کند. اگر مایل به حمایت از کار ما هستید، می‌توانید از طریق هر یک از گزینه‌های زیر کمک کنید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy nudi sve svoje funkcije besplatno i ne planiramo ih naplaćivati.\n\nDonacije nam pomažu da nastavimo razvijati Clipy. Ako želiš podržati naš rad, doprinesi putem jedne od dolje navedenih opcija."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1402,6 +1756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos os recursos do Clipy são gratuitos e não temos planos de torná-los pagos.\n\nAs doações nos ajudam a continuar desenvolvendo o Clipy. Se quiser apoiar nosso trabalho, você pode contribuir por uma das opções abaixo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy’nin tüm özellikleri ücretsizdir ve bunlar için ücret almayı planlamıyoruz.\n\nBağışlar Clipy’yi geliştirmeye devam etmemize yardımcı olur. Çalışmamızı desteklemek isterseniz aşağıdaki seçeneklerden biriyle katkıda bulunabilirsiniz."
           }
         },
         "uk" : {
@@ -1433,6 +1793,12 @@
             "value" : "ویرایش قطعه‌متن‌ها:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uredi isječke:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1449,6 +1815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar snippets:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metinleri Düzenle:"
           }
         },
         "uk" : {
@@ -1480,6 +1852,12 @@
             "value" : "هر ۳ روز"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaka 3 dana"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1496,6 +1874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 3 dias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 günde bir"
           }
         },
         "uk" : {
@@ -1527,6 +1911,12 @@
             "value" : "هر ۳۰ دقیقه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 30 minuta"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1543,6 +1933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 30 minutos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 dakikada bir"
           }
         },
         "uk" : {
@@ -1574,6 +1970,12 @@
             "value" : "هر ۴ ساعت"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaka 4 sata"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1590,6 +1992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 4 horas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 saatte bir"
           }
         },
         "uk" : {
@@ -1621,6 +2029,12 @@
             "value" : "هر ۵ دقیقه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 5 minuta"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1637,6 +2051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 5 minutos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 dakikada bir"
           }
         },
         "uk" : {
@@ -1668,6 +2088,12 @@
             "value" : "هر ۷ روز"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 7 dana"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1684,6 +2110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 7 dias"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 günde bir"
           }
         },
         "uk" : {
@@ -1715,6 +2147,12 @@
             "value" : "هر ۸ ساعت"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svakih 8 sati"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1731,6 +2169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 8 horas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 saatte bir"
           }
         },
         "uk" : {
@@ -1762,6 +2206,12 @@
             "value" : "هر روز"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaki dan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1778,6 +2228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada dia"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün"
           }
         },
         "uk" : {
@@ -1809,6 +2265,12 @@
             "value" : "هر ساعت"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaki sat"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1825,6 +2287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada hora"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her saat"
           }
         },
         "uk" : {
@@ -1856,6 +2324,12 @@
             "value" : "استثناها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1872,6 +2346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exceções"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç Tut"
           }
         },
         "uk" : {
@@ -1903,6 +2383,12 @@
             "value" : "برنامه‌های مستثنا"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključene aplikacije"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1919,6 +2405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps excluídos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç tutulan uygulamalar"
           }
         },
         "uk" : {
@@ -1997,6 +2489,12 @@
             "value" : "فایل‌ها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteke"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2013,6 +2511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arquivos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosyalar"
           }
         },
         "uk" : {
@@ -2044,6 +2548,12 @@
             "value" : "مطابق تنظیمات سیستم"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prema postavkama sustava"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2060,6 +2570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir o sistema"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistemi İzle"
           }
         },
         "uk" : {
@@ -2097,6 +2613,12 @@
             "value" : "عمومی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opće"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geral"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genel"
           }
         },
         "uk" : {
@@ -2144,6 +2672,12 @@
             "value" : "ارتفاع"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visina"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2160,6 +2694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altura"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükseklik"
           }
         },
         "uk" : {
@@ -2191,6 +2731,12 @@
             "value" : "پنهان"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriveno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2207,6 +2753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oculto"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli"
           }
         },
         "uk" : {
@@ -2238,6 +2790,12 @@
             "value" : "برجسته کردن اولین مورد هنگام باز کردن منو با میانبر"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Istakni prvi element pri otvaranju izbornika prečacem"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2254,6 +2812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Destacar o primeiro item ao abrir o menu com um atalho"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü bir kestirmeyle açıldığında ilk öğeyi vurgula"
           }
         },
         "uk" : {
@@ -2379,6 +2943,12 @@
             "value" : "موارد تاریخچهٔ نمایش‌داده‌شده در بالاترین سطح:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broj elemenata povijesti na najvišoj razini:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2395,6 +2965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens do histórico no nível principal:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üst düzeyde gösterilen geçmiş öğeleri:"
           }
         },
         "uk" : {
@@ -2426,6 +3002,12 @@
             "value" : "محدودیت تاریخچه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimalna veličina povijesti međuspremnika:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2442,6 +3024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite de itens no histórico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş sınırı:"
           }
         },
         "uk" : {
@@ -2473,6 +3061,12 @@
             "value" : "تاریخچه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povijest:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2489,6 +3083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş:"
           }
         },
         "uk" : {
@@ -2626,6 +3226,12 @@
             "value" : "هنگام انتخاب موردی از تاریخچه، کلید انتخاب‌شده را نگه دارید تا این اقدام انجام شود."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za izvršavanje radnje drži odabranu tipku pritisnutom pri odabiru elementa povijesti."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2642,6 +3248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantenha a tecla definida pressionada ao selecionar um item do histórico para executar a ação correspondente."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylemi gerçekleştirmek için bir geçmiş öğesini seçerken seçili tuşu basılı tutun."
           }
         },
         "uk" : {
@@ -2673,6 +3285,12 @@
             "value" : "HTML"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2686,6 +3304,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "HTML"
@@ -2720,6 +3344,12 @@
             "value" : "تصاویر"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slike"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2736,6 +3366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Imagens"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüler"
           }
         },
         "uk" : {
@@ -2814,6 +3450,12 @@
             "value" : "تعداد موارد در هر پوشه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broj elemenata u jednoj mapi:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2830,6 +3472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens do histórico por pasta:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasör başına öğe:"
           }
         },
         "uk" : {
@@ -2861,6 +3509,12 @@
             "value" : "آخرین استفاده"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadnje korišteni"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2877,6 +3531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Último uso"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son Kullanılan"
           }
         },
         "uk" : {
@@ -2908,6 +3568,12 @@
             "value" : "آخرین بررسی:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadnja provjera:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2924,6 +3590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última verificação:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son denetleme:"
           }
         },
         "uk" : {
@@ -2955,6 +3627,12 @@
             "value" : "اجرا هنگام ورود"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokreni nakon prijave"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2971,6 +3649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir ao iniciar sessão"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum Açıldığında Başlat"
           }
         },
         "uk" : {
@@ -3002,6 +3686,12 @@
             "value" : "روشن"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svijetlo"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3018,6 +3708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clara"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık"
           }
         },
         "uk" : {
@@ -3049,6 +3745,12 @@
             "value" : "منوی اصلی:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glavni izbornik:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3065,6 +3767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu principal:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana Menü:"
           }
         },
         "uk" : {
@@ -3096,6 +3804,12 @@
             "value" : "شماره‌گذاری موارد منو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Označi elemente izbornika brojevima"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3112,6 +3826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar números no início dos itens do menu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü öğelerini numaralandır"
           }
         },
         "uk" : {
@@ -3143,6 +3863,12 @@
             "value" : "حداکثر نویسه‌ها:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimalan broj znakova:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3159,6 +3885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Máximo de caracteres:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fazla karakter:"
           }
         },
         "uk" : {
@@ -3190,6 +3922,12 @@
             "value" : "حداکثر طول متن نمایشی:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimalna duljina prikazanog teksta:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3206,6 +3944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite de caracteres exibidos:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gösterilen en fazla metin uzunluğu:"
           }
         },
         "uk" : {
@@ -3243,6 +3987,12 @@
             "value" : "منو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbornik"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3259,6 +4009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü"
           }
         },
         "uk" : {
@@ -3284,6 +4040,12 @@
             "value" : "موارد منو:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elementi izbornika:"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3306,6 +4068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens do menu:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü Öğeleri:"
           }
         },
         "uk" : {
@@ -3337,6 +4105,12 @@
             "value" : "آیکون نوار منو:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikona u traci izbornika:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3353,6 +4127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ícone na barra de menus:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu simgesi:"
           }
         },
         "uk" : {
@@ -3384,6 +4164,12 @@
             "value" : "عملکرد کلید‌های تغییر‌دهنده:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radnje modifikacijskih tipki:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3400,6 +4186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ações com modificadores:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değiştirici Tuş Eylemleri:"
           }
         },
         "uk" : {
@@ -3431,6 +4223,12 @@
             "value" : "ماهانه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mjesečno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3447,6 +4245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensalmente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aylık"
           }
         },
         "uk" : {
@@ -3478,6 +4282,12 @@
             "value" : "هرگز"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikad"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3494,6 +4304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nunca"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir zaman"
           }
         },
         "uk" : {
@@ -3525,6 +4341,12 @@
             "value" : "هیچ برنامهٔ مستثنایی وجود ندارد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema isključenih aplikacija"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3541,6 +4363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum app excluído"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç Tutulan Uygulama Yok"
           }
         },
         "uk" : {
@@ -3572,6 +4400,12 @@
             "value" : "Option (⌥)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option (⌥)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3585,6 +4419,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option (⌥)"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Option (⌥)"
@@ -3619,6 +4459,12 @@
             "value" : "PDF"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3632,6 +4478,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PDF"
@@ -3672,6 +4524,12 @@
             "value" : "نوع"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrsta"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3688,6 +4546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
           }
         },
         "uk" : {
@@ -3726,6 +4590,12 @@
             "value" : "نمایش نوار جستجو در منوهای میان‌بر"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži traku za pretraživanje u izbornicima otvorenima prečacem"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3742,6 +4612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar barra de busca nos menus de atalhos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestirme Menülerinde Arama Çubuğunu Göster"
           }
         },
         "uk" : {
@@ -3779,6 +4655,12 @@
             "value" : "برای در دسترس ماندن تنظیمات حتی اگر نتوانید منو را باز کنید، این میانبر قابل تغییر است اما قابل حذف نیست."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj prečac možeš promijeniti, ali ga ne možeš ukloniti kako bi postavke bile dostupne čak i ako ne možeš otvoriti izbornik."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3795,6 +4677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para que você possa abrir os ajustes mesmo quando não conseguir abrir o menu, este atalho pode ser alterado, mas não removido."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüyü açamasanız bile Ayarlar’a erişebilmeniz için bu kestirme değiştirilebilir ama kaldırılamaz."
           }
         },
         "uk" : {
@@ -3832,6 +4720,12 @@
             "value" : "باز کردن تنظیمات"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvori postavke"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3848,6 +4742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir ajustes"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarları Aç"
           }
         },
         "uk" : {
@@ -3879,6 +4779,12 @@
             "value" : "جای‌گذاری و حذف از تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umetni i izbriši iz povijesti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3895,6 +4801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar e apagar do histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıştır ve geçmişten sil"
           }
         },
         "uk" : {
@@ -3926,6 +4838,12 @@
             "value" : "جای‌گذاری به‌صورت متن ساده"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umetni kao neformatiran tekst"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3942,6 +4860,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar como texto simples"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düz metin olarak yapıştır"
           }
         },
         "uk" : {
@@ -3973,6 +4897,12 @@
             "value" : "جای‌گذاری خودکار پس از انتخاب"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatski umetni nakon odabira"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3989,6 +4919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar automaticamente após a seleção"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçimden sonra otomatik olarak yapıştır"
           }
         },
         "uk" : {
@@ -4020,6 +4956,12 @@
             "value" : "متن ساده"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neformatirani tekst"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4036,6 +4978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto simples"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düz Metin"
           }
         },
         "uk" : {
@@ -4066,6 +5014,12 @@
             "value" : "پیش‌نمایش‌ها:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregledi:"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4088,6 +5042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévias:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önizlemeler:"
           }
         },
         "uk" : {
@@ -4119,6 +5079,12 @@
             "value" : "حذف"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukloni"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4135,6 +5101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
           }
         },
         "uk" : {
@@ -4166,6 +5138,12 @@
             "value" : "جایگزینی مورد قبلی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamijeni prethodni unos"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4182,6 +5160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Substituir o item anterior"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki kaydın yerine koy"
           }
         },
         "uk" : {
@@ -4207,6 +5191,12 @@
             "value" : "معکوس"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrnuto"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4229,6 +5219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invertido"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ters"
           }
         },
         "uk" : {
@@ -4260,6 +5256,12 @@
             "value" : "Rich Text Format (RTF)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatirani tekst (RTF)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4276,6 +5278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto formatado (RTF)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zengin Metin Biçimi (RTF)"
           }
         },
         "uk" : {
@@ -4307,6 +5315,12 @@
             "value" : "Rich Text Format Directory (RTFD)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa formatiranog teksta (RTFD)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4323,6 +5337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto formatado com anexos (RTFD)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zengin Metin Biçimi Dizini (RTFD)"
           }
         },
         "uk" : {
@@ -4354,6 +5374,12 @@
             "value" : "ذخیرهٔ محتوای تکراری کلیپ‌بورد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spremi duplikate sadržaja međuspremnika"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4370,6 +5396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar no histórico o conteúdo copiado novamente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen pano içeriğini kaydet"
           }
         },
         "uk" : {
@@ -4401,6 +5433,12 @@
             "value" : "ذخیرهٔ اسکرین‌شات‌ها در تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spremi slike ekrana u povijest"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4417,6 +5455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar capturas de tela no histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran görüntülerini geçmişe kaydet"
           }
         },
         "uk" : {
@@ -4448,6 +5492,12 @@
             "value" : "ذخیره در تاریخچه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spremi u povijest:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4464,6 +5514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvar no histórico:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişe Kaydet:"
           }
         },
         "uk" : {
@@ -4495,6 +5551,12 @@
             "value" : "اسکرین‌شات:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slika ekrana:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4511,6 +5573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Captura de tela:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Görüntüsü:"
           }
         },
         "uk" : {
@@ -4536,6 +5604,12 @@
             "value" : "ارسال گزارش‌های خرابی و گزارش‌های استفاده"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šalji izvještaje o prekidima programa i dnevnike korištenja"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4558,6 +5632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviar relatórios de falhas e registros de uso"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çökme raporlarını ve kullanım günlüklerini gönder"
           }
         },
         "uk" : {
@@ -4589,6 +5669,12 @@
             "value" : "Shift (⇧)"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift (⇧)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4602,6 +5688,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift (⇧)"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shift (⇧)"
@@ -4642,6 +5734,12 @@
             "value" : "میانبرها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prečaci"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4658,6 +5756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atalhos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestirmeler"
           }
         },
         "uk" : {
@@ -4689,6 +5793,12 @@
             "value" : "نمایش هشدار پیش از پاک کردن تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži ploču upozorenja prije brisanja povijesti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4705,6 +5815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar um aviso antes de limpar o histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi temizlemeden önce uyarı göster"
           }
         },
         "uk" : {
@@ -4736,6 +5852,12 @@
             "value" : "نمایش پیش‌نمایش کد رنگ"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži pregled koda boje"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4752,6 +5874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar prévias dos códigos de cor"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renk kodu önizlemesini göster"
           }
         },
         "uk" : {
@@ -4783,6 +5911,12 @@
             "value" : "نمایش تصاویر"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži slike"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4799,6 +5933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar imagens"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüleri göster"
           }
         },
         "uk" : {
@@ -4830,6 +5970,12 @@
             "value" : "نمایش قطعه‌متن‌ها بالای تاریخچه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži isječke iznad povijesti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4846,6 +5992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar snippets acima do histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır metinleri geçmişin üstünde göster"
           }
         },
         "uk" : {
@@ -4877,6 +6029,12 @@
             "value" : "نمایش راهنمای ابزار روی موارد منو"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaži savjete alata za elemente izbornika"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4893,6 +6051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar dicas nos itens do menu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü öğelerinde ipuçlarını göster"
           }
         },
         "uk" : {
@@ -4924,6 +6088,12 @@
             "value" : "قطعه‌متن‌ها:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isječci:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4940,6 +6110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snippets:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metinler:"
           }
         },
         "uk" : {
@@ -4971,6 +6147,12 @@
             "value" : "به‌روزرسانی نرم‌افزار:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualiziranje softvera:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4987,6 +6169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualização de software:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılım Güncelleme:"
           }
         },
         "uk" : {
@@ -5012,6 +6200,12 @@
             "value" : "برخی از برنامه‌ها، مانند برنامه‌های مدیریت رمز عبور، محتوای حساس را محرمانه علامت‌گذاری می‌کنند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neke aplikacije, poput upravljača lozinkama, označavaju osjetljiv sadržaj kao povjerljiv."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5034,6 +6228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alguns apps, como gerenciadores de senhas, marcam conteúdo sensível como confidencial."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola yöneticileri gibi bazı uygulamalar hassas içeriği gizli olarak işaretler."
           }
         },
         "uk" : {
@@ -5065,6 +6265,12 @@
             "value" : "مرتب‌سازی تاریخچه بر اساس:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redoslijed povijesti:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5081,6 +6287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordenar histórico por:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi sıralama ölçütü:"
           }
         },
         "uk" : {
@@ -5106,6 +6318,12 @@
             "value" : "استاندارد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardno"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5128,6 +6346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Padrão"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standart"
           }
         },
         "uk" : {
@@ -5159,6 +6383,12 @@
             "value" : "شروع شماره‌گذاری از 0"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počni numeriranje od 0"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5175,6 +6405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Começar a numeração em 0"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numaralandırmaya 0’dan başla"
           }
         },
         "uk" : {
@@ -5206,6 +6442,12 @@
             "value" : "پشتیبانی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrška"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5222,6 +6464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apoiar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destek"
           }
         },
         "uk" : {
@@ -5247,6 +6495,12 @@
             "value" : "راهنمای ابزار:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Savjeti alata:"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5269,6 +6523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dicas:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İpuçları:"
           }
         },
         "uk" : {
@@ -5347,6 +6607,12 @@
             "value" : "URL"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5360,6 +6626,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL"
@@ -5400,6 +6672,12 @@
             "value" : "به‌روزرسانی‌ها"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualiziranja"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5416,6 +6694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizações"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellemeler"
           }
         },
         "uk" : {
@@ -5447,6 +6731,12 @@
             "value" : "استفاده از کلیدهای عددی به‌عنوان میانبر"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi numeričke tipke kao prečace"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5463,6 +6753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar as teclas numéricas como atalhos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rakam tuşlarını kestirme olarak kullan"
           }
         },
         "uk" : {
@@ -5494,6 +6790,12 @@
             "value" : "نسخه:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzija:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5510,6 +6812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versão:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm:"
           }
         },
         "uk" : {
@@ -5541,6 +6849,12 @@
             "value" : "هفتگی"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjedno"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5557,6 +6871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semanalmente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık"
           }
         },
         "uk" : {
@@ -5588,6 +6908,12 @@
             "value" : "عرض"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Širina"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5604,6 +6930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Largura"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genişlik"
           }
         },
         "uk" : {
@@ -5635,6 +6967,12 @@
             "value" : "نویسه"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "znakovi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5651,6 +6989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "caracteres"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "karakter"
           }
         },
         "uk" : {
@@ -5688,6 +7032,12 @@
             "value" : "از تنظیمات زمان کپی استفاده می‌شود. پیش‌نمایش‌های ذخیره‌شده تغییر نمی‌کنند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za preglede se koriste postavke koje su vrijedile pri kopiranju. Spremljeni pregledi ostaju nepromijenjeni."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5704,6 +7054,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As prévias usam as configurações do momento da cópia. As prévias salvas não mudam."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önizlemeler kopyalama anındaki ayarları kullanır. Kaydedilmiş önizlemeler değişmez."
           }
         },
         "uk" : {
@@ -5741,6 +7097,12 @@
             "value" : "آن را غیرفعال کنید تا بتوانید با کلید جهت‌نمای بالا به آخرین مورد بروید."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isključi ovu opciju za prelazak na zadnji element tipkom sa strelicom prema gore."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5757,6 +7119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desative para que a tecla de seta para cima leve ao último item."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapatıldığında Yukarı Ok tuşu son öğeye gider."
           }
         },
         "uk" : {
@@ -5794,6 +7162,12 @@
             "value" : "در حین اجرای Clipy، تمام تاریخچه در بازهٔ زمانی انتخاب‌شده پاک می‌شود. قطعه‌متن‌ها حذف نمی‌شوند."
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dok je Clipy pokrenut, cijela se povijest briše u odabranom intervalu. Isječci se ne brišu."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5810,6 +7184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpa todo o histórico no intervalo selecionado enquanto o Clipy estiver em execução. Os trechos não são excluídos."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy çalışırken seçilen aralıkla tüm geçmişi temizler. Hazır metinler silinmez."
           }
         },
         "uk" : {
@@ -5841,6 +7221,12 @@
             "value" : "مورد"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "elementi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5857,6 +7243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "itens"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "öğe"
           }
         },
         "uk" : {
@@ -5894,6 +7286,12 @@
             "value" : "نام رنگ‌های CSS"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boje s CSS nazivima"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5910,6 +7308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nomes de cores CSS"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSS renk adları"
           }
         },
         "uk" : {
@@ -5947,6 +7351,12 @@
             "value" : "کدهای رنگ بدون پیشوند #"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kodovi boja koji ne počinju znakom #"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5963,6 +7373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Códigos de cor sem # no início"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "# ile başlamayan renk kodları"
           }
         },
         "uk" : {
@@ -5994,6 +7410,12 @@
             "value" : "px"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "px"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6012,6 +7434,12 @@
             "value" : "px"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "px"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6021,7 +7449,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "px"
+            "value" : "像素 (px)"
           }
         }
       }
