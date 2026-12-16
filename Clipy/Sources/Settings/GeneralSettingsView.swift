@@ -177,49 +177,84 @@ private struct PreferredLanguagePicker: View {
 }
 
 private struct HistoryBackupButtons: View {
+    private enum ImportResult {
+        case succeeded
+        case failed
+
+        var title: Text {
+            switch self {
+            case .succeeded: Text(.Settings.historyImported)
+            case .failed: Text(.Settings.unableToImportHistory)
+            }
+        }
+    }
+
     @Dependency(\.pasteboardHistoryTransfer)
     private var pasteboardHistoryTransfer
 
+    @State private var isImporting = false
+    @State private var isExporting = false
+    @State private var exportFile: PasteboardHistoryXMLFile?
+    @State private var importResult: ImportResult?
+
     var body: some View {
         HStack {
-            Button(.Settings.exportHistory, action: exportHistory)
-            Button(.Settings.importHistory, action: importHistory)
+            Button(.Settings.exportHistory) {
+                exportFile = pasteboardHistoryTransfer.makeExportFile()
+                isExporting = true
+            }
+            Button(.Settings.importHistory) {
+                isImporting = true
+            }
         }
+        .fileExporter(
+            isPresented: $isExporting,
+            item: exportFile,
+            defaultFilename: "clipy_history.xml",
+            onCompletion: { result in
+                exportFile = nil
+                guard case .failure = result else { return }
+                NSSound.beep()
+            },
+            onCancellation: {
+                exportFile = nil
+            }
+        )
+        .fileImporter(
+            isPresented: $isImporting,
+            allowedContentTypes: [.xml],
+            onCompletion: { result in
+                guard case .success(let url) = result else {
+                    NSSound.beep()
+                    return
+                }
+                importHistory(from: url)
+            }
+        )
+        .fileDialogDefaultDirectory(URL(fileURLWithPath: NSHomeDirectory()))
+        .alert(
+            importResult.map(\.title) ?? Text(verbatim: ""),
+            isPresented: Binding(
+                get: { importResult != nil },
+                set: { if !$0 { importResult = nil } }
+            ),
+            presenting: importResult,
+            actions: { _ in },
+            message: { result in
+                if result == .failed {
+                    Text(.Settings.historyImportFailedDescription)
+                }
+            }
+        )
     }
 
-    private func exportHistory() {
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.xml]
-        panel.allowsOtherFileTypes = false
-        panel.canSelectHiddenExtension = true
-        panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory())
-        panel.nameFieldStringValue = "clipy_history"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-
+    private func importHistory(from url: URL) {
         do {
-            try pasteboardHistoryTransfer.exportData().write(to: url, options: .atomic)
+            let file = try PasteboardHistoryXMLFile(contentsOf: url)
+            pasteboardHistoryTransfer.importHistories(from: file)
+            importResult = .succeeded
         } catch {
-            NSSound.beep()
+            importResult = .failed
         }
-    }
-
-    private func importHistory() {
-        let panel = NSOpenPanel()
-        panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = [.xml]
-        panel.directoryURL = URL(fileURLWithPath: NSHomeDirectory())
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-
-        let alert = NSAlert()
-        do {
-            let data = try Data(contentsOf: url)
-            try pasteboardHistoryTransfer.importData(data)
-            alert.messageText = String(localized: .Settings.historyImported)
-        } catch {
-            alert.alertStyle = .warning
-            alert.messageText = String(localized: .Settings.unableToImportHistory)
-            alert.informativeText = String(localized: .Settings.historyImportFailedDescription)
-        }
-        alert.runModal()
     }
 }

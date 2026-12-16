@@ -15,6 +15,7 @@ import Foundation
 import Sharing
 import SQLiteData
 import Testing
+import UniformTypeIdentifiers
 @testable import Clipy
 
 @MainActor
@@ -30,10 +31,10 @@ struct PasteboardHistoryTransferTests {
     let repository = PasteboardHistoryRepository()
     let transfer = PasteboardHistoryTransfer()
 
-    // MARK: - Parse
+    // MARK: - XML file
     @Test
-    func parseFileWithoutDates() throws {
-        // Contents only, with leading/trailing whitespace, line breaks and escaped characters.
+    func readsXMLFile() throws {
+        // Leading/trailing whitespace, line breaks and escaped characters are kept.
         let xml = """
         <?xml version="1.0" encoding="utf-8" standalone="no"?>
         <histories>
@@ -50,143 +51,93 @@ struct PasteboardHistoryTransferTests {
         </histories>
         """
 
-        let entries = try PasteboardHistoryTransfer.parse(Data(xml.utf8))
+        let file = try readXML(Data(xml.utf8))
 
-        #expect(entries == [
-            .init(content: "First", createdAt: nil, updateAt: nil),
-            .init(content: "  indented\nsecond line\t", createdAt: nil, updateAt: nil),
-            .init(content: "<tag attr=\"1\"> & 'quote'", createdAt: nil, updateAt: nil)
-        ])
+        #expect(file.contents == ["First", "  indented\nsecond line\t", "<tag attr=\"1\"> & 'quote'"])
     }
 
     @Test
-    func parseSkipsEmptyAndUnknownElements() throws {
+    func readingXMLFileSkipsEmptyAndUnknownElements() throws {
         let xml = """
         <histories>
             <history><content></content></history>
             <history></history>
             <other><content>Ignored</content></other>
-            <history createdAt="10" updateAt="20"><content>Kept</content></history>
+            <history><content>Kept</content></history>
         </histories>
         """
 
-        let entries = try PasteboardHistoryTransfer.parse(Data(xml.utf8))
+        let file = try readXML(Data(xml.utf8))
 
-        #expect(entries == [.init(content: "Kept", createdAt: 10, updateAt: 20)])
+        #expect(file.contents == ["Kept"])
     }
 
     @Test(arguments: [
         "not xml",
         "<folders><folder><title>Snippets</title></folder></folders>"
     ])
-    func parseRejectsInvalidDocument(_ xml: String) {
-        #expect(throws: PasteboardHistoryTransfer.TransferError.invalidDocument) {
-            try PasteboardHistoryTransfer.parse(Data(xml.utf8))
+    func readingInvalidXMLFileThrows(_ xml: String) {
+        #expect(throws: PasteboardHistoryXMLFile.ImportError.invalidDocument) {
+            try readXML(Data(xml.utf8))
         }
     }
 
     @Test
-    func documentRoundTrip() throws {
-        let entries: [PasteboardHistoryTransfer.Entry] = [
-            .init(content: "Plain", createdAt: 1, updateAt: 2),
-            .init(content: " <xml> & \"quotes\"\nnext line ", createdAt: 3, updateAt: 4),
-            .init(content: "No dates", createdAt: nil, updateAt: nil)
-        ]
+    func exportedXMLFileCanBeRead() async throws {
+        let contents = ["Plain", " <xml> & \"quotes\"\nnext line ", "📝"]
 
-        let document = PasteboardHistoryTransfer.makeDocument(entries: entries)
+        let data = try await exportedData(PasteboardHistoryXMLFile(contents: contents))
 
-        #expect(try PasteboardHistoryTransfer.parse(Data(document.xml.utf8)) == entries)
+        #expect(try readXML(data).contents == contents)
     }
 
     // MARK: - Export
-    @Test
-    func exportWritesTextHistoriesFromOldestToNewest() throws {
-        setSettings(reordersClipsAfterPasting: true)
+    @Test(arguments: [false, true])
+    func exportWritesTextHistoriesFromNewestToOldest(reordersClipsAfterPasting: Bool) throws {
+        setSettings(reordersClipsAfterPasting: reordersClipsAfterPasting)
         save("Old", updateAt: 100)
         save("New", updateAt: 200)
         let image = try #require(PasteboardContent(assets: [.init(type: .tiff, data: Data([0x00]))]))
         repository.save(id: PasteboardHistory.ID(rawValue: "image"), content: image, updateAt: 300)
 
-        let entries = try PasteboardHistoryTransfer.parse(transfer.exportData())
+        let file = transfer.makeExportFile()
 
-        #expect(entries == [
-            .init(content: "Old", createdAt: 100, updateAt: 100),
-            .init(content: "New", createdAt: 200, updateAt: 200)
-        ])
+        #expect(file.contents == ["New", "Old"])
     }
 
     // MARK: - Import
-    @Test
-    func importFileWithoutDatesKeepsOrderBelowExistingHistory() throws {
-        setSettings(reordersClipsAfterPasting: true)
-        save("Existing", updateAt: 2_000_000)
-        let xml = """
-        <histories>
-            <history><content>First</content></history>
-            <history><content>Second</content></history>
-        </histories>
-        """
+    @Test(arguments: [false, true])
+    func importPlacesHistoriesAboveExistingHistoryInFileOrder(reordersClipsAfterPasting: Bool) {
+        setSettings(reordersClipsAfterPasting: reordersClipsAfterPasting)
+        save("Existing", updateAt: 100)
 
-        let importedCount = try transfer.importData(Data(xml.utf8))
+        let importedCount = transfer.importHistories(from: PasteboardHistoryXMLFile(contents: ["First", "Second"]))
 
         #expect(importedCount == 2)
-        #expect(titles() == ["Existing", "Second", "First"])
-        // Without dates, histories are placed just before "now" in file order.
-        #expect(timestamps() == [2_000_000, 999_999, 999_998])
-    }
-
-    @Test(arguments: [false, true])
-    func importUsesDateMatchingSortOrder(reordersClipsAfterPasting: Bool) throws {
-        setSettings(reordersClipsAfterPasting: reordersClipsAfterPasting)
-        let xml = """
-        <histories>
-            <history createdAt="100" updateAt="300"><content>A</content></history>
-            <history createdAt="200" updateAt="250"><content>B</content></history>
-        </histories>
-        """
-
-        try transfer.importData(Data(xml.utf8))
-
-        if reordersClipsAfterPasting {
-            #expect(titles() == ["A", "B"])
-            #expect(timestamps() == [300, 250])
-        } else {
-            #expect(titles() == ["B", "A"])
-            #expect(timestamps() == [200, 100])
-        }
+        #expect(titles() == ["First", "Second", "Existing"])
+        // The first history gets the current time, and each following history one second less.
+        #expect(timestamps() == [1_000_000, 999_999, 100])
     }
 
     @Test
-    func importSkipsExistingAndBlankContent() throws {
+    func importSkipsExistingAndBlankContent() {
         setSettings()
         save("Existing", updateAt: 100)
-        let xml = """
-        <histories>
-            <history><content>Existing</content></history>
-            <history><content>   </content></history>
-            <history><content>New</content></history>
-            <history><content>New</content></history>
-        </histories>
-        """
 
-        let importedCount = try transfer.importData(Data(xml.utf8))
+        let importedCount = transfer.importHistories(
+            from: PasteboardHistoryXMLFile(contents: ["Existing", "   ", "New", "New"])
+        )
 
         #expect(importedCount == 1)
-        #expect(Set(titles()) == ["Existing", "New"])
+        #expect(titles() == ["New", "Existing"])
     }
 
     @Test
-    func importDeletesHistoriesOverLimit() throws {
-        setSettings(reordersClipsAfterPasting: true, maximumHistoryCount: 2)
-        let xml = """
-        <histories>
-            <history updateAt="1"><content>Oldest</content></history>
-            <history updateAt="2"><content>Middle</content></history>
-            <history updateAt="3"><content>Newest</content></history>
-        </histories>
-        """
+    func importDeletesHistoriesOverLimit() {
+        setSettings(maximumHistoryCount: 2)
+        save("Existing", updateAt: 100)
 
-        try transfer.importData(Data(xml.utf8))
+        transfer.importHistories(from: PasteboardHistoryXMLFile(contents: ["Newest", "Middle", "Oldest"]))
 
         #expect(titles() == ["Newest", "Middle"])
     }
@@ -198,9 +149,8 @@ struct PasteboardHistoryTransferTests {
         let cancellable = repository.observeHistories().sink { counts.append($0.count) }
         defer { _ = cancellable }
         try await waitUntil { !counts.isEmpty }
-        let xml = "<histories>" + (1...50).map { "<history><content>Item \($0)</content></history>" }.joined() + "</histories>"
 
-        try transfer.importData(Data(xml.utf8))
+        transfer.importHistories(from: PasteboardHistoryXMLFile(contents: (1...50).map { "Item \($0)" }))
         try await waitUntil { counts.last == 50 }
 
         // One change for the saved histories, and at most one more for deleting histories over the limit.
@@ -210,7 +160,7 @@ struct PasteboardHistoryTransferTests {
 
     @Test
     func importedHistoryCanBePasted() throws {
-        try transfer.importData(Data("<histories><history><content>Hello</content></history></histories>".utf8))
+        transfer.importHistories(from: PasteboardHistoryXMLFile(contents: ["Hello"]))
 
         let id = try #require(repository.fetchHistoryDetails(sortsByCreatedAt: false, includesThumbnailAsset: false, limit: 1).first?.history.id)
         #expect(repository.fetchContent(id: id)?.stringValue == "Hello")
@@ -224,6 +174,25 @@ private extension PasteboardHistoryTransferTests {
         @Shared(.maximumHistoryCount) var maximum
         $reorders.withLock { $0 = reordersClipsAfterPasting }
         $maximum.withLock { $0 = maximumHistoryCount }
+    }
+
+    func readXML(_ data: Data) throws -> PasteboardHistoryXMLFile {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).xml")
+        try data.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        return try PasteboardHistoryXMLFile(contentsOf: url)
+    }
+
+    func exportedData(_ file: PasteboardHistoryXMLFile) async throws -> Data {
+        let provider = NSItemProvider()
+        provider.register(file)
+        let (data, error) = await withCheckedContinuation { continuation in
+            _ = provider.loadDataRepresentation(for: .xml) { data, error in
+                continuation.resume(returning: (data, error))
+            }
+        }
+        if let error { throw error }
+        return try #require(data)
     }
 
     func save(_ string: String, updateAt: Int) {
