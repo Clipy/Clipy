@@ -25,7 +25,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za ovu radnju dozvoli aplikaciji Clipy pristup u Postavkama sustava > Privatnost i sigurnost > Pristupačnost.\n\nAko se ova poruka i dalje pojavljuje, ukloni Clipy s popisa i ponovno ga dodaj."
+            "value" : "Za izvršavanje ove radnje dozvoli aplikaciji Clipy pristup u Postavke sustava > Privatnost i sigurnost > Pristupačnost.\n\nAko se ova poruka i dalje pojavljuje, ukloni Clipy iz popisa i ponovo dodaj aplikaciju Clipy."
           }
         },
         "it" : {
@@ -753,7 +753,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dozvoli aplikaciji Clipy pristup značajkama pristupačnosti."
+            "value" : "Dozvoli aplikaciji Clipy pristupačnost."
           }
         },
         "it" : {
