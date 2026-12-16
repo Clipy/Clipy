@@ -46,6 +46,12 @@
             "value" : "Para realizar esta ação, permita o acesso do Clipy em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade.\n\nSe a mensagem continuar aparecendo, remova o Clipy da lista e adicione-o novamente."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu işlemi gerçekleştirmek için Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik bölümünde Clipy’ye izin verin.\n\nBu mesaj görünmeye devam ederse Clipy’yi listeden kaldırıp yeniden ekleyin."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -97,6 +103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tem certeza de que deseja limpar seu histórico da área de transferência?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano geçmişinizi temizlemek istediğinizden emin misiniz?"
           }
         },
         "uk" : {
@@ -152,6 +164,12 @@
             "value" : "Cancelar"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar Histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi Temizle"
           }
         },
         "uk" : {
@@ -259,6 +283,12 @@
             "value" : "Limpar busca"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aramayı Temizle"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -310,6 +340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não Iniciar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlatma"
           }
         },
         "uk" : {
@@ -371,6 +407,12 @@
             "value" : "Editar Snippets..."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metinleri Düzenle..."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -422,6 +464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş"
           }
         },
         "uk" : {
@@ -477,6 +525,12 @@
             "value" : "Iniciar o Clipy ao iniciar o sistema?"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy sistem açılışında başlatılsın mı?"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -528,6 +582,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar com o sistema"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem açılışında başlat"
           }
         },
         "uk" : {
@@ -582,6 +642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum resultado de pesquisa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama Sonucu Yok"
           }
         },
         "uk" : {
@@ -643,6 +709,12 @@
             "value" : "Abrir Ajustes do Sistema"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları’nı Aç"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -702,6 +774,12 @@
             "value" : "Por favor, permita Acessibilidade"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lütfen Erişilebilirlik izni verin."
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -753,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrar Clipy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy’den Çık"
           }
         },
         "uk" : {
@@ -807,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara"
           }
         },
         "uk" : {
@@ -868,6 +958,12 @@
             "value" : "Ajustes…"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar…"
+          }
+        },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
@@ -919,6 +1015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snippet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metin"
           }
         },
         "uk" : {
@@ -978,6 +1080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você pode alterar isso depois nos Ajustes."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu daha sonra Ayarlar’dan değiştirebilirsiniz."
           }
         },
         "uk" : {
