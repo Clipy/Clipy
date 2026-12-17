@@ -268,7 +268,7 @@ final class SnippetRepository: SnippetRepositoryProtocol {
                     index: position + 1,
                     isEnabled: source.isEnabled
                 )
-                guard let copy = try Snippet.insert { draft }.returning(\.self).fetchAll(database).first else { return nil }
+                guard let copy = try Snippet.insert(values: { draft }).returning(\.self).fetchAll(database).first else { return nil }
                 for (offset, sibling) in siblings.enumerated() {
                     let index = offset > position ? offset + 1 : offset
                     guard sibling.index != index else { continue }
