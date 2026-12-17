@@ -7,8 +7,6 @@ struct GeneralSettingsView: View {
     private var isLaunchAtLogin
     @Shared(.pastesAutomatically)
     private var pastesAutomatically
-    @Shared(.excludesSnippetsFromHistory)
-    private var excludesSnippetsFromHistory
     @Shared(.maximumHistoryCount)
     private var maximumHistoryCount
     @Shared(.reordersClipsAfterPasting)
@@ -36,10 +34,6 @@ struct GeneralSettingsView: View {
                 Toggle(
                     .Settings.pasteAutomaticallyAfterSelection,
                     isOn: Binding($pastesAutomatically)
-                )
-                Toggle(
-                    .Settings.excludePastedSnippetsFromHistory,
-                    isOn: Binding($excludesSnippetsFromHistory)
                 )
             }
 
