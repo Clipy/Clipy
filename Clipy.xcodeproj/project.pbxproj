@@ -39,6 +39,12 @@
 		C563FF103120000100000003 /* SnippetsXMLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000100000004 /* SnippetsXMLTests.swift */; };
 		C563FF103120000100000007 /* SnippetsEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000100000008 /* SnippetsEditorWindowController.swift */; };
 		C563FF103120000100000009 /* SnippetsEditorStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000010000000A /* SnippetsEditorStateTests.swift */; };
+		C563FF103120000200000005 /* SnippetMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000006 /* SnippetMacro.swift */; };
+		C563FF103120000200000007 /* SnippetMacroCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000008 /* SnippetMacroCatalog.swift */; };
+		C563FF103120000200000009 /* SnippetMacroExpansion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000000A /* SnippetMacroExpansion.swift */; };
+		C563FF103120000200000053 /* SnippetMacroExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000054 /* SnippetMacroExpression.swift */; };
+		C563FF10312000020000000B /* SnippetMacroModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000000C /* SnippetMacroModifier.swift */; };
+		C563FF103120000200000055 /* SnippetMacroPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000056 /* SnippetMacroPlaceholder.swift */; };
 		C567A88D3026DEC90070292B /* AppStorageKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = C567A88C3026DEC60070292B /* AppStorageKeys.swift */; };
 		C567A8903026DF030070292B /* Sharing in Frameworks */ = {isa = PBXBuildFile; productRef = C567A88F3026DF030070292B /* Sharing */; };
 		C567A8933026E3570070292B /* AppStorageValuesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C567A8923026E3530070292B /* AppStorageValuesTests.swift */; };
@@ -212,6 +218,12 @@
 		C563FF103120000100000004 /* SnippetsXMLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsXMLTests.swift; sourceTree = "<group>"; };
 		C563FF103120000100000008 /* SnippetsEditorWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetsEditorWindowController.swift; sourceTree = "<group>"; };
 		C563FF10312000010000000A /* SnippetsEditorStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsEditorStateTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000006 /* SnippetMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacro.swift; sourceTree = "<group>"; };
+		C563FF103120000200000008 /* SnippetMacroCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroCatalog.swift; sourceTree = "<group>"; };
+		C563FF10312000020000000A /* SnippetMacroExpansion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroExpansion.swift; sourceTree = "<group>"; };
+		C563FF103120000200000054 /* SnippetMacroExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroExpression.swift; sourceTree = "<group>"; };
+		C563FF10312000020000000C /* SnippetMacroModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000056 /* SnippetMacroPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroPlaceholder.swift; sourceTree = "<group>"; };
 		C567A88C3026DEC60070292B /* AppStorageKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStorageKeys.swift; sourceTree = "<group>"; };
 		C567A8923026E3530070292B /* AppStorageValuesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStorageValuesTests.swift; sourceTree = "<group>"; };
 		C567A89D3026E9390070292B /* UserDefaultsCodableMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsCodableMigration.swift; sourceTree = "<group>"; };
@@ -400,6 +412,19 @@
 				3E46F859637D49D9A7DC4D46 /* AlternativeMenuSearchBar.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		4FA6166DF9DF4D35813FB575 /* Macros */ = {
+			isa = PBXGroup;
+			children = (
+				C563FF103120000200000006 /* SnippetMacro.swift */,
+				C563FF103120000200000008 /* SnippetMacroCatalog.swift */,
+				C563FF10312000020000000A /* SnippetMacroExpansion.swift */,
+				C563FF103120000200000054 /* SnippetMacroExpression.swift */,
+				C563FF10312000020000000C /* SnippetMacroModifier.swift */,
+				C563FF103120000200000056 /* SnippetMacroPlaceholder.swift */,
+			);
+			path = Macros;
 			sourceTree = "<group>";
 		};
 		AD1B91DD401D4ABD966EF5E0 /* Settings */ = {
@@ -788,6 +813,7 @@
 		FA1DB50C1DDCB4C0007F95C8 /* SnippetsEditor */ = {
 			isa = PBXGroup;
 			children = (
+				4FA6166DF9DF4D35813FB575 /* Macros */,
 				190B8AD588594A4B8848AA02 /* Components */,
 				C563FF103120000100000008 /* SnippetsEditorWindowController.swift */,
 				48AE394A16B94082B4BC0C42 /* SnippetsEditor.swift */,
@@ -1132,6 +1158,12 @@
 				FBA6707E5C60420394260798 /* SnippetsEditorDetail.swift in Sources */,
 				FC1FB46E871A44D9B911B5FC /* SnippetsEditorOutlineCell.swift in Sources */,
 				56B7C7E5301B4E8E9837AEB2 /* SnippetsEditorTextView.swift in Sources */,
+				C563FF103120000200000005 /* SnippetMacro.swift in Sources */,
+				C563FF103120000200000007 /* SnippetMacroCatalog.swift in Sources */,
+				C563FF103120000200000009 /* SnippetMacroExpansion.swift in Sources */,
+				C563FF103120000200000053 /* SnippetMacroExpression.swift in Sources */,
+				C563FF10312000020000000B /* SnippetMacroModifier.swift in Sources */,
+				C563FF103120000200000055 /* SnippetMacroPlaceholder.swift in Sources */,
 				C5CC3FD2303929E400875CFE /* FileManagerExtensions.swift in Sources */,
 				C54C29D72FC3E21400EF30FB /* SQLiteDataMigrator.swift in Sources */,
 				C5D41A052FDB4A0500EF30FB /* SQLiteDataMigrator+V1.swift in Sources */,
