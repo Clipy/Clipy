@@ -39,12 +39,64 @@
 		C563FF103120000100000003 /* SnippetsXMLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000100000004 /* SnippetsXMLTests.swift */; };
 		C563FF103120000100000007 /* SnippetsEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000100000008 /* SnippetsEditorWindowController.swift */; };
 		C563FF103120000100000009 /* SnippetsEditorStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000010000000A /* SnippetsEditorStateTests.swift */; };
+		C563FF103120000200000003 /* DateFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000004 /* DateFormatting.swift */; };
 		C563FF103120000200000005 /* SnippetMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000006 /* SnippetMacro.swift */; };
 		C563FF103120000200000007 /* SnippetMacroCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000008 /* SnippetMacroCatalog.swift */; };
 		C563FF103120000200000009 /* SnippetMacroExpansion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000000A /* SnippetMacroExpansion.swift */; };
 		C563FF103120000200000053 /* SnippetMacroExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000054 /* SnippetMacroExpression.swift */; };
 		C563FF10312000020000000B /* SnippetMacroModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000000C /* SnippetMacroModifier.swift */; };
 		C563FF103120000200000055 /* SnippetMacroPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000056 /* SnippetMacroPlaceholder.swift */; };
+		C563FF103120000200000013 /* ClipboardMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000014 /* ClipboardMacro.swift */; };
+		C563FF103120000200000015 /* CursorMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000016 /* CursorMacro.swift */; };
+		C563FF103120000200000017 /* DateMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000018 /* DateMacro.swift */; };
+		C563FF103120000200000019 /* DateTimeMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000001A /* DateTimeMacro.swift */; };
+		C563FF10312000020000001B /* HistoryMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000001C /* HistoryMacro.swift */; };
+		C563FF10312000020000001D /* RandomMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000001E /* RandomMacro.swift */; };
+		C563FF103120000200000021 /* TimeMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000022 /* TimeMacro.swift */; };
+		C563FF103120000200000023 /* TimestampMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000024 /* TimestampMacro.swift */; };
+		C563FF103120000200000025 /* UUIDMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000026 /* UUIDMacro.swift */; };
+		C563FF103120000200000027 /* WeekdayMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000028 /* WeekdayMacro.swift */; };
+		C563FF103120000200000029 /* Base64Modifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000002A /* Base64Modifier.swift */; };
+		C563FF10312000020000002B /* CamelCaseModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000002C /* CamelCaseModifier.swift */; };
+		C563FF10312000020000002D /* FullWidthModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000002E /* FullWidthModifier.swift */; };
+		C563FF10312000020000002F /* HalfWidthModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000030 /* HalfWidthModifier.swift */; };
+		C563FF103120000200000031 /* JSONModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000032 /* JSONModifier.swift */; };
+		C563FF103120000200000033 /* KebabCaseModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000034 /* KebabCaseModifier.swift */; };
+		C563FF103120000200000035 /* LengthModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000036 /* LengthModifier.swift */; };
+		C563FF103120000200000037 /* LowercaseModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000038 /* LowercaseModifier.swift */; };
+		C563FF103120000200000039 /* ReplaceModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000003A /* ReplaceModifier.swift */; };
+		C563FF10312000020000003B /* SnakeCaseModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000003C /* SnakeCaseModifier.swift */; };
+		C563FF10312000020000003D /* TrimModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000003E /* TrimModifier.swift */; };
+		C563FF10312000020000003F /* UppercaseModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000040 /* UppercaseModifier.swift */; };
+		C563FF103120000200000041 /* URLDecodeModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000042 /* URLDecodeModifier.swift */; };
+		C563FF103120000200000043 /* URLEncodeModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000044 /* URLEncodeModifier.swift */; };
+		C563FF103120000200000045 /* WordSplitting.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000046 /* WordSplitting.swift */; };
+		C563FF103120000200000047 /* DateMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000048 /* DateMacroTests.swift */; };
+		C563FF10312000020000004D /* SnippetMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000004E /* SnippetMacroTests.swift */; };
+		C563FF103120000200000059 /* Base64ModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000005A /* Base64ModifierTests.swift */; };
+		C563FF10312000020000005B /* CamelCaseModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000005C /* CamelCaseModifierTests.swift */; };
+		C563FF10312000020000005D /* ClipboardMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000005E /* ClipboardMacroTests.swift */; };
+		C563FF10312000020000005F /* CursorMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000060 /* CursorMacroTests.swift */; };
+		C563FF103120000200000063 /* DateTimeMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000064 /* DateTimeMacroTests.swift */; };
+		C563FF103120000200000065 /* FullWidthModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000066 /* FullWidthModifierTests.swift */; };
+		C563FF103120000200000067 /* HalfWidthModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000068 /* HalfWidthModifierTests.swift */; };
+		C563FF103120000200000069 /* HistoryMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000006A /* HistoryMacroTests.swift */; };
+		C563FF10312000020000006B /* JSONModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000006C /* JSONModifierTests.swift */; };
+		C563FF10312000020000006D /* KebabCaseModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000006E /* KebabCaseModifierTests.swift */; };
+		C563FF10312000020000006F /* LengthModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000070 /* LengthModifierTests.swift */; };
+		C563FF103120000200000071 /* LowercaseModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000072 /* LowercaseModifierTests.swift */; };
+		C563FF103120000200000073 /* RandomMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000074 /* RandomMacroTests.swift */; };
+		C563FF103120000200000075 /* ReplaceModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000076 /* ReplaceModifierTests.swift */; };
+		C563FF103120000200000077 /* SnakeCaseModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000078 /* SnakeCaseModifierTests.swift */; };
+		C563FF10312000020000007B /* TimeMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000007C /* TimeMacroTests.swift */; };
+		C563FF10312000020000007D /* TimestampMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000007E /* TimestampMacroTests.swift */; };
+		C563FF10312000020000007F /* TrimModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000080 /* TrimModifierTests.swift */; };
+		C563FF103120000200000081 /* UppercaseModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000082 /* UppercaseModifierTests.swift */; };
+		C563FF103120000200000083 /* URLDecodeModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000084 /* URLDecodeModifierTests.swift */; };
+		C563FF103120000200000085 /* URLEncodeModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000086 /* URLEncodeModifierTests.swift */; };
+		C563FF103120000200000087 /* UUIDMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000088 /* UUIDMacroTests.swift */; };
+		C563FF103120000200000089 /* WeekdayMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000008A /* WeekdayMacroTests.swift */; };
+		C563FF10312000020000008B /* WordSplittingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000008C /* WordSplittingTests.swift */; };
 		C567A88D3026DEC90070292B /* AppStorageKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = C567A88C3026DEC60070292B /* AppStorageKeys.swift */; };
 		C567A8903026DF030070292B /* Sharing in Frameworks */ = {isa = PBXBuildFile; productRef = C567A88F3026DF030070292B /* Sharing */; };
 		C567A8933026E3570070292B /* AppStorageValuesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C567A8923026E3530070292B /* AppStorageValuesTests.swift */; };
@@ -218,12 +270,64 @@
 		C563FF103120000100000004 /* SnippetsXMLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsXMLTests.swift; sourceTree = "<group>"; };
 		C563FF103120000100000008 /* SnippetsEditorWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetsEditorWindowController.swift; sourceTree = "<group>"; };
 		C563FF10312000010000000A /* SnippetsEditorStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsEditorStateTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000004 /* DateFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormatting.swift; sourceTree = "<group>"; };
 		C563FF103120000200000006 /* SnippetMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacro.swift; sourceTree = "<group>"; };
 		C563FF103120000200000008 /* SnippetMacroCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroCatalog.swift; sourceTree = "<group>"; };
 		C563FF10312000020000000A /* SnippetMacroExpansion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroExpansion.swift; sourceTree = "<group>"; };
 		C563FF103120000200000054 /* SnippetMacroExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroExpression.swift; sourceTree = "<group>"; };
 		C563FF10312000020000000C /* SnippetMacroModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroModifier.swift; sourceTree = "<group>"; };
 		C563FF103120000200000056 /* SnippetMacroPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroPlaceholder.swift; sourceTree = "<group>"; };
+		C563FF103120000200000014 /* ClipboardMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardMacro.swift; sourceTree = "<group>"; };
+		C563FF103120000200000016 /* CursorMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorMacro.swift; sourceTree = "<group>"; };
+		C563FF103120000200000018 /* DateMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateMacro.swift; sourceTree = "<group>"; };
+		C563FF10312000020000001A /* DateTimeMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateTimeMacro.swift; sourceTree = "<group>"; };
+		C563FF10312000020000001C /* HistoryMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryMacro.swift; sourceTree = "<group>"; };
+		C563FF10312000020000001E /* RandomMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RandomMacro.swift; sourceTree = "<group>"; };
+		C563FF103120000200000022 /* TimeMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMacro.swift; sourceTree = "<group>"; };
+		C563FF103120000200000024 /* TimestampMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimestampMacro.swift; sourceTree = "<group>"; };
+		C563FF103120000200000026 /* UUIDMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UUIDMacro.swift; sourceTree = "<group>"; };
+		C563FF103120000200000028 /* WeekdayMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekdayMacro.swift; sourceTree = "<group>"; };
+		C563FF10312000020000002A /* Base64Modifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Base64Modifier.swift; sourceTree = "<group>"; };
+		C563FF10312000020000002C /* CamelCaseModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CamelCaseModifier.swift; sourceTree = "<group>"; };
+		C563FF10312000020000002E /* FullWidthModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullWidthModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000030 /* HalfWidthModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HalfWidthModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000032 /* JSONModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000034 /* KebabCaseModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KebabCaseModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000036 /* LengthModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LengthModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000038 /* LowercaseModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LowercaseModifier.swift; sourceTree = "<group>"; };
+		C563FF10312000020000003A /* ReplaceModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplaceModifier.swift; sourceTree = "<group>"; };
+		C563FF10312000020000003C /* SnakeCaseModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnakeCaseModifier.swift; sourceTree = "<group>"; };
+		C563FF10312000020000003E /* TrimModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000040 /* UppercaseModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UppercaseModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000042 /* URLDecodeModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLDecodeModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000044 /* URLEncodeModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLEncodeModifier.swift; sourceTree = "<group>"; };
+		C563FF103120000200000046 /* WordSplitting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSplitting.swift; sourceTree = "<group>"; };
+		C563FF103120000200000048 /* DateMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateMacroTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000004E /* SnippetMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000005A /* Base64ModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Base64ModifierTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000005C /* CamelCaseModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CamelCaseModifierTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000005E /* ClipboardMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardMacroTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000060 /* CursorMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CursorMacroTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000064 /* DateTimeMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateTimeMacroTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000066 /* FullWidthModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullWidthModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000068 /* HalfWidthModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HalfWidthModifierTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000006A /* HistoryMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryMacroTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000006C /* JSONModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONModifierTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000006E /* KebabCaseModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KebabCaseModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000070 /* LengthModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LengthModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000072 /* LowercaseModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LowercaseModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000074 /* RandomMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RandomMacroTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000076 /* ReplaceModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplaceModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000078 /* SnakeCaseModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnakeCaseModifierTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000007C /* TimeMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMacroTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000007E /* TimestampMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimestampMacroTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000080 /* TrimModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrimModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000082 /* UppercaseModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UppercaseModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000084 /* URLDecodeModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLDecodeModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000086 /* URLEncodeModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLEncodeModifierTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000088 /* UUIDMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UUIDMacroTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000008A /* WeekdayMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekdayMacroTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000008C /* WordSplittingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSplittingTests.swift; sourceTree = "<group>"; };
 		C567A88C3026DEC60070292B /* AppStorageKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStorageKeys.swift; sourceTree = "<group>"; };
 		C567A8923026E3530070292B /* AppStorageValuesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStorageValuesTests.swift; sourceTree = "<group>"; };
 		C567A89D3026E9390070292B /* UserDefaultsCodableMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsCodableMigration.swift; sourceTree = "<group>"; };
@@ -417,6 +521,9 @@
 		4FA6166DF9DF4D35813FB575 /* Macros */ = {
 			isa = PBXGroup;
 			children = (
+				C563FF103120000200000001 /* Placeholders */,
+				C563FF103120000200000002 /* Modifiers */,
+				C563FF103120000200000004 /* DateFormatting.swift */,
 				C563FF103120000200000006 /* SnippetMacro.swift */,
 				C563FF103120000200000008 /* SnippetMacroCatalog.swift */,
 				C563FF10312000020000000A /* SnippetMacroExpansion.swift */,
@@ -525,9 +632,49 @@
 		C563FF10312000010000000B /* SnippetsEditor */ = {
 			isa = PBXGroup;
 			children = (
+				E262D533902A4F65B4D5FB21 /* Macros */,
 				C563FF10312000010000000A /* SnippetsEditorStateTests.swift */,
 			);
 			path = SnippetsEditor;
+			sourceTree = "<group>";
+		};
+		C563FF103120000200000001 /* Placeholders */ = {
+			isa = PBXGroup;
+			children = (
+				C563FF103120000200000014 /* ClipboardMacro.swift */,
+				C563FF103120000200000016 /* CursorMacro.swift */,
+				C563FF103120000200000018 /* DateMacro.swift */,
+				C563FF10312000020000001A /* DateTimeMacro.swift */,
+				C563FF10312000020000001C /* HistoryMacro.swift */,
+				C563FF10312000020000001E /* RandomMacro.swift */,
+				C563FF103120000200000022 /* TimeMacro.swift */,
+				C563FF103120000200000024 /* TimestampMacro.swift */,
+				C563FF103120000200000026 /* UUIDMacro.swift */,
+				C563FF103120000200000028 /* WeekdayMacro.swift */,
+			);
+			path = Placeholders;
+			sourceTree = "<group>";
+		};
+		C563FF103120000200000002 /* Modifiers */ = {
+			isa = PBXGroup;
+			children = (
+				C563FF10312000020000002A /* Base64Modifier.swift */,
+				C563FF10312000020000002C /* CamelCaseModifier.swift */,
+				C563FF10312000020000002E /* FullWidthModifier.swift */,
+				C563FF103120000200000030 /* HalfWidthModifier.swift */,
+				C563FF103120000200000032 /* JSONModifier.swift */,
+				C563FF103120000200000034 /* KebabCaseModifier.swift */,
+				C563FF103120000200000036 /* LengthModifier.swift */,
+				C563FF103120000200000038 /* LowercaseModifier.swift */,
+				C563FF10312000020000003A /* ReplaceModifier.swift */,
+				C563FF10312000020000003C /* SnakeCaseModifier.swift */,
+				C563FF10312000020000003E /* TrimModifier.swift */,
+				C563FF103120000200000040 /* UppercaseModifier.swift */,
+				C563FF103120000200000042 /* URLDecodeModifier.swift */,
+				C563FF103120000200000044 /* URLEncodeModifier.swift */,
+				C563FF103120000200000046 /* WordSplitting.swift */,
+			);
+			path = Modifiers;
 			sourceTree = "<group>";
 		};
 		C567A88B3026DEB40070292B /* AppStorage */ = {
@@ -708,6 +855,55 @@
 				370C5E73E45746E2A1481E2A /* RecognizeTextRequestTests.swift */,
 			);
 			path = Dependencies;
+			sourceTree = "<group>";
+		};
+		C563FF103120000200000057 /* Placeholders */ = {
+			isa = PBXGroup;
+			children = (
+				C563FF10312000020000005E /* ClipboardMacroTests.swift */,
+				C563FF103120000200000060 /* CursorMacroTests.swift */,
+				C563FF103120000200000048 /* DateMacroTests.swift */,
+				C563FF103120000200000064 /* DateTimeMacroTests.swift */,
+				C563FF10312000020000006A /* HistoryMacroTests.swift */,
+				C563FF103120000200000074 /* RandomMacroTests.swift */,
+				C563FF10312000020000007C /* TimeMacroTests.swift */,
+				C563FF10312000020000007E /* TimestampMacroTests.swift */,
+				C563FF103120000200000088 /* UUIDMacroTests.swift */,
+				C563FF10312000020000008A /* WeekdayMacroTests.swift */,
+			);
+			path = Placeholders;
+			sourceTree = "<group>";
+		};
+		C563FF103120000200000058 /* Modifiers */ = {
+			isa = PBXGroup;
+			children = (
+				C563FF10312000020000005A /* Base64ModifierTests.swift */,
+				C563FF10312000020000005C /* CamelCaseModifierTests.swift */,
+				C563FF103120000200000066 /* FullWidthModifierTests.swift */,
+				C563FF103120000200000068 /* HalfWidthModifierTests.swift */,
+				C563FF10312000020000006C /* JSONModifierTests.swift */,
+				C563FF10312000020000006E /* KebabCaseModifierTests.swift */,
+				C563FF103120000200000070 /* LengthModifierTests.swift */,
+				C563FF103120000200000072 /* LowercaseModifierTests.swift */,
+				C563FF103120000200000076 /* ReplaceModifierTests.swift */,
+				C563FF103120000200000078 /* SnakeCaseModifierTests.swift */,
+				C563FF103120000200000080 /* TrimModifierTests.swift */,
+				C563FF103120000200000082 /* UppercaseModifierTests.swift */,
+				C563FF103120000200000084 /* URLDecodeModifierTests.swift */,
+				C563FF103120000200000086 /* URLEncodeModifierTests.swift */,
+				C563FF10312000020000008C /* WordSplittingTests.swift */,
+			);
+			path = Modifiers;
+			sourceTree = "<group>";
+		};
+		E262D533902A4F65B4D5FB21 /* Macros */ = {
+			isa = PBXGroup;
+			children = (
+				C563FF103120000200000057 /* Placeholders */,
+				C563FF103120000200000058 /* Modifiers */,
+				C563FF10312000020000004E /* SnippetMacroTests.swift */,
+			);
+			path = Macros;
 			sourceTree = "<group>";
 		};
 		FA06D2D21DD882BD002FB7C2 /* Resources */ = {
@@ -1158,12 +1354,38 @@
 				FBA6707E5C60420394260798 /* SnippetsEditorDetail.swift in Sources */,
 				FC1FB46E871A44D9B911B5FC /* SnippetsEditorOutlineCell.swift in Sources */,
 				56B7C7E5301B4E8E9837AEB2 /* SnippetsEditorTextView.swift in Sources */,
+				C563FF103120000200000003 /* DateFormatting.swift in Sources */,
 				C563FF103120000200000005 /* SnippetMacro.swift in Sources */,
 				C563FF103120000200000007 /* SnippetMacroCatalog.swift in Sources */,
 				C563FF103120000200000009 /* SnippetMacroExpansion.swift in Sources */,
 				C563FF103120000200000053 /* SnippetMacroExpression.swift in Sources */,
 				C563FF10312000020000000B /* SnippetMacroModifier.swift in Sources */,
 				C563FF103120000200000055 /* SnippetMacroPlaceholder.swift in Sources */,
+				C563FF103120000200000013 /* ClipboardMacro.swift in Sources */,
+				C563FF103120000200000015 /* CursorMacro.swift in Sources */,
+				C563FF103120000200000017 /* DateMacro.swift in Sources */,
+				C563FF103120000200000019 /* DateTimeMacro.swift in Sources */,
+				C563FF10312000020000001B /* HistoryMacro.swift in Sources */,
+				C563FF10312000020000001D /* RandomMacro.swift in Sources */,
+				C563FF103120000200000021 /* TimeMacro.swift in Sources */,
+				C563FF103120000200000023 /* TimestampMacro.swift in Sources */,
+				C563FF103120000200000025 /* UUIDMacro.swift in Sources */,
+				C563FF103120000200000027 /* WeekdayMacro.swift in Sources */,
+				C563FF103120000200000029 /* Base64Modifier.swift in Sources */,
+				C563FF10312000020000002B /* CamelCaseModifier.swift in Sources */,
+				C563FF10312000020000002D /* FullWidthModifier.swift in Sources */,
+				C563FF10312000020000002F /* HalfWidthModifier.swift in Sources */,
+				C563FF103120000200000031 /* JSONModifier.swift in Sources */,
+				C563FF103120000200000033 /* KebabCaseModifier.swift in Sources */,
+				C563FF103120000200000035 /* LengthModifier.swift in Sources */,
+				C563FF103120000200000037 /* LowercaseModifier.swift in Sources */,
+				C563FF103120000200000039 /* ReplaceModifier.swift in Sources */,
+				C563FF10312000020000003B /* SnakeCaseModifier.swift in Sources */,
+				C563FF10312000020000003D /* TrimModifier.swift in Sources */,
+				C563FF10312000020000003F /* UppercaseModifier.swift in Sources */,
+				C563FF103120000200000041 /* URLDecodeModifier.swift in Sources */,
+				C563FF103120000200000043 /* URLEncodeModifier.swift in Sources */,
+				C563FF103120000200000045 /* WordSplitting.swift in Sources */,
 				C5CC3FD2303929E400875CFE /* FileManagerExtensions.swift in Sources */,
 				C54C29D72FC3E21400EF30FB /* SQLiteDataMigrator.swift in Sources */,
 				C5D41A052FDB4A0500EF30FB /* SQLiteDataMigrator+V1.swift in Sources */,
@@ -1208,6 +1430,32 @@
 				C57100012FCAE00000C8F965 /* SnippetRepositoryTests.swift in Sources */,
 				C563FF103120000100000003 /* SnippetsXMLTests.swift in Sources */,
 				C563FF103120000100000009 /* SnippetsEditorStateTests.swift in Sources */,
+				C563FF103120000200000047 /* DateMacroTests.swift in Sources */,
+				C563FF10312000020000004D /* SnippetMacroTests.swift in Sources */,
+				C563FF103120000200000059 /* Base64ModifierTests.swift in Sources */,
+				C563FF10312000020000005B /* CamelCaseModifierTests.swift in Sources */,
+				C563FF10312000020000005D /* ClipboardMacroTests.swift in Sources */,
+				C563FF10312000020000005F /* CursorMacroTests.swift in Sources */,
+				C563FF103120000200000063 /* DateTimeMacroTests.swift in Sources */,
+				C563FF103120000200000065 /* FullWidthModifierTests.swift in Sources */,
+				C563FF103120000200000067 /* HalfWidthModifierTests.swift in Sources */,
+				C563FF103120000200000069 /* HistoryMacroTests.swift in Sources */,
+				C563FF10312000020000006B /* JSONModifierTests.swift in Sources */,
+				C563FF10312000020000006D /* KebabCaseModifierTests.swift in Sources */,
+				C563FF10312000020000006F /* LengthModifierTests.swift in Sources */,
+				C563FF103120000200000071 /* LowercaseModifierTests.swift in Sources */,
+				C563FF103120000200000073 /* RandomMacroTests.swift in Sources */,
+				C563FF103120000200000075 /* ReplaceModifierTests.swift in Sources */,
+				C563FF103120000200000077 /* SnakeCaseModifierTests.swift in Sources */,
+				C563FF10312000020000007B /* TimeMacroTests.swift in Sources */,
+				C563FF10312000020000007D /* TimestampMacroTests.swift in Sources */,
+				C563FF10312000020000007F /* TrimModifierTests.swift in Sources */,
+				C563FF103120000200000081 /* UppercaseModifierTests.swift in Sources */,
+				C563FF103120000200000083 /* URLDecodeModifierTests.swift in Sources */,
+				C563FF103120000200000085 /* URLEncodeModifierTests.swift in Sources */,
+				C563FF103120000200000087 /* UUIDMacroTests.swift in Sources */,
+				C563FF103120000200000089 /* WeekdayMacroTests.swift in Sources */,
+				C563FF10312000020000008B /* WordSplittingTests.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */

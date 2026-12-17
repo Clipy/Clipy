@@ -43,8 +43,17 @@ enum SnippetMacroCatalog {
         }
     }
 
-    static let placeholderDefinitions: [SnippetMacro.PlaceholderDefinition] = []
-    private static let modifierDefinitions: [SnippetMacro.ModifierDefinition] = []
+    static let placeholderDefinitions: [SnippetMacro.PlaceholderDefinition] = [
+        .clipboard, .history,
+        .date, .weekday, .time, .dateTime, .timestamp,
+        .cursor,
+        .random, .uuid
+    ]
+    private static let modifierDefinitions: [SnippetMacro.ModifierDefinition] = [
+        .trim, .replace, .length,
+        .uppercase, .lowercase, .camelCase, .snakeCase, .kebabCase, .fullWidth, .halfWidth,
+        .urlEncode, .urlDecode, .base64, .json
+    ]
     private static let placeholderDefinitionsByName = Dictionary(uniqueKeysWithValues: placeholderDefinitions.map { ($0.name, $0) })
     private static let modifierDefinitionsByName = Dictionary(uniqueKeysWithValues: modifierDefinitions.map { ($0.name, $0) })
 
