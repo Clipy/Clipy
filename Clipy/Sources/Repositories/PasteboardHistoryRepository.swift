@@ -15,6 +15,13 @@ import Combine
 import Dependencies
 import SQLiteData
 
+/// A history to save with `PasteboardHistoryRepositoryProtocol.save(_:)`.
+struct PasteboardHistoryInput {
+    let id: PasteboardHistory.ID
+    let content: PasteboardContent
+    let updateAt: Int
+}
+
 protocol PasteboardHistoryRepositoryProtocol {
     func observeHistories() -> AnyPublisher<[PasteboardHistory], Never>
     func fetchHistoryDetails(
@@ -33,6 +40,8 @@ protocol PasteboardHistoryRepositoryProtocol {
     func fetchContent(id: PasteboardHistory.ID) -> PasteboardContent?
 
     func save(id: PasteboardHistory.ID, content: PasteboardContent, updateAt: Int)
+    /// Saves several histories in one transaction, so observers see a single change.
+    func save(_ histories: [PasteboardHistoryInput])
     func updateOCRText(id: PasteboardHistory.ID, ocrText: String)
     func deleteHistory(id: PasteboardHistory.ID)
     func deleteAll()
@@ -177,40 +186,52 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
     }
 
     func save(id: PasteboardHistory.ID, content: PasteboardContent, updateAt: Int) {
+        save([PasteboardHistoryInput(id: id, content: content, updateAt: updateAt)])
+    }
+
+    func save(_ histories: [PasteboardHistoryInput]) {
+        guard !histories.isEmpty else { return }
         withErrorReporting {
             try database.write { database in
-                let existingHistory = try PasteboardHistory
-                    .find(id)
-                    .fetchOne(database)
-                let history = PasteboardHistory(
-                    id: id,
-                    contentHash: existingHistory?.contentHash ?? content.hash,
-                    title: existingHistory?.title ?? content.stringValue.map { String($0.prefix(10000)) } ?? "",
-                    ocrText: existingHistory?.ocrText,
-                    pasteboardTypes: existingHistory?.pasteboardTypes ?? content.types,
-                    createdAt: existingHistory?.createdAt ?? updateAt,
-                    updateAt: updateAt,
-                    deviceID: existingHistory?.deviceID ?? deviceIdentifier
-                )
-                try PasteboardHistory
-                    .upsert { history }
-                    .execute(database)
-                // Keep the existing assets when reusing a history entry.
-                if existingHistory == nil {
-                    let assets = content.assets.enumerated().map { index, asset in
-                        PasteboardHistoryAsset(
-                            id: PasteboardHistoryAsset.id(for: id, index: index),
-                            pasteboardHistoryID: id,
-                            index: index,
-                            pasteboardType: asset.type,
-                            data: asset.data
-                        )
-                    }
-                    try PasteboardHistoryAsset.insert { assets }.execute(database)
-                    if let thumbnailAsset = thumbnailAsset(from: content, id: id) {
-                        try PasteboardHistoryThumbnailAsset.insert { thumbnailAsset }.execute(database)
-                    }
+                for input in histories {
+                    try save(input, in: database)
                 }
+            }
+        }
+    }
+
+    private func save(_ input: PasteboardHistoryInput, in database: Database) throws {
+        let (id, content, updateAt) = (input.id, input.content, input.updateAt)
+        let existingHistory = try PasteboardHistory
+            .find(id)
+            .fetchOne(database)
+        let history = PasteboardHistory(
+            id: id,
+            contentHash: existingHistory?.contentHash ?? content.hash,
+            title: existingHistory?.title ?? content.stringValue.map { String($0.prefix(10000)) } ?? "",
+            ocrText: existingHistory?.ocrText,
+            pasteboardTypes: existingHistory?.pasteboardTypes ?? content.types,
+            createdAt: existingHistory?.createdAt ?? updateAt,
+            updateAt: updateAt,
+            deviceID: existingHistory?.deviceID ?? deviceIdentifier
+        )
+        try PasteboardHistory
+            .upsert { history }
+            .execute(database)
+        // Keep the existing assets when reusing a history entry.
+        if existingHistory == nil {
+            let assets = content.assets.enumerated().map { index, asset in
+                PasteboardHistoryAsset(
+                    id: PasteboardHistoryAsset.id(for: id, index: index),
+                    pasteboardHistoryID: id,
+                    index: index,
+                    pasteboardType: asset.type,
+                    data: asset.data
+                )
+            }
+            try PasteboardHistoryAsset.insert { assets }.execute(database)
+            if let thumbnailAsset = thumbnailAsset(from: content, id: id) {
+                try PasteboardHistoryThumbnailAsset.insert { thumbnailAsset }.execute(database)
             }
         }
     }
