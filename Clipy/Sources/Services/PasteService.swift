@@ -46,6 +46,8 @@ final class PasteService {
     private var pasteAndDeleteHistoryModifier
     @Shared(.pastesAutomatically)
     private var pastesAutomatically
+    @Shared(.excludesSnippetsFromHistory)
+    private var excludesSnippetsFromHistory
 
     // MARK: - Modifiers
     private func isPressedModifier(_ setting: Int, in flags: NSEvent.ModifierFlags) -> Bool {
@@ -109,7 +111,11 @@ extension PasteService {
         }
         paste(
             copyToPasteboard: { [weak self] pasteboard in
-                self?.write(snippet.content, to: pasteboard)
+                guard let self else { return }
+                write(snippet.content, to: pasteboard)
+                if excludesSnippetsFromHistory {
+                    clipService.ignoreCurrentPasteboardChange()
+                }
             }
         )
     }

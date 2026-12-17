@@ -16,6 +16,7 @@ enum AppStorageKeys: String {
     case menuIconSize = "kCPYPrefMenuIconSizeKey"
     case maxHistorySize = "kCPYPrefMaxHistorySizeKey"
     case inputPasteCommand = "kCPYPrefInputPasteCommandKey"
+    case excludesSnippetsFromHistory
     case showsSnippetsAboveHistory
     case highlightsFirstItemOnPopUp
     case showsSearchBar
