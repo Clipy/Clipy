@@ -2368,6 +2368,65 @@
         }
       }
     },
+    "Exclude pasted snippets from history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingefügte Textbausteine vom Verlauf ausschließen"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قطعه‌متن‌های جای‌گذاری‌شده در تاریخچه ذخیره نشوند"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne spremaj zalijepljene isječke u povijest"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escludi gli snippet incollati dalla cronologia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペーストしたスニペットを履歴に保存しない"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir da lista de histórico os snippets colados"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıştırılan hazır metinleri geçmişe kaydetme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не зберігати вставлені сніпети в історії"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不将粘贴的片段保存到历史记录"
+          }
+        }
+      }
+    },
     "Excluded applications" : {
       "extractionState" : "manual",
       "localizations" : {

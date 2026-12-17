@@ -27,6 +27,10 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
         Self[.appStorage(AppStorageKeys.inputPasteCommand.rawValue), default: true]
     }
 
+    static var excludesSnippetsFromHistory: Self {
+        Self[.appStorage(AppStorageKeys.excludesSnippetsFromHistory.rawValue), default: false]
+    }
+
     static var reordersClipsAfterPasting: Self {
         Self[.appStorage(AppStorageKeys.reorderClipsAfterPasting.rawValue), default: true]
     }
