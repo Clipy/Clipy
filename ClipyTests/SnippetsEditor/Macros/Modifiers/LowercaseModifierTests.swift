@@ -1,0 +1,11 @@
+import Testing
+@testable import Clipy
+
+struct LowercaseModifierTests {
+    @Test
+    func lowercasesLettersAndKeepsOtherCharacters() throws {
+        let template = SnippetMacro.Template("{{history:1|lowercase}}")
+        let result = try template.expand(history: { _ in ["ClipY 123!"] })
+        #expect(result.text == "clipy 123!")
+    }
+}

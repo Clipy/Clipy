@@ -1,0 +1,10 @@
+import Testing
+@testable import Clipy
+
+struct WordSplittingTests {
+    @Test
+    func splitsAcronymsCaseChangesAndSeparators() {
+        let words = SnippetMacro.ModifierDefinition.words(in: "HTTPServer_ID 2Words-helloWorld")
+        #expect(words == ["http", "server", "id", "2", "words", "hello", "world"])
+    }
+}
