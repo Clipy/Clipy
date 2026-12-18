@@ -16,6 +16,7 @@ import SwiftUI
 
 struct ClipboardTypeSettingsView: View {
     @Shared(.pasteboardTypeSettings) private var pasteboardTypeSettings
+    @Shared(.observesScreenshots) private var observesScreenshots
     @Shared(.ignoresConcealedPasteboardTypes) private var ignoresConcealedPasteboardTypes
     @Shared(.ignoresUniversalClipboard) private var ignoresUniversalClipboard
 
@@ -37,6 +38,13 @@ struct ClipboardTypeSettingsView: View {
                         )
                     }
                 }
+            }
+
+            SettingsSection(title: .Settings.screenshot, bottomDivider: true) {
+                Toggle(
+                    .Settings.saveScreenshotsInHistory,
+                    isOn: Binding($observesScreenshots)
+                )
             }
 
             SettingsSection {
