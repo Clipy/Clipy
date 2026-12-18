@@ -31,6 +31,7 @@ protocol PasteboardHistoryRepositoryProtocol {
     func fetchHistory(id: PasteboardHistory.ID) -> PasteboardHistory?
     func fetchHistoryID(contentHash: String) -> PasteboardHistory.ID?
     func fetchContent(id: PasteboardHistory.ID) -> PasteboardContent?
+    func fetchTexts(at indices: IndexSet, sortsByCreatedAt: Bool) -> (texts: [String], isConcealed: Bool)?
 
     func save(id: PasteboardHistory.ID, content: PasteboardContent, updateAt: Int)
     func updateOCRText(id: PasteboardHistory.ID, ocrText: String)
@@ -65,16 +66,7 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
     ) -> [PasteboardHistoryDetail] {
         withErrorReporting {
             try database.read { database in
-                let histories = PasteboardHistory
-                    .all
-                    .order { columns in
-                        if sortsByCreatedAt {
-                            columns.createdAt.desc()
-                        } else {
-                            columns.updateAt.desc()
-                        }
-                    }
-                    .limit(limit)
+                let histories = orderedHistories(sortsByCreatedAt: sortsByCreatedAt).limit(limit)
 
                 guard includesThumbnailAsset else {
                     return try histories
@@ -176,6 +168,45 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
         }
     }
 
+    func fetchTexts(at indices: IndexSet, sortsByCreatedAt: Bool) -> (texts: [String], isConcealed: Bool)? {
+        guard let first = indices.first, let last = indices.last else {
+            return ([], false)
+        }
+        let count = last - first + 1
+        return withErrorReporting {
+            try database.read { database in
+                let histories = try orderedHistories(sortsByCreatedAt: sortsByCreatedAt)
+                    .limit(count)
+                    .offset(first)
+                    .select { ($0.id, $0.pasteboardTypes) }
+                    .fetchAll(database)
+                guard histories.count == count else { return nil }
+
+                var assetIDs: [PasteboardHistoryAsset.ID] = []
+                var isConcealed = false
+                for index in indices {
+                    let (historyID, types) = histories[index - first]
+                    guard let type = NSPasteboard.preferredTextType(in: types),
+                          let assetIndex = types.firstIndex(of: type) else { return nil }
+                    assetIDs.append(PasteboardHistoryAsset.id(for: historyID, index: assetIndex))
+                    if types.contains(.concealed) { isConcealed = true }
+                }
+
+                let assets = try PasteboardHistoryAsset
+                    .where { $0.id.in(assetIDs) }
+                    .select { ($0.id, $0.data) }
+                    .fetchAll(database)
+                let dataByID = Dictionary(uniqueKeysWithValues: assets)
+                var texts: [String] = []
+                for id in assetIDs {
+                    guard let data = dataByID[id], let text = String(data: data, encoding: .utf8) else { return nil }
+                    texts.append(text)
+                }
+                return (texts, isConcealed)
+            }
+        }
+    }
+
     func save(id: PasteboardHistory.ID, content: PasteboardContent, updateAt: Int) {
         withErrorReporting {
             try database.write { database in
@@ -252,14 +283,7 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
         }
         withErrorReporting {
             try database.write { database in
-                let deletingIDs = try PasteboardHistory
-                    .order { columns in
-                        if sortsByCreatedAt {
-                            columns.createdAt.desc()
-                        } else {
-                            columns.updateAt.desc()
-                        }
-                    }
+                let deletingIDs = try orderedHistories(sortsByCreatedAt: sortsByCreatedAt)
                     .limit(-1)
                     .offset(maxHistorySize)
                     .select { $0.id }
@@ -275,6 +299,16 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
 }
 
 private extension PasteboardHistoryRepository {
+    func orderedHistories(sortsByCreatedAt: Bool) -> SelectOf<PasteboardHistory> {
+        PasteboardHistory.order { columns in
+            if sortsByCreatedAt {
+                columns.createdAt.desc()
+            } else {
+                columns.updateAt.desc()
+            }
+        }
+    }
+
     func thumbnailAsset(from content: PasteboardContent, id: PasteboardHistory.ID) -> PasteboardHistoryThumbnailAsset? {
         var asset: PasteboardHistoryThumbnailAsset?
         if let thumbnailImage = content.thumbnailImage, let thumbnailData = thumbnailImage.tiffRepresentation {
