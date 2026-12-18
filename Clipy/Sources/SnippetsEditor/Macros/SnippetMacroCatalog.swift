@@ -14,6 +14,7 @@ import Foundation
 
 enum SnippetMacroCatalog {
     struct Example: Identifiable {
+        // swiftlint:disable:next nesting
         enum Parameter {
             case literal(String)
             case number(initial: Int, range: ClosedRange<Int>, format: (Int) -> String)
@@ -40,6 +41,10 @@ enum SnippetMacroCatalog {
             self.title = title
             self.parameter = parameter
             self.hint = hint
+        }
+
+        func matches(_ query: String) -> Bool {
+            query.isEmpty || code.localizedStandardContains(query) || String(localized: title).localizedStandardContains(query)
         }
     }
 
@@ -68,6 +73,22 @@ enum SnippetMacroCatalog {
     ]
     private static let placeholderDefinitionsByName = Dictionary(uniqueKeysWithValues: placeholderDefinitions.map { ($0.name, $0) })
     private static let modifierDefinitionsByName = Dictionary(uniqueKeysWithValues: modifierDefinitions.map { ($0.name, $0) })
+    static let modifierExamples = modifierDefinitions.map(\.example)
+
+    static func placeholderExamples(matching query: String) -> [Example] {
+        guard !query.isEmpty else { return placeholderDefinitions.compactMap { $0.examples.first } }
+        let prefix = query.lowercased()
+        var exactPrefixes: [Example] = []
+        var otherMatches: [Example] = []
+        for example in placeholderDefinitions.flatMap(\.examples) {
+            if example.code.lowercased().hasPrefix(prefix) {
+                exactPrefixes.append(example)
+            } else if example.matches(query) {
+                otherMatches.append(example)
+            }
+        }
+        return exactPrefixes + otherMatches
+    }
 
     static func parsePlaceholder(_ expression: String) -> SnippetMacro.Placeholder? {
         let name = Kind.placeholder.name(in: expression[...])
