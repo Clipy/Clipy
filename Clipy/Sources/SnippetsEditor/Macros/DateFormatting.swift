@@ -16,9 +16,10 @@ extension SnippetMacro.PlaceholderDefinition {
     static func formattedDate(
         _ name: String,
         examples: [SnippetMacroCatalog.Example],
+        titleForArguments: ((String) -> LocalizedStringResource)? = nil,
         configure: @escaping (DateFormatter) -> Void
     ) -> Self {
-        Self(name, examples: examples) { suffix in
+        Self(name, examples: examples, titleForArguments: titleForArguments) { suffix in
             let pattern = #/(?:([+-][0-9]{1,4})([dmhwMy]))?(?::(.{1,128}))?/#
             guard let match = suffix.wholeMatch(of: pattern) else { return nil }
             return .text { context in

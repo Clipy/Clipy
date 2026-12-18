@@ -72,7 +72,9 @@
 		C563FF103120000200000043 /* URLEncodeModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000044 /* URLEncodeModifier.swift */; };
 		C563FF103120000200000045 /* WordSplitting.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000046 /* WordSplitting.swift */; };
 		C563FF103120000200000047 /* DateMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000048 /* DateMacroTests.swift */; };
+		C563FF103120000200000049 /* SnippetMacroCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000004A /* SnippetMacroCatalogTests.swift */; };
 		C563FF10312000020000004D /* SnippetMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000004E /* SnippetMacroTests.swift */; };
+		C563FF10312000020000004F /* SnippetMacroCompletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000050 /* SnippetMacroCompletion.swift */; };
 		C563FF103120000200000053 /* SnippetMacroExpression.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000054 /* SnippetMacroExpression.swift */; };
 		C563FF103120000200000055 /* SnippetMacroPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000056 /* SnippetMacroPlaceholder.swift */; };
 		C563FF103120000200000059 /* Base64ModifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000005A /* Base64ModifierTests.swift */; };
@@ -130,6 +132,7 @@
 		C587AF512FBF4E040043D5E7 /* SQLiteData in Frameworks */ = {isa = PBXBuildFile; productRef = C587AF502FBF4E040043D5E7 /* SQLiteData */; };
 		C58E0A822FDAB5B100B3A901 /* ClipyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C58E0A812FDAB5B100B3A901 /* ClipyApp.swift */; };
 		C58E0AA12FDB000000000001 /* Settings in Frameworks */ = {isa = PBXBuildFile; productRef = C58E0AA32FDB000000000001 /* Settings */; };
+		C596C3A23120000300000004 /* SnippetMacroCompletionPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C596C3A23120000300000005 /* SnippetMacroCompletionPanel.swift */; };
 		C599B2323015B12600F563A6 /* Sparkle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C599B2313015B12300F563A6 /* Sparkle.swift */; };
 		C5A10002303A000100000001 /* SharedExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A10001303A000100000001 /* SharedExtensions.swift */; };
 		C5A10004303A000100000001 /* SharedExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A10003303A000100000001 /* SharedExtensionsTests.swift */; };
@@ -306,7 +309,9 @@
 		C563FF103120000200000044 /* URLEncodeModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLEncodeModifier.swift; sourceTree = "<group>"; };
 		C563FF103120000200000046 /* WordSplitting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSplitting.swift; sourceTree = "<group>"; };
 		C563FF103120000200000048 /* DateMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateMacroTests.swift; sourceTree = "<group>"; };
+		C563FF10312000020000004A /* SnippetMacroCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroCatalogTests.swift; sourceTree = "<group>"; };
 		C563FF10312000020000004E /* SnippetMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroTests.swift; sourceTree = "<group>"; };
+		C563FF103120000200000050 /* SnippetMacroCompletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroCompletion.swift; sourceTree = "<group>"; };
 		C563FF103120000200000054 /* SnippetMacroExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroExpression.swift; sourceTree = "<group>"; };
 		C563FF103120000200000056 /* SnippetMacroPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroPlaceholder.swift; sourceTree = "<group>"; };
 		C563FF10312000020000005A /* Base64ModifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Base64ModifierTests.swift; sourceTree = "<group>"; };
@@ -357,6 +362,7 @@
 		C57447252FD09FD9000D64D3 /* RealmConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealmConfiguration.swift; sourceTree = "<group>"; };
 		C576AD7B2FBD345000B71213 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C58E0A812FDAB5B100B3A901 /* ClipyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipyApp.swift; sourceTree = "<group>"; };
+		C596C3A23120000300000005 /* SnippetMacroCompletionPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetMacroCompletionPanel.swift; sourceTree = "<group>"; };
 		C599B2313015B12300F563A6 /* Sparkle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sparkle.swift; sourceTree = "<group>"; };
 		C5A10001303A000100000001 /* SharedExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedExtensions.swift; sourceTree = "<group>"; };
 		C5A10003303A000100000001 /* SharedExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedExtensionsTests.swift; sourceTree = "<group>"; };
@@ -499,6 +505,7 @@
 			children = (
 				996896C5470441A8A969B15E /* SnippetsEditorTextView.swift */,
 				98385BFDF7B3448284C3601C /* SnippetsEditorOutlineCell.swift */,
+				C596C3A23120000300000005 /* SnippetMacroCompletionPanel.swift */,
 				E8E5E60DA775418994860AC8 /* SplitViewCollapsePrevention.swift */,
 			);
 			path = Components;
@@ -532,6 +539,7 @@
 				C563FF103120000200000004 /* DateFormatting.swift */,
 				C563FF103120000200000006 /* SnippetMacro.swift */,
 				C563FF103120000200000008 /* SnippetMacroCatalog.swift */,
+				C563FF103120000200000050 /* SnippetMacroCompletion.swift */,
 				C563FF10312000020000000A /* SnippetMacroExpansion.swift */,
 				C563FF103120000200000054 /* SnippetMacroExpression.swift */,
 				C563FF10312000020000000C /* SnippetMacroModifier.swift */,
@@ -909,6 +917,7 @@
 			children = (
 				C563FF103120000200000057 /* Placeholders */,
 				C563FF103120000200000058 /* Modifiers */,
+				C563FF10312000020000004A /* SnippetMacroCatalogTests.swift */,
 				C563FF10312000020000004E /* SnippetMacroTests.swift */,
 			);
 			path = Macros;
@@ -1364,10 +1373,12 @@
 				3561D28210D14595BADBF160 /* SplitViewCollapsePrevention.swift in Sources */,
 				FBA6707E5C60420394260798 /* SnippetsEditorDetail.swift in Sources */,
 				FC1FB46E871A44D9B911B5FC /* SnippetsEditorOutlineCell.swift in Sources */,
+				C596C3A23120000300000004 /* SnippetMacroCompletionPanel.swift in Sources */,
 				56B7C7E5301B4E8E9837AEB2 /* SnippetsEditorTextView.swift in Sources */,
 				C563FF103120000200000003 /* DateFormatting.swift in Sources */,
 				C563FF103120000200000005 /* SnippetMacro.swift in Sources */,
 				C563FF103120000200000007 /* SnippetMacroCatalog.swift in Sources */,
+				C563FF10312000020000004F /* SnippetMacroCompletion.swift in Sources */,
 				C563FF103120000200000009 /* SnippetMacroExpansion.swift in Sources */,
 				C563FF103120000200000053 /* SnippetMacroExpression.swift in Sources */,
 				C563FF10312000020000000B /* SnippetMacroModifier.swift in Sources */,
@@ -1443,6 +1454,7 @@
 				C563FF103120000100000003 /* SnippetsXMLTests.swift in Sources */,
 				C563FF103120000100000009 /* SnippetsEditorStateTests.swift in Sources */,
 				C563FF103120000200000047 /* DateMacroTests.swift in Sources */,
+				C563FF103120000200000049 /* SnippetMacroCatalogTests.swift in Sources */,
 				C563FF10312000020000004D /* SnippetMacroTests.swift in Sources */,
 				C563FF103120000200000059 /* Base64ModifierTests.swift in Sources */,
 				C563FF10312000020000005B /* CamelCaseModifierTests.swift in Sources */,
