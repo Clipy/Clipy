@@ -170,7 +170,7 @@
 		C5F1AC0B30190004AA11000B /* SQLiteDataMigratorTests+V6.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AC0C30190004AA11000C /* SQLiteDataMigratorTests+V6.swift */; };
 		C5F1AD0130190005AA110001 /* TextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AD0230190005AA110002 /* TextRecognizer.swift */; };
 		C5F1AD0430190005AA110004 /* TextRecognizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1AD0530190005AA110005 /* TextRecognizerTests.swift */; };
-		C5F1B7331FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */; };
+		C5F1B7331FF74A2D00D2DA83 /* NSPasteboardExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5F1B7321FF74A2D00D2DA83 /* NSPasteboardExtensions.swift */; };
 		C63B25EA90BED5731A21FD66 /* BetaSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22E5C2EB7E570E8AB6E6EF2D /* BetaSettingsView.swift */; };
 		CD914C51AD052A55DEDD71A2 /* HistoryClearInterval.swift in Sources */ = {isa = PBXBuildFile; fileRef = 647E212B366446A64D41D182 /* HistoryClearInterval.swift */; };
 		D88C0201173E45F8B7BAF7A9 /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8359F43D19F4E9BA26D0535 /* Appearance.swift */; };
@@ -387,7 +387,7 @@
 		C5F1AC0C30190004AA11000C /* SQLiteDataMigratorTests+V6.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SQLiteDataMigratorTests+V6.swift"; sourceTree = "<group>"; };
 		C5F1AD0230190005AA110002 /* TextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizer.swift; sourceTree = "<group>"; };
 		C5F1AD0530190005AA110005 /* TextRecognizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognizerTests.swift; sourceTree = "<group>"; };
-		C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSPasteboard+Deprecated.swift"; sourceTree = "<group>"; };
+		C5F1B7321FF74A2D00D2DA83 /* NSPasteboardExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSPasteboardExtensions.swift; sourceTree = "<group>"; };
 		C694DAC21CD643D58323C793 /* SnippetsEditorOutlineView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetsEditorOutlineView.swift; sourceTree = "<group>"; };
 		C85E5FFA18274CF0DFB44E1E /* ExcludedApplicationsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExcludedApplicationsSettingsView.swift; sourceTree = "<group>"; };
 		D53756C0B7E640E9BDA0118C /* NewBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewBadge.swift; sourceTree = "<group>"; };
@@ -975,10 +975,10 @@
 				C57235102FF24AD8002158F7 /* NSMenuExtensions.swift */,
 				FA1DB4AE1DDCB452007F95C8 /* NSMenuItemExtensions.swift */,
 				FC12098A36B73A0000000089 /* AlternativeMenuExtensions.swift */,
+				C5F1B7321FF74A2D00D2DA83 /* NSPasteboardExtensions.swift */,
 				FAC0DCEE1DE3255E00309C49 /* NSImage+NSColor.swift */,
 				FA1DB4AC1DDCB452007F95C8 /* NSImage+Resize.swift */,
 				FA1DB4AD1DDCB452007F95C8 /* NSLock+Clipy.swift */,
-				C5F1B7321FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -1307,7 +1307,7 @@
 				FA1DB4B81DDCB452007F95C8 /* NSLock+Clipy.swift in Sources */,
 				C57235112FF24ADE002158F7 /* NSMenuExtensions.swift in Sources */,
 				C5700B412FC40ABF00C8F965 /* SnippetFolderDetail.swift in Sources */,
-				C5F1B7331FF74A2D00D2DA83 /* NSPasteboard+Deprecated.swift in Sources */,
+				C5F1B7331FF74A2D00D2DA83 /* NSPasteboardExtensions.swift in Sources */,
 				FA1DB4B41DDCB452007F95C8 /* BundleExtensions.swift in Sources */,
 				C5E8EE682FFA28DD00270F1F /* StringExtensions.swift in Sources */,
 				C5A10002303A000100000001 /* SharedExtensions.swift in Sources */,

@@ -1,5 +1,5 @@
 //
-//  NSPasteboard+Deprecated.swift
+//  NSPasteboardExtensions.swift
 //
 //  Clipy
 //  GitHub: https://github.com/clipy
@@ -12,13 +12,19 @@
 
 import Cocoa
 
-/**
- *  The contents of PasteboardType has been changed with swift 4.
- *  However, we will use the swift 3 style to keep compatibility with existing items
- *  Help wanted - If there is a good implementation I would like to replace it.
- **/
-extension NSPasteboard.PasteboardType {
+extension NSPasteboard {
+    // Links copied from share sheets may provide a URL but no plain text.
+    static let textTypes: [PasteboardType] = [.string, .deprecatedString, .URL, .deprecatedURL]
 
+    static func preferredTextType(in types: [PasteboardType]) -> PasteboardType? {
+        textTypes.first(where: types.contains)
+    }
+}
+
+/// The contents of PasteboardType has been changed with swift 4.
+/// However, we will use the swift 3 style to keep compatibility with existing items
+/// Help wanted - If there is a good implementation I would like to replace it.
+extension NSPasteboard.PasteboardType {
     static var deprecatedString: NSPasteboard.PasteboardType {
         return NSPasteboard.PasteboardType(rawValue: "NSStringPboardType")
     }
@@ -46,5 +52,4 @@ extension NSPasteboard.PasteboardType {
     static var deprecatedTIFF: NSPasteboard.PasteboardType {
         return NSPasteboard.PasteboardType(rawValue: "NSTIFFPboardType")
     }
-
 }
