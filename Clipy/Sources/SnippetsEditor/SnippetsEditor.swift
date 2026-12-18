@@ -46,6 +46,10 @@ struct SnippetsEditor: View {
                     .disabled(state.selectedFolder == nil)
             }
             ToolbarItem {
+                Button(.SnippetsEditor.duplicateSnippet, systemImage: Symbol.plusSquareOnSquare.rawValue, action: state.duplicateSnippet)
+                    .disabled(!state.canDuplicateSnippet)
+            }
+            ToolbarItem {
                 Button(.SnippetsEditor.addFolder, systemImage: Symbol.folderBadgePlus.rawValue, action: state.addFolder)
             }
             ToolbarItem {
