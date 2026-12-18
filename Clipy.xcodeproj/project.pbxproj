@@ -130,6 +130,7 @@
 		C587AF512FBF4E040043D5E7 /* SQLiteData in Frameworks */ = {isa = PBXBuildFile; productRef = C587AF502FBF4E040043D5E7 /* SQLiteData */; };
 		C58E0A822FDAB5B100B3A901 /* ClipyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C58E0A812FDAB5B100B3A901 /* ClipyApp.swift */; };
 		C58E0AA12FDB000000000001 /* Settings in Frameworks */ = {isa = PBXBuildFile; productRef = C58E0AA32FDB000000000001 /* Settings */; };
+		C596C3A23120000300000004 /* SnippetMacroCompletionPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C596C3A23120000300000005 /* SnippetMacroCompletionPanel.swift */; };
 		C599B2323015B12600F563A6 /* Sparkle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C599B2313015B12300F563A6 /* Sparkle.swift */; };
 		C5A10002303A000100000001 /* SharedExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A10001303A000100000001 /* SharedExtensions.swift */; };
 		C5A10004303A000100000001 /* SharedExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A10003303A000100000001 /* SharedExtensionsTests.swift */; };
@@ -357,6 +358,7 @@
 		C57447252FD09FD9000D64D3 /* RealmConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealmConfiguration.swift; sourceTree = "<group>"; };
 		C576AD7B2FBD345000B71213 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C58E0A812FDAB5B100B3A901 /* ClipyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipyApp.swift; sourceTree = "<group>"; };
+		C596C3A23120000300000005 /* SnippetMacroCompletionPanel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetMacroCompletionPanel.swift; sourceTree = "<group>"; };
 		C599B2313015B12300F563A6 /* Sparkle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sparkle.swift; sourceTree = "<group>"; };
 		C5A10001303A000100000001 /* SharedExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedExtensions.swift; sourceTree = "<group>"; };
 		C5A10003303A000100000001 /* SharedExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedExtensionsTests.swift; sourceTree = "<group>"; };
@@ -499,6 +501,7 @@
 			children = (
 				996896C5470441A8A969B15E /* SnippetsEditorTextView.swift */,
 				98385BFDF7B3448284C3601C /* SnippetsEditorOutlineCell.swift */,
+				C596C3A23120000300000005 /* SnippetMacroCompletionPanel.swift */,
 				E8E5E60DA775418994860AC8 /* SplitViewCollapsePrevention.swift */,
 			);
 			path = Components;
@@ -1364,6 +1367,7 @@
 				3561D28210D14595BADBF160 /* SplitViewCollapsePrevention.swift in Sources */,
 				FBA6707E5C60420394260798 /* SnippetsEditorDetail.swift in Sources */,
 				FC1FB46E871A44D9B911B5FC /* SnippetsEditorOutlineCell.swift in Sources */,
+				C596C3A23120000300000004 /* SnippetMacroCompletionPanel.swift in Sources */,
 				56B7C7E5301B4E8E9837AEB2 /* SnippetsEditorTextView.swift in Sources */,
 				C563FF103120000200000003 /* DateFormatting.swift in Sources */,
 				C563FF103120000200000005 /* SnippetMacro.swift in Sources */,
