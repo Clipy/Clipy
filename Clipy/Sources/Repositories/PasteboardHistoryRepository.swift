@@ -31,7 +31,7 @@ protocol PasteboardHistoryRepositoryProtocol {
     func fetchHistory(id: PasteboardHistory.ID) -> PasteboardHistory?
     func fetchHistoryID(contentHash: String) -> PasteboardHistory.ID?
     func fetchContent(id: PasteboardHistory.ID) -> PasteboardContent?
-    func fetchTexts(at indices: IndexSet, sortsByCreatedAt: Bool) -> (texts: [String], isConcealed: Bool)?
+    func fetchTexts(at indices: IndexSet, sortsByCreatedAt: Bool, maximumBytes: Int) -> PasteboardHistoryTexts?
 
     func save(id: PasteboardHistory.ID, content: PasteboardContent, updateAt: Int)
     func updateOCRText(id: PasteboardHistory.ID, ocrText: String)
@@ -168,9 +168,9 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
         }
     }
 
-    func fetchTexts(at indices: IndexSet, sortsByCreatedAt: Bool) -> (texts: [String], isConcealed: Bool)? {
+    func fetchTexts(at indices: IndexSet, sortsByCreatedAt: Bool, maximumBytes: Int) -> PasteboardHistoryTexts? {
         guard let first = indices.first, let last = indices.last else {
-            return ([], false)
+            return PasteboardHistoryTexts(texts: [], isConcealed: false, byteCount: 0)
         }
         let count = last - first + 1
         return withErrorReporting {
@@ -192,8 +192,13 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
                     if types.contains(.concealed) { isConcealed = true }
                 }
 
-                let assets = try PasteboardHistoryAsset
-                    .where { $0.id.in(assetIDs) }
+                let query = PasteboardHistoryAsset.where { $0.id.in(assetIDs) }
+                let byteCount = try query
+                    .select { $0.data.length().sum() ?? 0 }
+                    .fetchOne(database)
+                guard let byteCount, byteCount <= maximumBytes else { return nil }
+
+                let assets = try query
                     .select { ($0.id, $0.data) }
                     .fetchAll(database)
                 let dataByID = Dictionary(uniqueKeysWithValues: assets)
@@ -202,7 +207,7 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
                     guard let data = dataByID[id], let text = String(data: data, encoding: .utf8) else { return nil }
                     texts.append(text)
                 }
-                return (texts, isConcealed)
+                return PasteboardHistoryTexts(texts: texts, isConcealed: isConcealed, byteCount: byteCount)
             }
         }
     }

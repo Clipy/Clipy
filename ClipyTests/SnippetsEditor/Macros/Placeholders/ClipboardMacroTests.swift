@@ -19,6 +19,38 @@ struct ClipboardMacroTests {
 
     @MainActor
     @Test(
+        .dependencies { try $0.bootstrapDatabase() },
+        .dependencies { $0.pasteboardHistoryRepository = PasteboardHistoryRepository() }
+    )
+    func clipboardAndHistoryShareTheInputLimitInEitherOrder() throws {
+        @Dependency(\.pasteboardHistoryRepository) var histories
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+
+        let text = "€"
+        let history = try #require(PasteboardContent(assets: [.init(type: .string, data: Data(text.utf8))]))
+        histories.save(id: .init(rawValue: history.hash), content: history, updateAt: 1)
+
+        let clipboardFirst = SnippetMacro.Template("{{clipboard|length}}/{{history:1}}")
+        let historyFirst = SnippetMacro.Template("{{history:1}}/{{clipboard|length}}")
+        let count = 10 * 1024 * 1024 - text.utf8.count
+        var data = Data(repeating: UInt8(ascii: "a"), count: count)
+        try #require(pasteboard.setData(data, forType: .string))
+        #expect(try clipboardFirst.expand(using: pasteboard).text == "\(count)/€")
+        #expect(try historyFirst.expand(using: pasteboard).text == "€/\(count)")
+
+        data.append(UInt8(ascii: "a"))
+        pasteboard.clearContents()
+        try #require(pasteboard.setData(data, forType: .string))
+        for template in [clipboardFirst, historyFirst] {
+            #expect(throws: SnippetMacro.ExpansionError.unavailableText) {
+                try template.expand(using: pasteboard)
+            }
+        }
+    }
+
+    @MainActor
+    @Test(
         .dependencies {
             try $0.bootstrapDatabase()
             $0.mainQueue = .immediate

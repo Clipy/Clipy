@@ -183,11 +183,30 @@ struct PasteboardHistoryRepositoryTests { // swiftlint:disable:this type_body_le
         repository.save(id: id, content: mixed, updateAt: 4)
 
         let indices = IndexSet(integersIn: 1...2)
-        let byCreation = try #require(repository.fetchTexts(at: indices, sortsByCreatedAt: true))
-        let byUpdate = try #require(repository.fetchTexts(at: indices, sortsByCreatedAt: false))
+        let byCreation = try #require(repository.fetchTexts(at: indices, sortsByCreatedAt: true, maximumBytes: .max))
+        let byUpdate = try #require(repository.fetchTexts(at: indices, sortsByCreatedAt: false, maximumBytes: .max))
         #expect(byCreation.texts == ["https://example.org", fullText])
         #expect(byUpdate.texts == ["Latest", "https://example.org"])
-        #expect(repository.fetchTexts(at: IndexSet(integersIn: 2...3), sortsByCreatedAt: false) == nil)
+        #expect(repository.fetchTexts(at: IndexSet(integersIn: 2...3), sortsByCreatedAt: false, maximumBytes: .max) == nil)
+    }
+
+    @Test
+    func fetchTextsLimitsTheCombinedBytesOfSelectedTextAssets() throws {
+        let first = try #require(PasteboardContent(assets: [
+            .init(type: .string, data: Data("€".utf8)),
+            .init(type: .string, data: Data("Ignored".utf8))
+        ]))
+        let second = try #require(PasteboardContent("Skipped"))
+        let third = try #require(PasteboardContent("a"))
+        for (time, content) in [first, second, third].enumerated() {
+            repository.save(id: .init(rawValue: content.hash), content: content, updateAt: time)
+        }
+
+        let indices = IndexSet([0, 2])
+        let exact = try #require(repository.fetchTexts(at: indices, sortsByCreatedAt: false, maximumBytes: 4))
+        #expect(exact.texts == ["a", "€"])
+        #expect(exact.byteCount == 4)
+        #expect(repository.fetchTexts(at: indices, sortsByCreatedAt: false, maximumBytes: 3) == nil)
     }
 
     @Test
@@ -202,11 +221,11 @@ struct PasteboardHistoryRepositoryTests { // swiftlint:disable:this type_body_le
             repository.save(id: .init(rawValue: content.hash), content: content, updateAt: time)
         }
 
-        let ordinary = try #require(repository.fetchTexts(at: IndexSet([0, 2]), sortsByCreatedAt: false))
+        let ordinary = try #require(repository.fetchTexts(at: IndexSet([0, 2]), sortsByCreatedAt: false, maximumBytes: .max))
         #expect(ordinary.texts == ["Newest", "Oldest"])
         #expect(!ordinary.isConcealed)
 
-        let mixed = try #require(repository.fetchTexts(at: IndexSet(integersIn: 0...2), sortsByCreatedAt: false))
+        let mixed = try #require(repository.fetchTexts(at: IndexSet(integersIn: 0...2), sortsByCreatedAt: false, maximumBytes: .max))
         #expect(mixed.texts == ["Newest", "Hidden", "Oldest"])
         #expect(mixed.isConcealed)
     }

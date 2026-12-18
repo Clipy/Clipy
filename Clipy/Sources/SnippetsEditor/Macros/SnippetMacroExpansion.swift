@@ -1,6 +1,8 @@
 import Foundation
 
 extension SnippetMacro {
+    /// Combined bytes of clipboard and history text before applying modifiers.
+    static let maximumInputBytes = 10 * 1024 * 1024
     /// UTF-8 bytes per modifier result and per expanded snippet.
     static let maximumExpansionBytes = 1024 * 1024
 

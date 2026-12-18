@@ -13,15 +13,18 @@ extension SnippetMacro.Template {
             throw .unavailableText
         }
 
+        var remainingBytes = SnippetMacro.maximumInputBytes
         var isConcealed = false
         var expansion = try expand(
             history: { indices in
                 guard let history = historyRepository.fetchTexts(
                     at: indices,
-                    sortsByCreatedAt: !reordersClipsAfterPasting
+                    sortsByCreatedAt: !reordersClipsAfterPasting,
+                    maximumBytes: remainingBytes
                 ) else {
                     return nil
                 }
+                remainingBytes -= history.byteCount
                 if history.isConcealed {
                     isConcealed = true
                 }
@@ -39,9 +42,10 @@ extension SnippetMacro.Template {
                 } else {
                     pasteboard.data(forType: type)
                 }
-                guard let data, pasteboard.changeCount == changeCount else {
+                guard let data, pasteboard.changeCount == changeCount, data.count <= remainingBytes else {
                     return nil
                 }
+                remainingBytes -= data.count
                 if types.contains(.concealed) {
                     isConcealed = true
                 }
