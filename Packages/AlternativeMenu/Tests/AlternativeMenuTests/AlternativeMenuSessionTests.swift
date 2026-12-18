@@ -1,5 +1,12 @@
 // swiftlint:disable file_length
 
+//
+//  AlternativeMenuSessionTests.swift
+//  AlternativeMenu
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import AppKit
 import SwiftUI
 import Testing

@@ -1,3 +1,10 @@
+//
+//  AlternativeMenuViewStateTests.swift
+//  AlternativeMenu
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import AppKit
 import Testing
 
