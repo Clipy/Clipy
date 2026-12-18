@@ -6,6 +6,7 @@ extension SnippetMacro {
 
     struct Expansion {
         var text = ""
+        var isConcealed = false
         // Accessibility uses UTF-16 offsets, including in front of emoji and combining marks.
         var cursor: Int?
     }
