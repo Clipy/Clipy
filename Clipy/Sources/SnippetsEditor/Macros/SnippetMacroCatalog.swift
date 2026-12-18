@@ -29,18 +29,16 @@ enum SnippetMacroCatalog {
 
         let title: LocalizedStringResource
         let parameter: Parameter
-        let hint: LocalizedStringResource?
         var code: String { parameter.code() }
         var id: String { code }
 
-        init(_ title: LocalizedStringResource, _ code: String, hint: LocalizedStringResource? = nil) {
-            self.init(title, .literal(code), hint: hint)
+        init(_ title: LocalizedStringResource, _ code: String) {
+            self.init(title, .literal(code))
         }
 
-        init(_ title: LocalizedStringResource, _ parameter: Parameter, hint: LocalizedStringResource? = nil) {
+        init(_ title: LocalizedStringResource, _ parameter: Parameter) {
             self.title = title
             self.parameter = parameter
-            self.hint = hint
         }
 
         func matches(_ query: String) -> Bool {
@@ -58,22 +56,109 @@ enum SnippetMacroCatalog {
             case .modifier: code.prefix { $0 != ":" }
             }
         }
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .placeholder: .SnippetsEditor.placeholders
+            case .modifier: .SnippetsEditor.textConversion
+            }
+        }
+
+        // Modifiers need a sample input only when inserted from the picker.
+        func insertionCode(_ code: String) -> String {
+            self == .modifier ? "\(SnippetMacro.PlaceholderDefinition.clipboard.name)|\(code)" : code
+        }
     }
 
-    static let placeholderDefinitions: [SnippetMacro.PlaceholderDefinition] = [
-        .clipboard, .history,
-        .date, .weekday, .time, .dateTime, .timestamp,
-        .cursor,
-        .random, .uuid
+    struct Group<Entry>: Identifiable {
+        let title: LocalizedStringResource
+        let symbol: Symbol
+        let kind: Kind
+        var entries: [Entry]
+        var hint: LocalizedStringResource?
+        var id: String { title.key }
+
+        func mapExamples(_ makeExamples: (Entry) -> [Example]) -> Group<Example> {
+            Group<Example>(title: title, symbol: symbol, kind: kind, entries: entries.flatMap(makeExamples), hint: hint)
+        }
+    }
+
+    private static let placeholderGroups: [Group<SnippetMacro.PlaceholderDefinition>] = [
+        .init(
+            title: .SnippetsEditor.clipboardAndHistory,
+            symbol: .docOnClipboard,
+            kind: .placeholder,
+            entries: [.clipboard, .history],
+            hint: .SnippetsEditor.clipboardInstructions
+        ),
+        .init(
+            title: .SnippetsEditor.dateAndTime,
+            symbol: .calendar,
+            kind: .placeholder,
+            entries: [.date, .weekday, .time, .dateTime, .timestamp],
+            hint: .SnippetsEditor.dateMacroHelp
+        ),
+        .init(
+            title: .SnippetsEditor.cursor,
+            symbol: .characterCursorIbeam,
+            kind: .placeholder,
+            entries: [.cursor],
+            hint: .SnippetsEditor.cursorMacroHelp
+        ),
+        .init(
+            title: .SnippetsEditor.numbersAndIds,
+            symbol: .number,
+            kind: .placeholder,
+            entries: [.random, .uuid]
+        )
     ]
-    private static let modifierDefinitions: [SnippetMacro.ModifierDefinition] = [
-        .trim, .replace, .length,
-        .uppercase, .lowercase, .camelCase, .snakeCase, .kebabCase, .fullWidth, .halfWidth,
-        .urlEncode, .urlDecode, .base64, .json
+    private static let modifierGroups: [Group<SnippetMacro.ModifierDefinition>] = [
+        .init(
+            title: .SnippetsEditor.editAndCount,
+            symbol: .textAlignLeft,
+            kind: .modifier,
+            entries: [.trim, .replace, .length]
+        ),
+        .init(
+            title: .SnippetsEditor.caseAndWidth,
+            symbol: .textformat,
+            kind: .modifier,
+            entries: [.uppercase, .lowercase, .camelCase, .snakeCase, .kebabCase, .fullWidth, .halfWidth]
+        ),
+        .init(
+            title: .SnippetsEditor.encoding,
+            symbol: .link,
+            kind: .modifier,
+            entries: [.urlEncode, .urlDecode, .base64, .json]
+        )
     ]
+
+    static let placeholderDefinitions = placeholderGroups.flatMap(\.entries)
+    private static let modifierDefinitions = modifierGroups.flatMap(\.entries)
     private static let placeholderDefinitionsByName = Dictionary(uniqueKeysWithValues: placeholderDefinitions.map { ($0.name, $0) })
     private static let modifierDefinitionsByName = Dictionary(uniqueKeysWithValues: modifierDefinitions.map { ($0.name, $0) })
     static let modifierExamples = modifierDefinitions.map(\.example)
+
+    static let groups = placeholderGroups.map { $0.mapExamples(\.examples) }
+        + modifierGroups.map { group in group.mapExamples { [$0.example] } }
+
+    static func groups(matching query: String) -> [Group<Example>] {
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "{}")))
+        guard !search.isEmpty else { return groups }
+        let searchesCode = query.contains("{{")
+        let includesPipe = search.contains("|")
+        return groups.compactMap { group in
+            if !searchesCode, String(localized: group.title).localizedStandardContains(search)
+                || String(localized: group.kind.title).localizedCaseInsensitiveCompare(search) == .orderedSame {
+                return group
+            }
+            var result = group
+            result.entries = group.entries.filter { example in
+                includesPipe ? group.kind.insertionCode(example.code).localizedStandardContains(search) : example.matches(search)
+            }
+            return result.entries.isEmpty ? nil : result
+        }
+    }
 
     static func placeholderExamples(matching query: String) -> [Example] {
         let query = query.trimmingCharacters(in: .whitespaces)
@@ -96,7 +181,7 @@ enum SnippetMacroCatalog {
         let trimmed = arguments.trimmingCharacters(in: .whitespaces)
         let code = name + trimmed
         if let match = definition.examples.first(where: { $0.code == code }) {
-            return Example(match.title, name + arguments, hint: match.hint)
+            return Example(match.title, name + arguments)
         }
         guard let title = definition.titleForArguments?(trimmed) ?? definition.examples.first?.title else { return nil }
         return Example(title, name + arguments)

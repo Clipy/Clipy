@@ -82,7 +82,7 @@ struct SnippetMacroCompletion: Equatable {
             case .placeholder:
                 return SnippetMacroCatalog.placeholderExample(named: name, arguments: arguments)
             case .modifier:
-                return .init(example.title, name + arguments, hint: example.hint)
+                return .init(example.title, name + arguments)
             }
         }
     }
