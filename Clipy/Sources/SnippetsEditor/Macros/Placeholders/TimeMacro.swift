@@ -13,7 +13,10 @@
 import Foundation
 
 extension SnippetMacro.PlaceholderDefinition {
-    static let time = formattedDate("time", examples: [.init(.SnippetsEditor.currentTime, "time")]) { formatter in
-        formatter.timeStyle = .short
-    }
+    static let time = formattedDate(
+        "time",
+        examples: [.init(.SnippetsEditor.currentTime, "time")],
+        titleForArguments: { _ in .SnippetsEditor.time },
+        configure: { $0.timeStyle = .short }
+    )
 }

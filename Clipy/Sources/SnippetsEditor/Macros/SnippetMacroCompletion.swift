@@ -69,12 +69,21 @@ struct SnippetMacroCompletion: Equatable {
         }
 
         guard !arguments.isEmpty || !suffix.isEmpty else { return examples }
-        // Several examples can produce the same code once we restore the user's arguments.
+        let restored = arguments.isEmpty ? examples : restoringArguments(in: examples)
+        return restored.filter { SnippetMacro.Expression((prefix + $0.code + suffix)[...]) != nil }
+    }
+
+    private func restoringArguments(in examples: [SnippetMacroCatalog.Example]) -> [SnippetMacroCatalog.Example] {
         var seen = Set<String>()
         return examples.compactMap { example in
-            let code = arguments.isEmpty ? example.code : String(kind.name(in: example.code[...])) + arguments
-            guard seen.insert(code).inserted, SnippetMacro.Expression((prefix + code + suffix)[...]) != nil else { return nil }
-            return SnippetMacroCatalog.Example(example.title, code, hint: example.hint)
+            let name = String(kind.name(in: example.code[...]))
+            guard seen.insert(name).inserted else { return nil }
+            switch kind {
+            case .placeholder:
+                return SnippetMacroCatalog.placeholderExample(named: name, arguments: arguments)
+            case .modifier:
+                return .init(example.title, name + arguments, hint: example.hint)
+            }
         }
     }
 

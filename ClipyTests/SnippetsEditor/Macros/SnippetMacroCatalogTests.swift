@@ -33,6 +33,13 @@ struct SnippetMacroCatalogTests {
     }
 
     @Test
+    func placeholderSearchIgnoresSurroundingWhitespace() {
+        #expect(completions(for: "{{  ") == completions(for: "{{"))
+        #expect(completions(for: "{{ hist") == completions(for: "{{hist"))
+        #expect(completions(for: "{{\tdate ") == completions(for: "{{date"))
+    }
+
+    @Test
     func modifiersAreOfferedAfterValidExpressions() {
         let prefix = "{{history:3|trim|"
         #expect(completions(for: prefix) == SnippetMacroCatalog.modifierExamples.map { prefix + $0.code + "}}" })
@@ -71,6 +78,29 @@ struct SnippetMacroCatalogTests {
         let codes = completion.suggestions.map(\.code)
         #expect(codes.first == expected)
         #expect(Set(codes).count == codes.count)
+    }
+
+    @Test(arguments: [
+        ("{{da", "te+1w}}", "date+1w", "Next Week"),
+        ("{{ da", "te+1w }}", "date+1w ", "Next Week"),
+        ("{{", "date+1w|trim}}", "date+1w", "Next Week"),
+        ("{{da", "te-3d}}", "date-3d", "Day Offset"),
+        ("{{da", "te+2w}}", "date+2w", "Date"),
+        ("{{ti", "me+1h}}", "time+1h", "Time"),
+        ("{{da", "te:endOfMonth}}", "date:endOfMonth", "End of Month"),
+        ("{{da", "te+2M:endOfMonth:yyyy-MM-dd}}", "date+2M:endOfMonth:yyyy-MM-dd", "End of Month"),
+        ("{{da", "te:yyyy/MM/dd}}", "date:yyyy/MM/dd", "Custom Date"),
+        ("{{rand", "om:A,B,C}}", "random:A,B,C", "Random Item"),
+        ("{{rand", "om:red,blue}}", "random:red,blue", "Random Item"),
+        ("{{rand", "om:-5..10}}", "random:-5..10", "Random Number"),
+        ("{{ hist", "ory:2..4|trim}}", "history:2..4", "History Range"),
+        ("{{hist", "ory:24}}", "history:24", "History Position"),
+        ("{{clipboard|rep", "lace:_: |trim}}", "replace:_: ", "Replace Text")
+    ])
+    func completionTitleMatchesRestoredArguments(_ left: String, _ right: String, _ code: String, _ title: String) throws {
+        let completion = try #require(SnippetMacroCompletion(in: left + right, at: left.utf16.count))
+        let suggestion = try #require(completion.suggestions.first { $0.code == code })
+        #expect(suggestion.title.key == title)
     }
 
     @Test(arguments: [

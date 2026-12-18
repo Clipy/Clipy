@@ -76,6 +76,7 @@ enum SnippetMacroCatalog {
     static let modifierExamples = modifierDefinitions.map(\.example)
 
     static func placeholderExamples(matching query: String) -> [Example] {
+        let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return placeholderDefinitions.compactMap { $0.examples.first } }
         let prefix = query.lowercased()
         var exactPrefixes: [Example] = []
@@ -88,6 +89,17 @@ enum SnippetMacroCatalog {
             }
         }
         return exactPrefixes + otherMatches
+    }
+
+    static func placeholderExample(named name: String, arguments: String) -> Example? {
+        guard let definition = placeholderDefinitionsByName[name] else { return nil }
+        let trimmed = arguments.trimmingCharacters(in: .whitespaces)
+        let code = name + trimmed
+        if let match = definition.examples.first(where: { $0.code == code }) {
+            return Example(match.title, name + arguments, hint: match.hint)
+        }
+        guard let title = definition.titleForArguments?(trimmed) ?? definition.examples.first?.title else { return nil }
+        return Example(title, name + arguments)
     }
 
     static func parsePlaceholder(_ expression: String) -> SnippetMacro.Placeholder? {

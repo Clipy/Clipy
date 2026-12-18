@@ -17,11 +17,18 @@ extension SnippetMacro {
     struct PlaceholderDefinition {
         let name: String
         let examples: [SnippetMacroCatalog.Example]
+        let titleForArguments: ((String) -> LocalizedStringResource)?
         let parse: (Substring) -> Placeholder?
 
-        init(_ name: String, examples: [SnippetMacroCatalog.Example], parse: @escaping (Substring) -> Placeholder?) {
+        init(
+            _ name: String,
+            examples: [SnippetMacroCatalog.Example],
+            titleForArguments: ((String) -> LocalizedStringResource)? = nil,
+            parse: @escaping (Substring) -> Placeholder?
+        ) {
             self.name = name
             self.examples = examples
+            self.titleForArguments = titleForArguments
             self.parse = parse
         }
 
