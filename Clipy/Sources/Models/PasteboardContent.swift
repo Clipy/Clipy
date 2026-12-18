@@ -150,7 +150,7 @@ struct PasteboardContent: Equatable {
 }
 
 extension PasteboardContent {
-    func writeObjects(to pasteboard: any PasteboardProtocol) {
+    func writeObjects(to pasteboard: any PasteboardProtocol) -> Bool {
         let pasteboardItems = self.pasteboardItems
         let filenamesAsset = self.assets.first(where: { $0.type == .deprecatedFilenames })
 
@@ -158,10 +158,13 @@ extension PasteboardContent {
         // File URLs are normally written as per-item fileURL data.
         // Keep NSFilenamesPboardType on the pasteboard root for legacy history entries
         // and apps that only understand the deprecated filenames flavor.
-        if let filenamesAsset {
+        if let filenamesAsset, pasteboardItems.isEmpty {
+            return pasteboard.setData(filenamesAsset.data, forType: filenamesAsset.type)
+        } else if let filenamesAsset {
             pasteboard.setData(filenamesAsset.data, forType: filenamesAsset.type)
         }
-        pasteboard.writeObjects(pasteboardItems)
+        // writeObjects([]) can succeed even when the pasteboard is empty.
+        return pasteboard.writeObjects(pasteboardItems)
     }
 }
 
