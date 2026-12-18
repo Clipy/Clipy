@@ -43,6 +43,13 @@ extension SnippetMacro {
         private var historyIndices = IndexSet()
         var historyLimit: Int { historyIndices.last.map { $0 + 1 } ?? 0 }
 
+        var macroRanges: [NSRange] {
+            parts.compactMap { part in
+                guard case let .expression(_, original) = part else { return nil }
+                return NSRange(original.startIndex..<original.endIndex, in: original.base)
+            }
+        }
+
         init(_ template: String) {
             guard template.contains("{{") else {
                 parts = [.literal(template[...])]
