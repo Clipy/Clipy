@@ -56,7 +56,7 @@ struct SnippetsXMLTests {
 
     @Test
     func exportedXMLPreservesTitlesContentsAndOrderWhenImported() async throws {
-        let content = "  <tag attr=\"value\"> & 📝\n\tsecond line\n  "
+        let content = "  <tag attr=\"value\"> & 📝\n\tsecond line {{date}} {{history:2|trim}}\n  "
         let folder = SnippetFolder(id: .init(rawValue: UUID()), title: "Folder & <1>", index: 0, isEnabled: true)
         let empty = SnippetFolder(id: .init(rawValue: UUID()), title: "Empty folder", index: 1, isEnabled: true)
         let exportFile = SnippetsXMLFile(
