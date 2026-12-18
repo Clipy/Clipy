@@ -32,8 +32,8 @@ extension SnippetMacro {
             self.parse = parse
         }
 
-        init(_ name: String, title: LocalizedStringResource, hint: LocalizedStringResource? = nil, placeholder: Placeholder) {
-            self.init(name, examples: [.init(title, name, hint: hint)]) { $0.isEmpty ? placeholder : nil }
+        init(_ name: String, title: LocalizedStringResource, placeholder: Placeholder) {
+            self.init(name, examples: [.init(title, name)]) { $0.isEmpty ? placeholder : nil }
         }
     }
 

@@ -16,10 +16,28 @@ import SwiftUI
 struct SnippetsEditorTextView: NSViewRepresentable {
     let content: String
     let placeholder: String
+    let insertion: Insertion
+    var bottomInset: CGFloat = 0
     let onEdit: (String) -> Void
 
+    @MainActor
+    final class Insertion {
+        weak var textView: TextView?
+
+        func insert(_ token: String) {
+            guard let textView else { return }
+            textView.window?.makeFirstResponder(textView)
+            textView.insertMacro(token, replacing: textView.selectedRange())
+            textView.scrollRangeToVisible(textView.selectedRange())
+        }
+    }
+
     func makeNSView(context: Context) -> NSScrollView {
-        TextView.scrollableTextView()
+        let scrollView = TextView.scrollableTextView()
+        scrollView.automaticallyAdjustsContentInsets = false
+        scrollView.contentInsets.bottom = bottomInset
+        insertion.textView = scrollView.documentView as? TextView
+        return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {

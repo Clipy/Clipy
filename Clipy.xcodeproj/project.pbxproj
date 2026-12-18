@@ -44,6 +44,7 @@
 		C563FF103120000200000007 /* SnippetMacroCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000008 /* SnippetMacroCatalog.swift */; };
 		C563FF103120000200000009 /* SnippetMacroExpansion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000000A /* SnippetMacroExpansion.swift */; };
 		C563FF10312000020000000B /* SnippetMacroModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000000C /* SnippetMacroModifier.swift */; };
+		C563FF10312000020000000D /* SnippetMacroPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000020000000E /* SnippetMacroPicker.swift */; };
 		C563FF10312000020000000F /* SnippetMacroSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000010 /* SnippetMacroSession.swift */; };
 		C563FF103120000200000011 /* PasteTargetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000012 /* PasteTargetSnapshot.swift */; };
 		C563FF103120000200000013 /* ClipboardMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000014 /* ClipboardMacro.swift */; };
@@ -281,6 +282,7 @@
 		C563FF103120000200000008 /* SnippetMacroCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroCatalog.swift; sourceTree = "<group>"; };
 		C563FF10312000020000000A /* SnippetMacroExpansion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroExpansion.swift; sourceTree = "<group>"; };
 		C563FF10312000020000000C /* SnippetMacroModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroModifier.swift; sourceTree = "<group>"; };
+		C563FF10312000020000000E /* SnippetMacroPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroPicker.swift; sourceTree = "<group>"; };
 		C563FF103120000200000010 /* SnippetMacroSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroSession.swift; sourceTree = "<group>"; };
 		C563FF103120000200000012 /* PasteTargetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteTargetSnapshot.swift; sourceTree = "<group>"; };
 		C563FF103120000200000014 /* ClipboardMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardMacro.swift; sourceTree = "<group>"; };
@@ -506,6 +508,7 @@
 				996896C5470441A8A969B15E /* SnippetsEditorTextView.swift */,
 				98385BFDF7B3448284C3601C /* SnippetsEditorOutlineCell.swift */,
 				C596C3A23120000300000005 /* SnippetMacroCompletionPanel.swift */,
+				C563FF10312000020000000E /* SnippetMacroPicker.swift */,
 				E8E5E60DA775418994860AC8 /* SplitViewCollapsePrevention.swift */,
 			);
 			path = Components;
@@ -1383,6 +1386,7 @@
 				C563FF103120000200000053 /* SnippetMacroExpression.swift in Sources */,
 				C563FF10312000020000000B /* SnippetMacroModifier.swift in Sources */,
 				C563FF103120000200000055 /* SnippetMacroPlaceholder.swift in Sources */,
+				C563FF10312000020000000D /* SnippetMacroPicker.swift in Sources */,
 				C563FF10312000020000000F /* SnippetMacroSession.swift in Sources */,
 				C563FF103120000200000013 /* ClipboardMacro.swift in Sources */,
 				C563FF103120000200000015 /* CursorMacro.swift in Sources */,

@@ -20,6 +20,51 @@ struct SnippetMacroCatalogTests {
         return completion.suggestions.map(completion.replacement)
     }
 
+    private func codes(matching query: String = "") -> [String] {
+        SnippetMacroCatalog.groups(matching: query).flatMap { group in
+            group.entries.map { group.kind.insertionCode($0.code) }
+        }
+    }
+
+    @Test
+    func everyPickerExampleCompletesAndExpands() throws {
+        for code in codes() {
+            let partial = "{{" + code
+            let template = partial + "}}"
+            #expect(completions(for: partial).filter { $0 == template }.count == 1)
+            let result = try SnippetMacro.Template(template).expand(
+                history: { $0.map { _ in "example" } }, clipboard: { "example" }
+            )
+            #expect(result.text != template)
+        }
+    }
+
+    @Test
+    func catalogGroupsHaveStableIDsAndNoDuplicateExamples() {
+        let groups = SnippetMacroCatalog.groups
+        #expect(Set(groups.map(\.id)).count == groups.count)
+        let examples = groups.flatMap(\.entries)
+        #expect(Set(examples.map(\.id)).count == examples.count)
+        let placeholders = groups.filter { $0.kind == .placeholder }.flatMap(\.entries)
+        #expect(placeholders.map(\.code) == SnippetMacroCatalog.placeholderDefinitions.flatMap(\.examples).map(\.code))
+        let modifiers = groups.filter { $0.kind == .modifier }.flatMap(\.entries)
+        #expect(modifiers.map(\.code) == SnippetMacroCatalog.modifierExamples.map(\.code))
+    }
+
+    @Test
+    func searchFindsGroupsAndSyntaxWithoutMatchingEveryClipboardExample() {
+        #expect(codes(matching: "  {{HISTORY}}  ") == ["history:1", "history:1..5"])
+        #expect(codes(matching: "{{clipboard}}") == ["clipboard"])
+        #expect(codes(matching: "{{clipboard|trim}}") == ["clipboard|trim"])
+        #expect(codes(matching: "|TRIM") == ["clipboard|trim"])
+        #expect(codes(matching: "trim") == ["clipboard|trim"])
+        #expect(codes(matching: String(localized: .SnippetsEditor.clipboardAndHistory)) == ["clipboard", "history:1", "history:1..5"])
+        #expect(codes(matching: String(localized: .SnippetsEditor.cursorPosition)) == ["cursor"])
+        #expect(codes(matching: String(localized: .SnippetsEditor.textConversion)).count == SnippetMacroCatalog.modifierExamples.count)
+        #expect(codes(matching: " {{ ") == codes())
+        #expect(codes(matching: "nonexistentMacro").isEmpty)
+    }
+
     @Test
     func initialSuggestionsShowOneEntryPerPlaceholder() {
         let suggestions = completions(for: "{{")
@@ -110,5 +155,26 @@ struct SnippetMacroCatalogTests {
     func completionDoesNotOverwriteInvalidOrPartiallyEditedArguments(_ left: String, _ right: String) {
         let completion = SnippetMacroCompletion(in: left + right, at: left.utf16.count)
         #expect(completion?.suggestions.isEmpty ?? true)
+    }
+
+    @Test
+    func pickerControlsUseTheSyntaxOfTheirDefinition() throws {
+        let examples = SnippetMacroCatalog.groups.flatMap(\.entries)
+        let position = try #require(examples.first { $0.code == "history:1" })
+        let range = try #require(examples.first { $0.code == "history:1..5" })
+        let day = try #require(examples.first { $0.code == "date+1d" })
+        #expect(position.parameter.code(number: 10) == "history:10")
+        #expect(range.parameter.code(number: 2) == "history:1..2")
+        #expect(day.parameter.code(number: -3) == "date-3d")
+        #expect(day.parameter.code(number: 0) == "date+0d")
+        for example in examples {
+            guard case let .number(initial, bounds, _) = example.parameter else { continue }
+            #expect(bounds.contains(initial))
+            for number in [bounds.lowerBound, bounds.upperBound] {
+                let template = "{{" + example.parameter.code(number: number) + "}}"
+                let result = try SnippetMacro.Template(template).expand(history: { $0.map { _ in "example" } })
+                #expect(result.text != template)
+            }
+        }
     }
 }
