@@ -342,13 +342,21 @@ extension AlternativeMenuSessionTests {
         let key: NSEvent.SpecialKey = down ? .downArrow : .upArrow
         let code: UInt16 = down ? 125 : 126
         try sendKey(key, code: code, to: root)
-        try sendKey(key, code: code, to: root)
+        try sendKey(key, code: code, isARepeat: true, to: root)
         let current = down ? last : first
         try #require(root.selection == current)
+        let row = try #require(root.menuView.rowScreenFrame(current))
+        #expect(down ? row.minY == root.frame.minY + line : row.maxY == root.frame.maxY - line)
 
-        try sendKey(key, code: code, to: root)
+        try sendKey(key, code: code, isARepeat: true, to: root)
         #expect(root.menuView.rowScreenFrame(down ? count - 1 : 0)?.height == line)
         #expect(root.selection == (scrollsSelectionOffscreen ? nil : current))
+
+        // NSMenu starts from the opposite edge only once the highlight has scrolled away.
+        try sendKey(key, code: code, isARepeat: true, to: root)
+        let expected = scrollsSelectionOffscreen ? (down ? first : last) : current
+        #expect(root.selection == expected)
+        #expect(root.menuView.rowScreenFrame(expected)?.height == line)
     }
 
     @Test
@@ -893,13 +901,16 @@ private extension AlternativeMenuSessionTests {
         NSApp.sendEvent(event)
     }
 
-    func sendKey(_ key: NSEvent.SpecialKey, code: UInt16, modifiers: NSEvent.ModifierFlags = [], to panel: AlternativeMenuPanel) throws {
-        try sendKey(String(key.unicodeScalar), code: code, modifiers: modifiers, to: panel)
+    func sendKey(
+        _ key: NSEvent.SpecialKey, code: UInt16, modifiers: NSEvent.ModifierFlags = [],
+        isARepeat: Bool = false, to panel: AlternativeMenuPanel
+    ) throws {
+        try sendKey(String(key.unicodeScalar), code: code, modifiers: modifiers, isARepeat: isARepeat, to: panel)
     }
 
     func sendKey(
         _ characters: String, code: UInt16, modifiers: NSEvent.ModifierFlags = [],
-        at timestamp: TimeInterval = 0, to panel: AlternativeMenuPanel
+        isARepeat: Bool = false, at timestamp: TimeInterval = 0, to panel: AlternativeMenuPanel
     ) throws {
         let event = try #require(NSEvent.keyEvent(
             with: .keyDown,
@@ -907,7 +918,7 @@ private extension AlternativeMenuSessionTests {
             windowNumber: panel.windowNumber, context: nil,
             characters: characters,
             charactersIgnoringModifiers: characters,
-            isARepeat: false,
+            isARepeat: isARepeat,
             keyCode: code
         ))
         NSApp.sendEvent(event)

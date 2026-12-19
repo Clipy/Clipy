@@ -232,7 +232,7 @@ final class AlternativeMenuView: NSView {
         return target
     }
 
-    func scrollRowToVisible(_ index: Int) {
+    func scrollRowToVisible(_ index: Int, skippingDisabledRows: Bool = false) {
         guard state.rows.indices.contains(index) else {
             return
         }
@@ -246,10 +246,11 @@ final class AlternativeMenuView: NSView {
         } else if verticalRange.upperBound > bottom {
             let distance = verticalRange.upperBound - bottom
             let padding = AlternativeMenuStyle.current.padding
-            // NSMenu includes the footer when the move is at least as long
-            // as the content remaining below the target row.
+            // NSMenu evaluates the footer one step at a time when navigating
+            // past disabled rows. Only the final step can include the footer.
             let remaining = state.contentHeight - padding - verticalRange.upperBound
-            scrollMenuItems(by: distance + (distance >= remaining ? padding : 0))
+            let finalStep = skippingDisabledRows ? min(distance, state.rows[index].rowHeight) : distance
+            scrollMenuItems(by: distance + (finalStep >= remaining ? padding : 0))
         }
     }
 

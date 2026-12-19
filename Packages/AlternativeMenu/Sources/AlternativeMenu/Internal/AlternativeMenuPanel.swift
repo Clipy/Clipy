@@ -246,7 +246,8 @@ final class AlternativeMenuPanel: NSPanel {
             ? items.indices.dropFirst(current + 1).first(where: isEnabled)
             : items.indices.prefix(current).last(where: isEnabled)
         if let next {
-            selectRow(next, scroll: true)
+            selectRow(next)
+            menuView.scrollRowToVisible(next, skippingDisabledRows: next > current + 1)
         } else if wrapping {
             moveToEdge(bottom: direction < 0)
         } else if current != (direction > 0 ? items.count - 1 : 0) {
@@ -270,7 +271,8 @@ final class AlternativeMenuPanel: NSPanel {
             menuView.resetScrollPosition()
         }
         if let target {
-            selectRow(target, scroll: true)
+            selectRow(target)
+            menuView.scrollRowToVisible(target, skippingDisabledRows: true)
         } else if bottom {
             // With no enabled rows the native search runs all the way to the opposite edge.
             menuView.resetScrollPosition()
