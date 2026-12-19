@@ -325,7 +325,7 @@ final class AlternativeMenuPanel: NSPanel {
         }
 
         let pointer = convertPoint(toScreen: event.locationInWindow)
-        guard movement != 0, menuView.scrollMenuItems(by: movement) else {
+        guard movement != 0, menuView.scrollWheel(by: movement) else {
             return false
         }
         selectRow(rowIndex(at: pointer))

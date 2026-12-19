@@ -12,6 +12,7 @@ import SwiftUI
 final class AlternativeMenuView: NSView {
     private let state: AlternativeMenuViewState
     private let minimumWidth: CGFloat
+    private var wheelArrowAdjustment: CGFloat = 0
     let menuAccessibilityView = AlternativeMenuAccessibilityView()
     let hasHeader: Bool
     let viewportTopInset: CGFloat
@@ -67,6 +68,7 @@ final class AlternativeMenuView: NSView {
         keyEquivalent: (Int) -> AlternativeMenuKeyEquivalent.Display? = { _ in nil }
     ) {
         expandedRow = nil
+        wheelArrowAdjustment = 0
         var accumulatedHeight: CGFloat = 0
         let lastVisibleItemIndex = items.lastIndex { !$0.isSeparator } ?? -1
         let rows = items.enumerated().map { index, item in
@@ -185,6 +187,13 @@ final class AlternativeMenuView: NSView {
         scrollMenuItems(to: state.offset + delta)
     }
 
+    func scrollWheel(by delta: CGFloat) -> Bool {
+        guard delta > 0 || state.offset > 0 else {
+            return false
+        }
+        return scrollMenuItems(to: state.offset + delta, fromWheel: true)
+    }
+
     func scrollPage(down: Bool) -> Int? {
         let indicatorHeight = AlternativeMenuStyle.current.minimumRowHeight
         let currentAvailability = scrollAvailability
@@ -292,8 +301,29 @@ final class AlternativeMenuView: NSView {
         return yInList
     }
 
+    /// NSMenu counts the top arrow once when a wheel tick both grows the
+    /// window and scrolls its rows. Apply the adjustment after clamping the
+    /// next tick so reversing direction at the last row also works.
+    private func wheelOffset(_ offset: CGFloat, requested: CGFloat, growth: CGFloat) -> CGFloat {
+        let style = AlternativeMenuStyle.current
+        let position = offset - wheelArrowAdjustment
+        wheelArrowAdjustment = 0
+        if position <= style.padding {
+            // Returning to the top hides the arrow. It occupies the first
+            // line again on the way down unless the gesture overshot it.
+            if requested < state.offset, requested > -style.minimumRowHeight {
+                wheelArrowAdjustment = style.minimumRowHeight
+            }
+            return 0
+        }
+        if growth >= style.minimumRowHeight + style.padding {
+            wheelArrowAdjustment = style.minimumRowHeight
+        }
+        return position + wheelArrowAdjustment
+    }
+
     @discardableResult
-    private func scrollMenuItems(to offset: CGFloat) -> Bool {
+    private func scrollMenuItems(to offset: CGFloat, fromWheel: Bool = false) -> Bool {
         guard let scrollView = state.scrollView, let document = scrollView.documentView else {
             return false
         }
@@ -306,10 +336,15 @@ final class AlternativeMenuView: NSView {
         let growth = needsMovement ? growMenuHeightBy?(target - state.offset) ?? 0 : 0
         let growthAbove = growth > 0 ? max(0, (window?.frame.maxY ?? top) - top) : 0
         var documentOffset = max(0, target) - growthAbove
-        // NSMenu keeps the first row in place when the initial scroll
-        // would only consume the menu's top padding.
-        if state.offset == 0, documentOffset <= AlternativeMenuStyle.current.padding {
-            documentOffset = 0
+        if fromWheel {
+            documentOffset = wheelOffset(documentOffset, requested: offset, growth: growthAbove)
+        } else {
+            wheelArrowAdjustment = 0
+            // NSMenu keeps the first row in place when the initial scroll
+            // would only consume the menu's top padding.
+            if state.offset == 0, documentOffset <= AlternativeMenuStyle.current.padding {
+                documentOffset = 0
+            }
         }
         let delta = max(0, min(documentOffset, maximumScrollOffset)) - state.offset
         guard delta != 0 else {
