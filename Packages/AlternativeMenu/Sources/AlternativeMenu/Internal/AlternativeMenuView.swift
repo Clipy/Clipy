@@ -299,7 +299,7 @@ extension AlternativeMenuView {
             guard let pointer, let window else { return nil }
             return rowIndex(at: window.convertPoint(fromScreen: pointer))
         }
-        let previousRow = hoveredRow()
+        let wasOverRow = hoveredRow() != nil
         let previousHeight = viewportHeight
         let previousArrows = scrollAvailability
         let moved = scrollRowToVisible(index)
@@ -307,7 +307,8 @@ extension AlternativeMenuView {
             return (moved, false)
         }
         let row = hoveredRow()
-        guard row != previousRow else { return (true, false) }
+        // A short scroll can leave the same item under the pointer.
+        guard wasOverRow || row != nil else { return (true, false) }
         // When revealing the last item NSMenu hit-tests the scrolled rows
         // within the previous viewport height, before including any growth.
         if let row, state.rows[index].verticalRange.upperBound == state.contentHeight - AlternativeMenuStyle.current.padding {

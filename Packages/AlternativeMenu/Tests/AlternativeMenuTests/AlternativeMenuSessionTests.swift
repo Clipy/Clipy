@@ -125,6 +125,34 @@ struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
     }
 
     @Test(arguments: [false, true])
+    func accessibilityRechecksTheSameHoveredRowWhenTheUpArrowAppears(scrolls: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let available = top - screen.visibleFrame.minY - style.screenEdgeInset
+        let overflow = style.padding + (scrolls ? 1 : 0)
+        let height = available - style.padding - 6 * line + overflow
+        let image = NSImage(size: NSSize(width: 16, height: height - style.rowContentVerticalPadding))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: 12)
+        items[5] = .action("Target", image: image) { _ in }
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        session.present(at: NSPoint(x: screen.frame.midX, y: top - style.padding), menu: .init(items: items))
+        let row = try #require(root.menuView.rowScreenFrame(3))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        try #require(root.selection == 3)
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        rows[5].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(3)?.midY == row.midY + (scrolls ? overflow : 0))
+        #expect(root.rowIndex(at: point) == 3)
+        #expect(root.selection == (scrolls ? 3 : 5))
+    }
+
+    @Test(arguments: [false, true])
     func accessibilitySelectionBetweenScrollArrowsKeepsTheRequestedAction(startsWithWheel: Bool) async throws {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
