@@ -207,12 +207,7 @@ extension AlternativeMenuView {
     }
 
     func scrollWheel(by delta: CGFloat) -> Bool {
-        // An arrow adjustment can leave a negative offset. The next upward
-        // tick still needs to restore the first row to its original position.
-        guard delta > 0 || state.offset != 0 else {
-            return false
-        }
-        return scrollMenuItems(to: state.offset + delta, fromWheel: true)
+        scrollMenuItems(to: state.offset + delta, fromWheel: true)
     }
 
     func scrollPage(down: Bool) -> Int? {
@@ -262,12 +257,14 @@ extension AlternativeMenuView {
         let verticalRange = state.rows[index].verticalRange
         let (top, bottom) = visibleRowBounds(for: availability)
         let style = AlternativeMenuStyle.current
+        let adjustment = wheelArrowAdjustment
         var hadUpArrow = availability.canScrollUp
         let moved: Bool
         // If a row is taller than the viewport, NSMenu reveals its clipped
         // leading edge first, or the trailing edge when the top is visible.
         if verticalRange.lowerBound < top {
-            moved = scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
+            let inset = max(availability.topInset, adjustment - (hasHeader ? 0 : viewportTopInset))
+            moved = scrollMenuItems(to: verticalRange.lowerBound - inset)
         } else if verticalRange.upperBound > bottom {
             let distance = verticalRange.upperBound - bottom
             // NSMenu evaluates the footer one step at a time when navigating
@@ -285,7 +282,7 @@ extension AlternativeMenuView {
         if moved {
             // At the top NSMenu tolerates one inset of clipped row content.
             // When both positions have an up arrow it also counts that space.
-            let arrow = hadUpArrow && state.offset > 0 ? style.minimumRowHeight : 0
+            let arrow = hadUpArrow && state.offset > 0 ? style.minimumRowHeight : adjustment
             state.downArrowThreshold = style.padding + arrow
         }
         return moved
@@ -399,7 +396,7 @@ extension AlternativeMenuView {
 
     /// NSMenu counts the top arrow once when a wheel tick both grows the
     /// window and scrolls its rows. Apply the adjustment after clamping the
-    /// next tick so reversing direction at the last row also works.
+    /// next scroll, including a keyboard or accessibility request.
     private func wheelOffset(_ offset: CGFloat, requested: CGFloat, growth: CGFloat) -> CGFloat {
         let style = AlternativeMenuStyle.current
         let adjustment = wheelArrowAdjustment
@@ -415,7 +412,7 @@ extension AlternativeMenuView {
         if !reachesEnd, position <= style.padding {
             // Returning to the top hides the arrow. It occupies the first
             // line again on the way down unless the gesture overshot it.
-            if requested < state.offset, requested - adjustment > -style.minimumRowHeight {
+            if requested < state.offset, requested - adjustment + style.minimumRowHeight > 2 * style.padding {
                 wheelArrowAdjustment = style.minimumRowHeight
             }
             return 0
@@ -432,10 +429,16 @@ extension AlternativeMenuView {
             return false
         }
         let clip = scrollView.contentView
+        let availability = scrollAvailability
+        // Page Up and wheel ticks at the top leave the next adjustment
+        // intact. A visible arrow or a negative offset still needs resetting.
+        if offset < 0, state.offset == 0, !availability.canScrollUp {
+            return false
+        }
         // When reversing past the first row, NSMenu grows a bottom-anchored
         // menu by at most the remaining scroll distance plus the up arrow.
         // Wheel ticks include the full line, even over the top padding.
-        let arrow = fromWheel ? AlternativeMenuStyle.current.minimumRowHeight : scrollAvailability.topInset
+        let arrow = fromWheel ? AlternativeMenuStyle.current.minimumRowHeight : availability.topInset
         let target = max(-arrow, min(offset, maximumScrollOffset))
         let needsMovement = max(0, target) != state.offset
         // Only upward growth moves rows past the pointer. Growing into
@@ -444,6 +447,8 @@ extension AlternativeMenuView {
         let growth = needsMovement ? growMenuHeightBy?(target - state.offset) ?? 0 : 0
         let growthAbove = growth > 0 ? max(0, (window?.frame.maxY ?? top) - top) : 0
         var documentOffset = max(0, target) - growthAbove
+        let adjustment = wheelArrowAdjustment
+        let addsUpArrow = adjustment > 0 && offset > state.offset && (fromWheel || documentOffset > AlternativeMenuStyle.current.padding)
         if fromWheel {
             documentOffset = wheelOffset(documentOffset, requested: offset, growth: growthAbove)
         } else {
@@ -454,15 +459,25 @@ extension AlternativeMenuView {
                 documentOffset = 0
             }
             documentOffset = max(0, min(documentOffset, maximumScrollOffset))
+            if addsUpArrow, documentOffset > 0 {
+                documentOffset -= adjustment
+            }
+        }
+        // NSMenu can hide the up arrow while growing, then show it on the
+        // next scroll even when the rows stay put or move into the padding.
+        if wheelArrowAdjustment > 0 {
+            state.upArrowOverride = false
+        } else {
+            state.upArrowOverride = addsUpArrow ? true : nil
         }
         let delta = documentOffset - state.offset
         guard delta != 0 else {
-            return growth > 0
+            return growth > 0 || availability.canScrollUp != scrollAvailability.canScrollUp
         }
         var origin = clip.bounds.origin
         origin.y += document.isFlipped ? delta : -delta
-        // Constraining the wheel a second time would truncate the arrow adjustment.
-        let targetOrigin = fromWheel ? origin : clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin
+        // Constraining the origin a second time would truncate the arrow adjustment.
+        let targetOrigin = fromWheel || addsUpArrow ? origin : clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin
         guard targetOrigin != clip.bounds.origin else {
             return growth > 0
         }

@@ -24,6 +24,8 @@ final class AlternativeMenuViewState {
     var selection: Int?
     var isSelectionEmphasized = true
     var hidesSelection = false
+    // A wheel adjustment can change the up arrow without moving the rows.
+    var upArrowOverride: Bool?
     var downArrowThreshold: CGFloat?
     var scrollAvailability = AlternativeMenuScrollAvailability(offset: 0, contentHeight: 0, viewportHeight: 0, topPadding: 0)
     @ObservationIgnored
@@ -61,6 +63,7 @@ final class AlternativeMenuViewState {
     }
 
     func setRows(_ rows: [AlternativeMenuRowData]) {
+        upArrowOverride = nil
         downArrowThreshold = AlternativeMenuStyle.current.padding
         let keyColumnWidth = rows.lazy.map(\.keyEquivalent).filter(\.usesSharedKeyColumn).map(\.keyWidth).max() ?? 0
         let modifierColumnWidth = rows.lazy.map(\.keyEquivalent.modifierColumnWidth).max() ?? 0
@@ -148,6 +151,7 @@ final class AlternativeMenuViewState {
             contentHeight: contentHeight,
             viewportHeight: viewportHeight,
             topPadding: topPadding,
+            upArrowOverride: upArrowOverride,
             downArrowThreshold: downArrowThreshold
         )
     }

@@ -43,6 +43,7 @@ struct AlternativeMenuRoot: View {
     private func menuItems(viewportHeight: CGFloat) -> some View {
         let contentHeight = state.contentHeight
         let topPadding = header == nil ? AlternativeMenuStyle.current.padding : 0
+        let upArrowOverride = state.upArrowOverride
         let downArrowThreshold = state.downArrowThreshold
         return ScrollView(showsIndicators: false) {
             // Keep exact positions for every row, including large images.
@@ -92,6 +93,7 @@ struct AlternativeMenuRoot: View {
                     contentHeight: contentHeight,
                     viewportHeight: viewportHeight,
                     topPadding: topPadding,
+                    upArrowOverride: upArrowOverride,
                     downArrowThreshold: downArrowThreshold
                 )
             } action: {

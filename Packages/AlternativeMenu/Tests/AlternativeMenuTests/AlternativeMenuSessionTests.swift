@@ -191,6 +191,38 @@ struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
     }
 
     @Test(arguments: [false, true])
+    func accessibilityAfterWheelReversalConfirmsTheRowUnderThePointer(overshoots: Bool) async throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let count = Int(screen.frame.height / line) * 3
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        var performed: Int?
+        session.present(
+            at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding),
+            menu: .init(items: (0..<count).map { index in .action("Row") { _ in performed = index } })
+        )
+        let point = NSPoint(x: root.frame.midX, y: root.frame.minY + style.padding + 3.5 * line)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        try sendScroll(-Int64(line), phase: .changed, at: point, to: root)
+        try #require(root.menuView.rowScreenFrame(0) == nil)
+        try sendScroll(Int64(line) * (overshoots ? 2 : 1), phase: .changed, at: point, to: root)
+        try #require(root.menuView.rowScreenFrame(0) != nil)
+        let target = count - 10
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        rows[target].setAccessibilitySelected(true)
+        let expected = target - (overshoots ? 2 : 3)
+        #expect(root.rowIndex(at: point) == expected)
+        #expect(root.selection == expected)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == expected)
+    }
+
+    @Test(arguments: [false, true])
     func revealingTheLastItemTracksOnlyRowsWithinThePreviousHeight(inside: Bool) throws {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)

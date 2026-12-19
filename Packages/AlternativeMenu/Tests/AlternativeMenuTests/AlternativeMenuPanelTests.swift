@@ -426,6 +426,66 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         #expect(view.rowScreenFrame(0)?.maxY == expectedBottom + height - style.padding)
     }
 
+    @Test
+    func aWheelTickCanRevealTheUpArrowWithoutMovingRowsAfterGrowth() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let count = Int(screen.frame.height / line) * 2
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(Array(repeating: .action("Row") { _ in }, count: count), highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: top - style.padding - 2 * line))
+        let view = panel.menuView
+        try #require(view.scrollWheel(by: 3 * line))
+        try #require(panel.frame.maxY == top)
+        let point = NSPoint(x: panel.frame.midX, y: top - line / 2)
+        let row = try #require(view.rowScreenFrame(4))
+        #expect(panel.edgeScrollDirection(at: point) == 0)
+        #expect(panel.rowIndex(at: point) == 2)
+        #expect(view.scrollWheel(by: line))
+        #expect(view.rowScreenFrame(4) == row)
+        #expect(panel.edgeScrollDirection(at: point) == -1)
+        #expect(panel.rowIndex(at: point) == nil)
+    }
+
+    @Test(arguments: [CGFloat(10), 11, 24, 25], [false, true])
+    func endConsumesTheWheelAdjustmentOnlyOnce(overflow: CGFloat, pagesUp: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let available = top - screen.visibleFrame.minY - style.screenEdgeInset
+        let items = makeItems(menuHeight: available + overflow, imageWidth: 16)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: top - style.padding))
+        let view = panel.menuView
+        try #require(view.scrollWheel(by: line))
+        try #require(view.scrollWheel(by: -line))
+        let upArrow = NSPoint(x: panel.frame.midX, y: top - line / 2)
+        let downArrow = NSPoint(x: panel.frame.midX, y: panel.frame.minY + line / 2)
+        try #require(panel.edgeScrollDirection(at: upArrow) == 0)
+        if pagesUp {
+            #expect(view.scrollPage(down: false) == 0)
+        }
+        // The first End may show the up arrow without moving the rows.
+        let last = items.count - 1
+        let adjustment = overflow > 2 * style.padding ? line : 0
+        for correction in [adjustment, 0] {
+            panel.moveToEdge(bottom: true)
+            #expect(panel.selection == last)
+            #expect(panel.edgeScrollDirection(at: upArrow) == -1)
+            #expect(panel.edgeScrollDirection(at: downArrow) == 0)
+            let row = try #require(view.rowScreenFrame(last, clippedToViewport: false))
+            #expect(row.minY == panel.frame.minY + style.padding - correction)
+        }
+    }
+
     @Test(arguments: [CGFloat(1), 2, 4])
     func reversingTheWheelRestoresRowsShiftedIntoTheTopPadding(shift: CGFloat) throws {
         _ = NSApplication.shared
@@ -510,7 +570,14 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         let first = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
         #expect(first.maxY == top - style.padding + (exceedsPadding ? overflow : 0))
         if !exceedsPadding {
-            #expect(panel.rowIndex(at: NSPoint(x: first.midX, y: first.midY)) == 0)
+            let point = NSPoint(x: first.midX, y: first.midY)
+            #expect(panel.rowIndex(at: point) == 0)
+            // Returning to the top with the wheel does not make the same
+            // reveal request consume enough space to show the up arrow.
+            try #require(panel.menuView.scrollWheel(by: line))
+            try #require(panel.menuView.scrollWheel(by: -line))
+            #expect(!panel.menuView.scrollRowToVisible(1))
+            #expect(panel.rowIndex(at: point) == 0)
         }
     }
 
