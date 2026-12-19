@@ -29,18 +29,18 @@ jobs:
     - name: Check workflows
       run: ghalint run
 
-  jactionlint:
+  arbitre:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      security-events: write # required to upload jactionlint findings to code scanning
+      security-events: write # required to upload arbitre findings to code scanning
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
 
-    - uses: jdx/jactionlint@78d575f30adb2ba976bff105df28d1c152f2b14e # v2.7.1
+    - uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0
       with:
         online: strict
         advanced-security: 'true'
