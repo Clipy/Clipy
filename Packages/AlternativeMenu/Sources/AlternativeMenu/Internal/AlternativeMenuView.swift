@@ -124,6 +124,17 @@ final class AlternativeMenuView: NSView {
         return state.rowIndex(atOffset: state.offset + viewportPosition)
     }
 
+    /// NSMenu hit-tests full accessibility frames, including scrolled-out rows.
+    func accessibilityRowIndex(at windowPoint: NSPoint) -> Int? {
+        let point = convert(windowPoint, from: nil)
+        guard (bounds.minX..<bounds.maxX).contains(point.x), !isInHeader(at: windowPoint) else {
+            return nil
+        }
+        // Screen rectangles include their bottom edge, which ends a row in this flipped view.
+        let offset = state.offset + point.y - viewportTopInset
+        return state.rowIndex(atOffset: offset.nextDown)
+    }
+
     /// Tooltips and child panels anchor to the visible part of a row. AppKit
     /// reports its entire frame to accessibility, including offscreen portions.
     func rowScreenFrame(_ index: Int, clippedToViewport: Bool = true) -> NSRect? {

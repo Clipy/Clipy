@@ -109,6 +109,17 @@ struct AlternativeMenuAccessibilityViewTests {
         let last = rows[count - 1]
         #expect(menu.accessibilityFrame() == root.frame)
         #expect(root.menuView.rowScreenFrame(count - 1) == nil)
+        let offscreen = last.accessibilityFrame()
+        #expect(offscreen.height == line)
+        #expect(offscreen.width == root.frame.width)
+        #expect(offscreen.maxY < root.frame.minY)
+        for verticalPosition in [offscreen.minY, offscreen.midY] {
+            let point = NSPoint(x: offscreen.midX, y: verticalPosition)
+            #expect(menu.accessibilityHitTest(point) as? NSAccessibilityElement === last)
+            #expect(root.rowIndex(at: point) == nil)
+        }
+        let outside = NSPoint(x: offscreen.maxX, y: offscreen.midY)
+        #expect(menu.accessibilityHitTest(outside) as? NSAccessibilityElement == nil)
 
         menu.setAccessibilitySelectedChildren([last, first])
         #expect(root.selection == count - 1)

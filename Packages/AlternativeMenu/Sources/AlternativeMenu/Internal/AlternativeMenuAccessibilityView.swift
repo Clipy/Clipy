@@ -66,7 +66,7 @@ final class AlternativeMenuAccessibilityView: NSView {
         }
         let row = MainActor.assumeIsolated { () -> Row? in
             guard let menuView, let window = menuView.window,
-                let index = menuView.rowIndex(at: window.convertPoint(fromScreen: point)),
+                let index = menuView.accessibilityRowIndex(at: window.convertPoint(fromScreen: point)),
                 elements.indices.contains(index)
             else {
                 return nil
