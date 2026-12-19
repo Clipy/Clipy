@@ -102,6 +102,32 @@ struct AlternativeMenuPanelTests {
     }
 
     @Test(arguments: [false, true], [false, true])
+    func openingDirectionUsesFourTimesTheFirstRowHeight(belowThreshold: Bool, leadingSeparator: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let image = NSImage(size: NSSize(width: 32, height: 46))
+        let first = AlternativeMenuItem.action("Preview", image: image) { _ in }
+        var items = [first] + Array(repeating: .action("Row") { _ in }, count: 10)
+        if leadingSeparator {
+            items.insert(.separator, at: 0)
+        }
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        let rowHeight = leadingSeparator ? style.minimumRowHeight : AlternativeMenuRowData(item: first, verticalOffset: 0).rowHeight
+        let topPadding = leadingSeparator ? 0 : style.padding
+        let boundary = screen.visibleFrame.minY + style.screenEdgeInset + rowHeight * 4 - topPadding
+        let anchor = NSPoint(x: screen.frame.midX, y: boundary - (belowThreshold ? 1 : 0))
+        panel.open(at: anchor)
+        if belowThreshold {
+            #expect(panel.frame.minY == anchor.y)
+        } else {
+            #expect(panel.frame.maxY == anchor.y + topPadding)
+        }
+    }
+
+    @Test(arguments: [false, true], [false, true])
     func cancellationCannotChangeTheNextPresentation(duringFade: Bool, blinksSelection: Bool) async throws {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)

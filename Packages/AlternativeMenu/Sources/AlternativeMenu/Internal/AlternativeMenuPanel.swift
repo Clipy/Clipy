@@ -346,9 +346,12 @@ private extension AlternativeMenuPanel {
 
         let preferredHeight = ceil(menuView.preferredHeight)
         let spaceBelow = top - bounds.minY
-        // Prefer below when the content fits or at least four rows can be seen.
-        if !opensAbove, spaceBelow < min(preferredHeight, menuView.viewportTopInset + AlternativeMenuStyle.current.minimumRowHeight * 4),
-            bounds.maxY - anchorBottom > spaceBelow {
+        let spaceAbove = bounds.maxY - anchorBottom
+        let style = AlternativeMenuStyle.current
+        let first = menuView.firstRowHeight
+        // NSMenu uses the first row as its unit, even with mixed image heights.
+        let fourRows = menuView.hasHeader ? menuView.viewportTopInset + style.minimumRowHeight * 4 : first * 4
+        if !opensAbove, spaceBelow < min(preferredHeight, fourRows), spaceAbove > spaceBelow {
             opensAbove = true
             bottom = anchorBottom
         }
