@@ -471,7 +471,9 @@ extension AlternativeMenuSession {
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
-        let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
+        let navigatesRows = modifiers.isSubset(of: [.shift, .control])
+            && (event.specialKey == .upArrow || event.specialKey == .downArrow)
+        let handlesKeyEquivalent = !navigatesRows && (handlesMenuKey ?? !root.isHeaderControlFocused)
         let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
             && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
         let confirmsSelection = key == "\r" || key == "\u{3}" || activatesWithSpace
@@ -489,7 +491,7 @@ extension AlternativeMenuSession {
             }
             return true
         }
-        guard modifiers.isEmpty else {
+        guard modifiers.isEmpty || (navigatesRows && !headerIsFocused) else {
             return selectByTyping(event, in: panel)
         }
         switch event.specialKey {
@@ -521,7 +523,8 @@ extension AlternativeMenuSession {
             return true
         case .downArrow, .upArrow:
             let direction = event.specialKey == .downArrow ? 1 : -1
-            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat)
+            let wraps = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat
+            panel.moveSelection(by: direction, wrapping: wraps)
         case .pageUp:
             panel.selectRow(panel.menuView.scrollPage(down: false))
         case .pageDown:

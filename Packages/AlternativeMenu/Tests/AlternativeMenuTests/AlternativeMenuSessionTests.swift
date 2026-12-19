@@ -182,7 +182,7 @@ struct AlternativeMenuSessionTests {
 
 extension AlternativeMenuSessionTests {
     @Test
-    func arrowNavigationWrapsOnlyOnFreshPressesWhenEnabled() throws {
+    func arrowNavigationWrapsOnlyOnFreshUnmodifiedPresses() throws {
         let items: [AlternativeMenuItem] = [
             .sectionHeader("Results"),
             .action("First") { _ in },
@@ -195,10 +195,10 @@ extension AlternativeMenuSessionTests {
         let session = AlternativeMenuSession(root: root)
         root.setItems(items, highlightsFirstItem: true)
 
-        func press(_ key: NSEvent.SpecialKey, isARepeat: Bool = false) throws {
+        func press(_ key: NSEvent.SpecialKey, modifiers: NSEvent.ModifierFlags = [], isARepeat: Bool = false) throws {
             let characters = String(key.unicodeScalar)
             let event = try #require(NSEvent.keyEvent(
-                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
                 windowNumber: root.windowNumber, context: nil,
                 characters: characters, charactersIgnoringModifiers: characters,
                 isARepeat: isARepeat, keyCode: key == .downArrow ? 125 : 126
@@ -224,6 +224,15 @@ extension AlternativeMenuSessionTests {
         #expect(root.selection == 1)
         try press(.upArrow)
         #expect(root.selection == 3)
+
+        for modifiers in [NSEvent.ModifierFlags.shift, .control, [.shift, .control]] {
+            try press(.downArrow, modifiers: modifiers)
+            #expect(root.selection == 3)
+            try press(.upArrow, modifiers: modifiers)
+            #expect(root.selection == 1)
+            try press(.downArrow, modifiers: modifiers)
+            #expect(root.selection == 3)
+        }
 
         session.isVerticalArrowKeyNavigationLoopingEnabled = false
         try press(.downArrow)
