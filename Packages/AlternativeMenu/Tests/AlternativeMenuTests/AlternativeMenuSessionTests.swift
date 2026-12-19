@@ -239,6 +239,24 @@ extension AlternativeMenuSessionTests {
         #expect(root.selection == 3)
     }
 
+    @Test
+    func optionArrowsRevealTheMenuEdgesAndSkipDisabledItems() throws {
+        let screen = try #require(NSScreen.main)
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let count = Int(screen.frame.height / line) + 10
+        let (session, root) = try presentMenu((0..<count).map { index in
+            .action("Item", isEnabled: (3..<(count - 3)).contains(index)) { _ in }
+        })
+        defer { session.dismiss() }
+
+        try sendKey(.downArrow, code: 125, modifiers: .option, to: root)
+        #expect(root.selection == count - 4)
+        #expect(root.menuView.rowScreenFrame(count - 1)?.height == line)
+        try sendKey(.upArrow, code: 126, modifiers: .option, to: root)
+        #expect(root.selection == 3)
+        #expect(root.menuView.rowScreenFrame(0)?.height == line)
+    }
+
     @Test(arguments: [false, true])
     func arrowNavigationPreviewsSubmenusAtTheCurrentLevel(highlightsFirstItem: Bool) async throws {
         let items: [AlternativeMenuItem] = [
@@ -604,14 +622,17 @@ private extension AlternativeMenuSessionTests {
         NSApp.sendEvent(event)
     }
 
-    func sendKey(_ key: NSEvent.SpecialKey, code: UInt16, to panel: AlternativeMenuPanel) throws {
-        try sendKey(String(key.unicodeScalar), code: code, to: panel)
+    func sendKey(_ key: NSEvent.SpecialKey, code: UInt16, modifiers: NSEvent.ModifierFlags = [], to panel: AlternativeMenuPanel) throws {
+        try sendKey(String(key.unicodeScalar), code: code, modifiers: modifiers, to: panel)
     }
 
-    func sendKey(_ characters: String, code: UInt16, at timestamp: TimeInterval = 0, to panel: AlternativeMenuPanel) throws {
+    func sendKey(
+        _ characters: String, code: UInt16, modifiers: NSEvent.ModifierFlags = [],
+        at timestamp: TimeInterval = 0, to panel: AlternativeMenuPanel
+    ) throws {
         let event = try #require(NSEvent.keyEvent(
             with: .keyDown,
-            location: .zero, modifierFlags: [], timestamp: timestamp,
+            location: .zero, modifierFlags: modifiers, timestamp: timestamp,
             windowNumber: panel.windowNumber, context: nil,
             characters: characters,
             charactersIgnoringModifiers: characters,

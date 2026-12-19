@@ -68,6 +68,8 @@ immediately.
 An explicit shortcut for Return, keypad Enter, or Space takes precedence
 over confirming the highlighted item.
 
+Option–Up and Option–Down go to the first and last enabled items.
+
 Set `session.isVerticalArrowKeyNavigationLoopingEnabled = true` to let Up on the first enabled item
 select the last, and Down on the last select the first. Holding an arrow key
 stops at the edge until the user releases and presses it again.

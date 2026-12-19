@@ -471,7 +471,7 @@ extension AlternativeMenuSession {
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
-        let navigatesRows = modifiers.isSubset(of: [.shift, .control])
+        let navigatesRows = !modifiers.contains(.command)
             && (event.specialKey == .upArrow || event.specialKey == .downArrow)
         let handlesKeyEquivalent = !navigatesRows && (handlesMenuKey ?? !root.isHeaderControlFocused)
         let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
@@ -521,23 +521,23 @@ extension AlternativeMenuSession {
             cancelSubmenuTransition()
             closeSubmenus(after: index == 0 ? root : submenus[index - 1].panel)
             return true
-        case .downArrow, .upArrow:
-            let direction = event.specialKey == .downArrow ? 1 : -1
-            let wraps = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat
-            panel.moveSelection(by: direction, wrapping: wraps)
         case .pageUp:
             panel.selectRow(panel.menuView.scrollPage(down: false))
         case .pageDown:
             panel.selectRow(panel.menuView.scrollPage(down: true))
-        case .home:
+        case .upArrow where modifiers.contains(.option), .home:
             panel.menuView.resetScrollPosition()
             panel.selectRow(panel.items.firstIndex(where: \.isEnabled), scroll: true)
-        case .end:
-            let selection = panel.items.lastIndex(where: \.isEnabled)
-            panel.selectRow(selection)
-            if let selection {
+        case .downArrow where modifiers.contains(.option), .end:
+            if let selection = panel.items.lastIndex(where: \.isEnabled) {
+                panel.menuView.scrollToEnd()
+                panel.selectRow(selection)
                 panel.menuView.scrollRowToVisible(selection, alignsTallRowAtBottom: true)
             }
+        case .downArrow, .upArrow:
+            let direction = event.specialKey == .downArrow ? 1 : -1
+            let wraps = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat
+            panel.moveSelection(by: direction, wrapping: wraps)
         default:
             if handlesKeyEquivalent, handleKeyEquivalent(event) {
                 return true

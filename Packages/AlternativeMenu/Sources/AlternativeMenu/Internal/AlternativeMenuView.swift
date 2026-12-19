@@ -243,6 +243,10 @@ final class AlternativeMenuView: NSView {
         scrollMenuItems(to: 0)
     }
 
+    func scrollToEnd() {
+        scrollMenuItems(to: maximumScrollOffset)
+    }
+
     private var scrollAvailability: AlternativeMenuScrollAvailability {
         state.scrollAvailability(viewportHeight: viewportHeight, topPadding: hasHeader ? 0 : viewportTopInset)
     }
