@@ -219,7 +219,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
             panel.setItems([.action("Previous") { _ in }], highlightsFirstItem: true)
         }
         root.open(at: point)
-        child.openSubmenu(beside: root, rowFrame: try #require(root.menuView.rowScreenFrame(0)), prefersLeft: false)
+        try openChild(child, beside: root)
         var completed = false
         let fadeStarted = AsyncStream<Void>.makeStream()
         var finishFade: CheckedContinuation<Void, Never>?
@@ -259,7 +259,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
             panel.setItems([.action("Next") { _ in }], highlightsFirstItem: true)
         }
         root.open(at: point)
-        child.openSubmenu(beside: root, rowFrame: try #require(root.menuView.rowScreenFrame(0)), prefersLeft: false)
+        try openChild(child, beside: root)
         // Deliver the old animation's completion only after the panels have been reused.
         finishFade?.resume()
         finishFade = nil
@@ -452,7 +452,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
             panel.setItems([.action("Item") { _ in }], highlightsFirstItem: true)
         }
         root.open(at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY))
-        child.openSubmenu(beside: root, rowFrame: try #require(root.menuView.rowScreenFrame(0)), prefersLeft: false)
+        try openChild(child, beside: root)
         var completed = false
         let task = root.animateDismissal(fading: panels, blinksSelection: false) { completed = true }
         defer {
@@ -466,6 +466,12 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
             #expect(!panel.menuView.hidesSelection)
             #expect(panel.selection == 0)
         }
+    }
+
+    private func openChild(_ child: AlternativeMenuPanel, beside root: AlternativeMenuPanel) throws {
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        child.openSubmenu(beside: root, rowFrame: row, prefersLeft: false)
+        #expect(child.frame.maxY == root.frame.maxY)
     }
 
     private func makePanel(minimumWidth: CGFloat) throws -> AlternativeMenuPanel {
