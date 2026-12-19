@@ -705,12 +705,13 @@ private extension AlternativeMenuSession {
             }
             return false
         case .leftMouseUp:
+            let ignoresRelease = isOpeningMousePress || lastPointer == nil
+            isOpeningMousePress = false
             guard trackingRowPress else {
                 return false
             }
             trackingRowPress = false
-            if isOpeningMousePress {
-                isOpeningMousePress = false
+            if ignoresRelease {
                 return true
             }
             if let panel, let index = panel.rowIndex(at: point) {

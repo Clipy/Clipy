@@ -423,6 +423,27 @@ extension AlternativeMenuSessionTests {
         #expect(actions == (movesPointer ? ["First"] : []))
     }
 
+    @Test
+    func releasingAfterArrowNavigationKeepsTheKeyboardSelection() async throws {
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("First") { _ in actions.append("First") },
+            .action("Second") { _ in actions.append("Second") }
+        ])
+        defer { session.dismiss() }
+        try hoverRow(0, in: root)
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        try sendMouse(.leftMouseDown, at: point, to: root)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 1)
+        try sendMouse(.leftMouseUp, at: point, to: root)
+        #expect(root.selection == 1)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(actions == ["Second"])
+    }
+
     @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49)], [false, true])
     func explicitShortcutWinsOverConfirmingTheSelection(key: (String, UInt16), hasShortcut: Bool) async throws {
         let (character, code) = key
