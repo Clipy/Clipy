@@ -207,7 +207,9 @@ extension AlternativeMenuView {
     }
 
     func scrollWheel(by delta: CGFloat) -> Bool {
-        guard delta > 0 || state.offset > 0 else {
+        // An arrow adjustment can leave a negative offset. The next upward
+        // tick still needs to restore the first row to its original position.
+        guard delta > 0 || state.offset != 0 else {
             return false
         }
         return scrollMenuItems(to: state.offset + delta, fromWheel: true)

@@ -422,6 +422,31 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         #expect(view.rowScreenFrame(0)?.maxY == expectedBottom + height - style.padding)
     }
 
+    @Test(arguments: [CGFloat(1), 2, 4])
+    func reversingTheWheelRestoresRowsShiftedIntoTheTopPadding(shift: CGFloat) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let available = top - screen.visibleFrame.minY - style.screenEdgeInset
+        let items = makeItems(menuHeight: available + line - shift, imageWidth: 16)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: top - style.padding))
+        let view = panel.menuView
+        let initial = try #require(view.rowScreenFrame(0, clippedToViewport: false))
+        // The second downward tick corrects for the previous up arrow.
+        for offset in [line - shift, -shift, line - shift] {
+            #expect(view.scrollWheel(by: line))
+            let row = try #require(view.rowScreenFrame(0, clippedToViewport: false))
+            #expect(row.maxY == initial.maxY + offset)
+            #expect(view.scrollWheel(by: -line))
+            #expect(view.rowScreenFrame(0, clippedToViewport: false) == initial)
+        }
+    }
+
     @Test(arguments: [CGFloat(-5), -4, -2, 0, 10, 11, 24])
     func wheelAppliesTheArrowAfterGrowingToTheLastRows(extra: CGFloat) throws {
         _ = NSApplication.shared
