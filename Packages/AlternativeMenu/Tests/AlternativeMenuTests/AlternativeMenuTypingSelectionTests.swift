@@ -136,6 +136,14 @@ struct AlternativeMenuTypingSelectionTests {
         #expect(typingSelection.select(try key("v", at: 10.1), in: items).index == 2)
     }
 
+    @Test(arguments: ["\t", "\u{19}"])
+    func tabUsesSystemTitleMatching(_ input: String) throws {
+        let typing = AlternativeMenuTypingSelection()
+        let items = ["Zebra", "Delta", "Alpha", "Charlie"].map { AlternativeMenuItem.action($0) { _ in } }
+        let event = try key(input, modifiers: input == "\t" ? [] : .shift)
+        #expect(typing.select(event, in: items).index == 2)
+    }
+
     @Test
     func ignoresModifiedAndNavigationKeys() throws {
         let typingSelection = AlternativeMenuTypingSelection()

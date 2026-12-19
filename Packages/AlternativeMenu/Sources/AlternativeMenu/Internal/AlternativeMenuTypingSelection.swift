@@ -20,7 +20,7 @@ import CoreServices
 /// empty submenus. Section headers, separators, and disabled items are excluded;
 /// submenu contents are not searched recursively.
 ///
-/// Accepts printable key-down events, including Shift, and Delete/Backspace. Events
+/// Accepts printable key-down events, including Shift, Tab/Backtab, and Delete/Backspace. Events
 /// with Command, Option, or Control, and other navigation/control keys are ignored.
 /// `AlternativeMenuSession` routes events here only when a header control is not
 /// focused and IME composition is inactive, after handling menu commands and shortcuts.
@@ -62,7 +62,8 @@ final class AlternativeMenuTypingSelection {
             return (false, nil)
         }
         let deletes = event.specialKey == .delete || event.specialKey == .backspace
-        guard deletes || (event.specialKey == nil && !CharacterSet.controlCharacters.contains(first)) else {
+        let tabs = event.specialKey == .tab || event.specialKey == .backTab
+        guard deletes || tabs || (event.specialKey == nil && !CharacterSet.controlCharacters.contains(first)) else {
             return (false, nil)
         }
 
