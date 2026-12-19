@@ -256,14 +256,21 @@ final class AlternativeMenuPanel: NSPanel {
 
     func moveToEdge(bottom: Bool) {
         let target = bottom ? items.lastIndex(where: \.isEnabled) : items.firstIndex(where: \.isEnabled)
+        // Revealing the boundary row directly lets a repeated Home or End
+        // show the other side of an item taller than the screen.
+        if let target, target == (bottom ? items.indices.last : items.indices.first) {
+            selectRow(target, scroll: true)
+            return
+        }
+        // Visit the edge before searching past disabled rows. This keeps
+        // them in view when the selection fits beside them.
         if bottom {
             menuView.scrollToEnd()
         } else {
             menuView.resetScrollPosition()
         }
         if let target {
-            selectRow(target)
-            menuView.scrollRowToVisible(target, alignsTallRowAtBottom: bottom)
+            selectRow(target, scroll: true)
         } else if bottom {
             // With no enabled rows the native search runs all the way to the opposite edge.
             menuView.resetScrollPosition()

@@ -178,11 +178,10 @@ struct AlternativeMenuViewTests {
     func homeAndEndCanRevealOppositeEdgesOfATallRow() throws {
         let fixture = try ScrollFixture(items: [tallItem])
 
-        fixture.view.scrollRowToVisible(0, alignsTallRowAtBottom: true)
+        fixture.view.scrollRowToVisible(0)
         #expect(fixture.offset > 0)
         #expect(fixture.maximumOffset - fixture.offset <= AlternativeMenuStyle.current.padding)
 
-        fixture.view.resetScrollPosition()
         fixture.view.scrollRowToVisible(0)
         #expect(fixture.offset == 0)
     }

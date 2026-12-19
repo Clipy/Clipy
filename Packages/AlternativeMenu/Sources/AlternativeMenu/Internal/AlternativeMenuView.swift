@@ -197,7 +197,7 @@ final class AlternativeMenuView: NSView {
             }
             return target
         }
-        scrollMenuItems(by: pageOffset)
+        let pageMoved = scrollMenuItems(by: pageOffset)
         let availability = scrollAvailability
         let (top, bottom) = visibleRowBounds(for: availability)
         guard top < bottom else {
@@ -208,26 +208,24 @@ final class AlternativeMenuView: NSView {
             $0.kind == .item && $0.verticalRange.overlaps(visible)
         }
         let target = down ? state.rows.lastIndex(where: isVisible) : state.rows.firstIndex(where: isVisible)
-        if let target {
+        // A page that already reached an edge of an oversized row must
+        // not immediately reveal the opposite edge in the same key press.
+        if let target, !pageMoved || state.rows[target].rowHeight <= pageHeight {
             scrollRowToVisible(target)
         }
         return target
     }
 
-    func scrollRowToVisible(_ index: Int, alignsTallRowAtBottom: Bool = false) {
+    func scrollRowToVisible(_ index: Int) {
         guard state.rows.indices.contains(index) else {
             return
         }
         let availability = scrollAvailability
         let verticalRange = state.rows[index].verticalRange
         let (top, bottom) = visibleRowBounds(for: availability)
-        if state.rows[index].rowHeight > bottom - top {
-            if alignsTallRowAtBottom || verticalRange.upperBound <= top {
-                scrollMenuItems(to: verticalRange.upperBound - viewportHeight + availability.bottomInset)
-            } else if verticalRange.lowerBound >= bottom {
-                scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
-            }
-        } else if verticalRange.lowerBound < top {
+        // If a row is taller than the viewport, NSMenu reveals its clipped
+        // leading edge first, or the trailing edge when the top is visible.
+        if verticalRange.lowerBound < top {
             scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
         } else if verticalRange.upperBound > bottom {
             let distance = verticalRange.upperBound - bottom
