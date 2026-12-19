@@ -512,7 +512,7 @@ extension AlternativeMenuSession {
         }
         let navigatesRows = modifiers.isEmpty && (event.specialKey == .upArrow || event.specialKey == .downArrow)
         let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
-        if !headerIsFocused || entersPreview {
+        if !headerIsFocused {
             lastPointer = nil
         }
         if navigatesRows {
@@ -534,6 +534,7 @@ extension AlternativeMenuSession {
         if key == "\r" || key == "\u{3}" || activatesWithSpace {
             cancelSubmenuTransition()
             if let selection = panel.selection {
+                lastPointer = nil
                 activateRow(selection, in: panel, modifiers: modifiers, fromKeyboard: true)
             } else if panel !== root {
                 dismiss()
@@ -563,6 +564,9 @@ extension AlternativeMenuSession {
             guard let selection = panel.selection, panel.items[selection].submenu != nil else {
                 return false
             }
+            // Entering a child suppresses parent scrolling until the pointer moves,
+            // even when the header keeps keyboard focus.
+            lastPointer = nil
             cancelSubmenuTransition()
             openSubmenu(of: panel, row: selection, highlightsFirstItem: true)
             return true

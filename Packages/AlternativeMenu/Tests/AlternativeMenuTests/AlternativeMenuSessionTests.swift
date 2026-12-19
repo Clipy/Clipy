@@ -816,32 +816,49 @@ extension AlternativeMenuSessionTests {
         #expect(root.firstResponder === editor)
     }
 
-    @Test(arguments: [false, true])
-    func enteringAPreviewWithAFocusedHeaderSuppressesParentMomentum(entersPreview: Bool) async throws {
+    enum SubmenuInput: CaseIterable {
+        case hover, openingArrow, returnKey
+    }
+
+    @Test(arguments: SubmenuInput.allCases, [false, true])
+    func enteringASubmenuWithAFocusedHeaderSuppressesParentMomentum(input: SubmenuInput, waitsForPreview: Bool) async throws {
         let editor = NSTextView()
-        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: nil)
+        // The default policy only routes the opening arrow to an existing preview.
+        let policy: ((NSEvent) -> Bool)? = waitsForPreview && input != .returnKey ? nil : { _ in true }
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: policy)
         defer { session.dismiss() }
         session.updateItems(root.items + Array(repeating: .action("Item") { _ in }, count: 500))
         let row = try #require(root.menuView.rowScreenFrame(0))
         let point = NSPoint(x: row.midX, y: row.midY)
         try sendMouse(.mouseMoved, at: point, to: root)
-        try await waitForSubmenu(at: 0, in: root)
-        let child = try #require(visibleSubmenu(of: root))
-        if entersPreview {
+        if waitsForPreview {
+            try await waitForSubmenu(at: 0, in: root)
+        } else {
+            try #require(visibleSubmenu(of: root) == nil)
+        }
+        switch input {
+        case .hover:
+            break
+        case .openingArrow:
             try sendKey(root.isRightToLeft ? .leftArrow : .rightArrow, code: root.isRightToLeft ? 123 : 124, to: root)
-            try #require(child.selection == 0)
+        case .returnKey:
+            try sendKey(.carriageReturn, code: 36, to: root)
         }
 
-        try sendScroll(-48, momentum: .continuous, at: point, to: root)
-
-        if entersPreview {
+        if input != .hover {
+            let child = try #require(visibleSubmenu(of: root))
+            try #require(child.selection == 0)
+            try sendScroll(-48, momentum: .continuous, at: point, to: root)
             #expect(root.menuView.rowScreenFrame(0) == row)
             #expect(child.isVisible)
             #expect(child.selection == 0)
-        } else {
-            #expect(root.menuView.rowScreenFrame(0) != row)
-            #expect(!child.isVisible)
+            #expect(root.firstResponder === editor)
+            try sendMouse(.mouseMoved, at: NSPoint(x: point.x + 1, y: point.y), to: root)
         }
+
+        try sendScroll(-48, momentum: .continuous, at: point, to: root)
+        #expect(root.menuView.rowScreenFrame(0) != row)
+        #expect(visibleSubmenu(of: root) == nil)
         #expect(root.firstResponder === editor)
     }
 
