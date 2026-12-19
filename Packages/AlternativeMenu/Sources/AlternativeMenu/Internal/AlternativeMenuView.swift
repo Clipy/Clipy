@@ -12,6 +12,7 @@ import SwiftUI
 final class AlternativeMenuView: NSView {
     private let state: AlternativeMenuViewState
     private let minimumWidth: CGFloat
+    private var openingViewportHeight: CGFloat = 0
     private var wheelArrowAdjustment: CGFloat = 0
     let menuAccessibilityView = AlternativeMenuAccessibilityView()
     let hasHeader: Bool
@@ -95,6 +96,14 @@ final class AlternativeMenuView: NSView {
                 notification: .layoutChanged,
                 userInfo: [.uiElements: [menuAccessibilityView]]
             )
+        }
+    }
+
+    func layoutAndRevealSelection() {
+        layoutSubtreeIfNeeded()
+        openingViewportHeight = viewportHeight
+        if let selection {
+            scrollRowToVisible(selection)
         }
     }
 
@@ -260,14 +269,32 @@ final class AlternativeMenuView: NSView {
         }
     }
 
-    func scrollPastDisabledRows(down: Bool) {
+    func scrollPastDisabledRows(down: Bool, keepingSelection: Bool) {
+        // Growing the panel can extend the first page without scrolling its rows.
+        let firstPageHeight = state.offset == 0 ? viewportHeight : openingViewportHeight
         guard let selection, scrollMenuItems(to: down ? maximumScrollOffset : 0) else {
             return
         }
-        // NSMenu keeps the highlight only while the row's bottom edge is between the scroll arrows.
+        if keepingSelection {
+            return
+        }
+        // NSMenu retains a selection from the starting page even when scrolling
+        // to the other end moves the entire row outside the window.
+        let row = state.rows[selection].verticalRange
+        let style = AlternativeMenuStyle.current
+        let startsOnPage: Bool
+        if down {
+            startsOnPage = row.lowerBound < firstPageHeight - style.minimumRowHeight
+        } else {
+            // Moving up from the last page, NSMenu counts the arrow against
+            // that page once the panel has grown by more than one padded row.
+            let growth = viewportHeight - openingViewportHeight
+            let arrow = growth > style.minimumRowHeight + 2 * style.padding ? style.minimumRowHeight : 0
+            let remaining = state.contentHeight - style.padding - row.upperBound
+            startsOnPage = remaining < viewportHeight - arrow
+        }
         let (top, bottom) = visibleRowBounds(for: scrollAvailability)
-        let rowBottom = state.rows[selection].verticalRange.upperBound
-        if rowBottom <= top || rowBottom >= bottom {
+        if !startsOnPage && (row.upperBound <= top || row.upperBound >= bottom) {
             setSelection(nil)
         }
     }

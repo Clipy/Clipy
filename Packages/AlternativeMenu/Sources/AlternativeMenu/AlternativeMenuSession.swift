@@ -517,7 +517,7 @@ extension AlternativeMenuSession {
         }
         if navigatesRows {
             let direction = event.specialKey == .downArrow ? 1 : -1
-            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat)
+            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled, isARepeat: event.isARepeat)
             didNavigate(in: panel)
             return true
         }

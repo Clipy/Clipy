@@ -394,11 +394,93 @@ extension AlternativeMenuSessionTests {
         #expect(root.menuView.rowScreenFrame(down ? count - 1 : 0)?.height == line)
         #expect(root.selection == (scrollsSelectionOffscreen ? nil : current))
 
-        // NSMenu starts from the opposite edge only once the highlight has scrolled away.
+        // Once NSMenu clears the selection, the next repeat starts at the opposite edge.
         try sendKey(key, code: code, isARepeat: true, to: root)
         let expected = scrollsSelectionOffscreen ? (down ? first : last) : current
         #expect(root.selection == expected)
         #expect(root.menuView.rowScreenFrame(expected)?.height == line)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func arrowsPreserveOffscreenSelectionsFromTheOpeningPage(down: Bool, startsOnPage: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let height = top - screen.visibleFrame.minY - style.screenEdgeInset
+        // Place the second enabled row one point to either side of the page boundary.
+        let distance = height - style.padding - (down ? line : 0) + (startsOnPage ? -1 : 1)
+        let steps = Int(distance / line)
+        let count = steps * 3
+        let start = down ? 0 : count - 1
+        let target = down ? steps : count - 1 - steps
+        let imageHeight = line + distance.truncatingRemainder(dividingBy: line) - style.rowContentVerticalPadding
+        let image = NSImage(size: NSSize(width: 16, height: imageHeight))
+        let items = (0..<count).map { index in
+            AlternativeMenuItem.action(
+                "Row", isEnabled: index == start || index == target,
+                image: index == (down ? target - 1 : target + 1) ? image : nil
+            ) { _ in }
+        }
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+
+        func checkSelection(gapAboveMenu gap: CGFloat, keepsSelection: Bool) throws {
+            let point = NSPoint(x: screen.frame.midX, y: top - style.padding - gap)
+            session.present(at: point, menu: .init(items: items))
+            try #require(root.frame.height == height - gap)
+            let key: NSEvent.SpecialKey = down ? .downArrow : .upArrow
+            let code: UInt16 = down ? 125 : 126
+            try sendKey(key, code: code, to: root)
+            try sendKey(key, code: code, isARepeat: true, to: root)
+            try #require(root.selection == target)
+
+            try sendKey(key, code: code, isARepeat: true, to: root)
+            #expect(root.menuView.rowScreenFrame(target) == nil)
+            #expect(root.menuView.rowScreenFrame(down ? count - 1 : 0)?.height == line)
+            #expect(root.selection == (keepsSelection ? target : nil))
+            try sendKey(key, code: code, isARepeat: true, to: root)
+            #expect(root.selection == (keepsSelection ? target : start))
+        }
+
+        try checkSelection(gapAboveMenu: 0, keepsSelection: startsOnPage)
+        if startsOnPage {
+            // A shorter opening page immediately affects Down. Up allows the
+            // window to grow by one padded row before it counts the arrow.
+            let paddedRow = line + 2 * style.padding
+            if !down {
+                try checkSelection(gapAboveMenu: paddedRow, keepsSelection: true)
+            }
+            try checkSelection(gapAboveMenu: down ? 1 : paddedRow + 1, keepsSelection: false)
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func loopingRequiresAFreshPressAfterScrollingPastDisabledRows(down: Bool) throws {
+        let screen = try #require(NSScreen.main)
+        let page = Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight) + 1
+        let items = (0..<(page * 3)).map { index in
+            AlternativeMenuItem.action("Row", isEnabled: index == page || index == page + 1) { _ in }
+        }
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        session.isVerticalArrowKeyNavigationLoopingEnabled = true
+        let key: NSEvent.SpecialKey = down ? .downArrow : .upArrow
+        let code: UInt16 = down ? 125 : 126
+        let boundary = down ? page + 1 : page
+        try sendKey(key, code: code, to: root)
+        try sendKey(key, code: code, isARepeat: true, to: root)
+        try #require(root.selection == boundary)
+
+        for _ in 0..<3 {
+            try sendKey(key, code: code, isARepeat: true, to: root)
+            #expect(root.selection == boundary)
+        }
+        #expect(root.menuView.rowScreenFrame(down ? items.count - 1 : 0) != nil)
+        try sendKey(key, code: code, to: root)
+        #expect(root.selection == (down ? page : page + 1))
     }
 
     @Test

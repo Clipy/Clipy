@@ -114,7 +114,7 @@ final class AlternativeMenuPanel: NSPanel {
         menuView.resetScrollPosition()
         alphaValue = 1
         makeKeyAndOrderFront(nil)
-        layoutAndRevealSelection()
+        menuView.layoutAndRevealSelection()
     }
 
     func openSubmenu(beside parent: AlternativeMenuPanel, rowFrame: NSRect?, prefersLeft: Bool) {
@@ -141,7 +141,7 @@ final class AlternativeMenuPanel: NSPanel {
         alphaValue = 1
         // Keep the submenu in front even when a click raises its parent.
         parent.addChildWindow(self, ordered: .above)
-        layoutAndRevealSelection()
+        menuView.layoutAndRevealSelection()
     }
 
     func dismiss() {
@@ -217,7 +217,7 @@ final class AlternativeMenuPanel: NSPanel {
             fitMenu(on: screen)
         }
         menuView.resetScrollPosition()
-        layoutAndRevealSelection()
+        menuView.layoutAndRevealSelection()
     }
 
     func rowIndex(at point: NSPoint) -> Int? {
@@ -236,7 +236,7 @@ final class AlternativeMenuPanel: NSPanel {
         }
     }
 
-    func moveSelection(by direction: Int, wrapping: Bool = false) {
+    func moveSelection(by direction: Int, wrapping: Bool = false, isARepeat: Bool = false) {
         guard let current = selection else {
             moveToEdge(bottom: direction < 0)
             return
@@ -248,10 +248,12 @@ final class AlternativeMenuPanel: NSPanel {
         if let next {
             selectRow(next)
             menuView.scrollRowToVisible(next, skippingDisabledRows: next > current + 1)
-        } else if wrapping {
+        } else if wrapping && !isARepeat {
             moveToEdge(bottom: direction < 0)
         } else if current != (direction > 0 ? items.count - 1 : 0) {
-            menuView.scrollPastDisabledRows(down: direction > 0)
+            // Keep the boundary selection during a repeat. Otherwise the next
+            // repeat starts at the opposite edge as if nothing were selected.
+            menuView.scrollPastDisabledRows(down: direction > 0, keepingSelection: wrapping)
         }
     }
 
@@ -363,13 +365,6 @@ private extension AlternativeMenuPanel {
         // 0.125 pt away (e.g. 613.95 becomes 614); otherwise round the limit down.
         let maximumWidth = abs(limit - nearestPoint) < 0.125 ? nearestPoint : floor(limit)
         return min(ceil(preferredWidth), maximumWidth, availableWidth)
-    }
-
-    func layoutAndRevealSelection() {
-        menuView.layoutSubtreeIfNeeded()
-        if let selection {
-            menuView.scrollRowToVisible(selection)
-        }
     }
 
     func fitMenu(on screen: NSScreen, openingAt point: NSPoint? = nil, anchorsToFirstItem: Bool = false) {
