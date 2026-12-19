@@ -32,6 +32,13 @@ final class AlternativeMenuAccessibilityView: NSView {
     override func accessibilityTitle() -> String? { NSAccessibility.Role.menu.description(with: nil) }
     override func accessibilityChildren() -> [Any]? { elements.compactMap { $0 } }
 
+    override func accessibilityFrame() -> NSRect {
+        guard let menuView, !menuView.hasHeader, let window = menuView.window else {
+            return super.accessibilityFrame()
+        }
+        return window.convertToScreen(menuView.convert(menuView.bounds, to: nil))
+    }
+
     override func accessibilityVisibleChildren() -> [Any]? {
         elements.compactMap { $0 }.filter { !$0.accessibilityFrame().isEmpty }
     }
