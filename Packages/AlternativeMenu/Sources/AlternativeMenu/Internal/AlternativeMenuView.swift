@@ -440,7 +440,9 @@ extension AlternativeMenuView {
         guard targetOrigin != clip.bounds.origin else {
             return growth > 0
         }
-        state.downArrowThreshold = nil
+        // Home and Page Up can reach the top before an enabled row is found.
+        // A subsequent selection that is already visible won't scroll again.
+        state.downArrowThreshold = !fromWheel && documentOffset == 0 ? AlternativeMenuStyle.current.padding : nil
         clip.scroll(to: targetOrigin)
         scrollView.reflectScrolledClipView(clip)
         return true

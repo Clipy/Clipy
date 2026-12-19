@@ -345,15 +345,18 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         #expect(row.minY == panel.frame.minY + (alreadyScrolled ? style.padding : style.minimumRowHeight))
     }
 
-    @Test(arguments: [CGFloat(2), 5, 6, 17])
-    func returningToTheTopRestoresTheInitialDownArrow(clippedHeight: CGFloat) throws {
+    @Test(arguments: [CGFloat(2), 5, 6, 17], [false, true])
+    func returningToTheTopRestoresTheInitialDownArrow(clippedHeight: CGFloat, skipsFirst: Bool) throws {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
         let style = AlternativeMenuStyle.current
         let line = style.minimumRowHeight
         let top = screen.frame.maxY - style.screenEdgeInset
         let available = top - screen.visibleFrame.minY - style.screenEdgeInset
-        let items = makeItems(menuHeight: available + style.padding + clippedHeight, imageWidth: 16)
+        var items = makeItems(menuHeight: available + style.padding + clippedHeight, imageWidth: 16)
+        if skipsFirst {
+            items[0] = .action("Disabled", isEnabled: false) { _ in }
+        }
         let panel = AlternativeMenuPanel()
         defer { panel.dismiss() }
         panel.setItems(items, highlightsFirstItem: false)
@@ -364,6 +367,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         panel.moveToEdge(bottom: true)
         #expect(panel.edgeScrollDirection(at: bottom) == 0)
         panel.moveToEdge(bottom: false)
+        #expect(panel.selection == (skipsFirst ? 1 : 0))
         #expect(panel.edgeScrollDirection(at: bottom) == expected)
     }
 
