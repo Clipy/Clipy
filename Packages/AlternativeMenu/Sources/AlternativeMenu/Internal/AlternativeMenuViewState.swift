@@ -24,6 +24,7 @@ final class AlternativeMenuViewState {
     var selection: Int?
     var isSelectionEmphasized = true
     var hidesSelection = false
+    var downArrowThreshold: CGFloat?
     var scrollAvailability = AlternativeMenuScrollAvailability(offset: 0, contentHeight: 0, viewportHeight: 0, topPadding: 0)
     @ObservationIgnored
     weak var scrollView: NSScrollView?
@@ -60,6 +61,7 @@ final class AlternativeMenuViewState {
     }
 
     func setRows(_ rows: [AlternativeMenuRowData]) {
+        downArrowThreshold = AlternativeMenuStyle.current.padding
         let keyColumnWidth = rows.lazy.map(\.keyEquivalent).filter(\.usesSharedKeyColumn).map(\.keyWidth).max() ?? 0
         let modifierColumnWidth = rows.lazy.map(\.keyEquivalent.modifierColumnWidth).max() ?? 0
         let trailingColumnWidth = rows.lazy.map(\.trailingWidth).max() ?? 0
@@ -145,7 +147,8 @@ final class AlternativeMenuViewState {
             offset: offset,
             contentHeight: contentHeight,
             viewportHeight: viewportHeight,
-            topPadding: topPadding
+            topPadding: topPadding,
+            downArrowThreshold: downArrowThreshold
         )
     }
 }

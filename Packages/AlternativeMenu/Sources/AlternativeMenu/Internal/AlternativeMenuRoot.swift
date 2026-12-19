@@ -41,7 +41,10 @@ struct AlternativeMenuRoot: View {
     }
 
     private func menuItems(viewportHeight: CGFloat) -> some View {
-        ScrollView(showsIndicators: false) {
+        let contentHeight = state.contentHeight
+        let topPadding = header == nil ? AlternativeMenuStyle.current.padding : 0
+        let downArrowThreshold = state.downArrowThreshold
+        return ScrollView(showsIndicators: false) {
             // Keep exact positions for every row, including large images.
             // Lazy height estimates can select a different row than the one hit.
             VStack(spacing: 0) {
@@ -83,12 +86,13 @@ struct AlternativeMenuRoot: View {
                 scrollView?.setAccessibilityElement(false)
                 state.scrollView = scrollView
             }
-            .onGeometryChange(for: AlternativeMenuScrollAvailability.self) { [contentHeight = state.contentHeight, topPadding = header == nil ? AlternativeMenuStyle.current.padding : 0] geometry in
+            .onGeometryChange(for: AlternativeMenuScrollAvailability.self) { geometry in
                 AlternativeMenuScrollAvailability(
                     offset: max(0, -geometry.frame(in: .named(menuItemsCoordinateSpace)).minY),
                     contentHeight: contentHeight,
                     viewportHeight: viewportHeight,
-                    topPadding: topPadding
+                    topPadding: topPadding,
+                    downArrowThreshold: downArrowThreshold
                 )
             } action: {
                 state.scrollAvailability = $0

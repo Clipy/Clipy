@@ -259,20 +259,34 @@ extension AlternativeMenuView {
         let availability = scrollAvailability
         let verticalRange = state.rows[index].verticalRange
         let (top, bottom) = visibleRowBounds(for: availability)
+        let style = AlternativeMenuStyle.current
+        var hadUpArrow = availability.canScrollUp
+        let moved: Bool
         // If a row is taller than the viewport, NSMenu reveals its clipped
         // leading edge first, or the trailing edge when the top is visible.
         if verticalRange.lowerBound < top {
-            return scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
+            moved = scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
         } else if verticalRange.upperBound > bottom {
             let distance = verticalRange.upperBound - bottom
-            let padding = AlternativeMenuStyle.current.padding
             // NSMenu evaluates the footer one step at a time when navigating
             // past disabled rows. Only the final step can include the footer.
-            let remaining = state.contentHeight - padding - verticalRange.upperBound
+            let remaining = state.contentHeight - style.padding - verticalRange.upperBound
             let finalStep = skippingDisabledRows ? min(distance, state.rows[index].rowHeight) : distance
-            return scrollMenuItems(by: distance + (finalStep >= remaining ? padding : 0))
+            let footer = finalStep >= remaining ? style.padding : 0
+            moved = scrollMenuItems(by: distance + footer)
+            if skippingDisabledRows, state.offset - finalStep - footer > style.padding {
+                hadUpArrow = true
+            }
+        } else {
+            return false
         }
-        return false
+        if moved {
+            // At the top NSMenu tolerates one inset of clipped row content.
+            // When both positions have an up arrow it also counts that space.
+            let arrow = hadUpArrow && state.offset > 0 ? style.minimumRowHeight : 0
+            state.downArrowThreshold = style.padding + arrow
+        }
+        return moved
     }
 
     /// Reveal the row and return whether it belongs to the page where the key
@@ -287,7 +301,17 @@ extension AlternativeMenuView {
         let growth = viewportHeight - openingViewportHeight
         let ignoresArrow = offset == maximumScrollOffset && growth <= style.minimumRowHeight + 2 * style.padding
         let start = ignoresArrow ? offset - style.padding : top
-        scrollRowToVisible(index, skippingDisabledRows: skippingDisabledRows)
+        // The last disabled row can remove the down arrow and expose the
+        // target in its place. Only that step needs a separate scroll.
+        let remaining = state.contentHeight - style.padding - row.lowerBound
+        if skippingDisabledRows, index > 0, row.lowerBound > bottom,
+           remaining <= 2 * style.minimumRowHeight + style.padding {
+            scrollRowToVisible(index - 1, skippingDisabledRows: true)
+        }
+        let moved = scrollRowToVisible(index, skippingDisabledRows: skippingDisabledRows)
+        if !moved, row.upperBound == state.offset + viewportHeight {
+            return true
+        }
         // Growing the panel without moving its rows extends the same page.
         return state.offset == offset || (row.lowerBound < bottom && row.upperBound > start)
     }
@@ -414,6 +438,7 @@ extension AlternativeMenuView {
         guard targetOrigin != clip.bounds.origin else {
             return growth > 0
         }
+        state.downArrowThreshold = nil
         clip.scroll(to: targetOrigin)
         scrollView.reflectScrolledClipView(clip)
         return true

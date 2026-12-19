@@ -1,3 +1,5 @@
+// swiftlint:disable file_length
+
 //
 //  AlternativeMenuPanelTests.swift
 //  AlternativeMenu
@@ -275,6 +277,96 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         }
     }
 
+    @Test(arguments: [false, true], [CGFloat(0), 5, 6])
+    func arrowsUseTheBottomIndicatorSpaceWhenApproachingTheLastRow(skipsRow: Bool, extraHeight: CGFloat) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let last = Int(screen.frame.height / line) * 2
+        let image = NSImage(size: NSSize(width: 16, height: line + extraHeight - style.rowContentVerticalPadding))
+        let items = (0...last).map { index in
+            AlternativeMenuItem.action(
+                "Row", isEnabled: index >= last - (skipsRow ? 1 : 2), image: index == last ? image : nil
+            ) { _ in }
+        }
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding))
+
+        let bottom = NSPoint(x: panel.frame.midX, y: panel.frame.minY + line / 2)
+        let losesArrow = extraHeight <= style.padding
+        panel.moveSelection(by: 1)
+        if !skipsRow {
+            #expect(panel.edgeScrollDirection(at: bottom) == (losesArrow ? 0 : 1))
+            #expect(panel.rowIndex(at: bottom) == (losesArrow ? last - 1 : nil))
+            panel.moveSelection(by: 1)
+        }
+        try #require(panel.selection == last - 1)
+        let row = try #require(panel.menuView.rowScreenFrame(last - 1))
+        #expect(row.minY == panel.frame.minY + (losesArrow ? 0 : line))
+        #expect(panel.edgeScrollDirection(at: bottom) == 0)
+        if skipsRow, losesArrow {
+            // The disabled row revealed the selection without another scroll.
+            panel.moveSelection(by: -1)
+            #expect(panel.selection == last - 1)
+            #expect(panel.menuView.rowScreenFrame(0) != nil)
+        }
+        panel.moveSelection(by: 1)
+        #expect(panel.selection == last)
+        #expect(panel.menuView.rowScreenFrame(last)?.minY == panel.frame.minY + style.padding)
+
+        // A wheel tick back from the end restores the down arrow.
+        #expect(panel.menuView.scrollWheel(by: -line))
+        #expect(panel.edgeScrollDirection(at: bottom) == 1)
+        #expect(panel.rowIndex(at: bottom) == nil)
+    }
+
+    @Test(arguments: [false, true])
+    func revealingARowNearTheEndAccountsForThePreviousUpArrow(alreadyScrolled: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let page = Int(screen.frame.height / style.minimumRowHeight)
+        let last = 2 * page - 1
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(Array(repeating: .action("Row") { _ in }, count: last + 1), highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding))
+        if alreadyScrolled {
+            panel.selectRow(page + 1, scroll: true)
+        }
+        panel.selectRow(last - 2, scroll: true)
+        let bottom = NSPoint(x: panel.frame.midX, y: panel.frame.minY + style.minimumRowHeight / 2)
+        #expect(panel.edgeScrollDirection(at: bottom) == (alreadyScrolled ? 0 : 1))
+        panel.moveSelection(by: 1)
+        let row = try #require(panel.menuView.rowScreenFrame(last - 1))
+        #expect(row.minY == panel.frame.minY + (alreadyScrolled ? style.padding : style.minimumRowHeight))
+    }
+
+    @Test(arguments: [CGFloat(2), 5, 6, 17])
+    func returningToTheTopRestoresTheInitialDownArrow(clippedHeight: CGFloat) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let available = top - screen.visibleFrame.minY - style.screenEdgeInset
+        let items = makeItems(menuHeight: available + style.padding + clippedHeight, imageWidth: 16)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: top - style.padding))
+        let bottom = NSPoint(x: panel.frame.midX, y: panel.frame.minY + line / 2)
+        let expected: CGFloat = clippedHeight > style.padding ? 1 : 0
+        #expect(panel.edgeScrollDirection(at: bottom) == expected)
+        panel.moveToEdge(bottom: true)
+        #expect(panel.edgeScrollDirection(at: bottom) == 0)
+        panel.moveToEdge(bottom: false)
+        #expect(panel.edgeScrollDirection(at: bottom) == expected)
+    }
+
     @Test
     func fractionalWheelTicksMoveWholeLinesInBothDirections() throws {
         _ = NSApplication.shared
@@ -308,12 +400,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         // Open above the anchor with 2½ lines of content still hidden.
         let anchor = bottom + 4 * line - style.padding - 1
         let height = top - anchor + 2.5 * line
-        let rowsHeight = height - 2 * style.padding
-        let count = Int(rowsHeight / line) - 1
-        let imageHeight = rowsHeight - CGFloat(count) * line - style.rowContentVerticalPadding
-        let image = NSImage(size: NSSize(width: 20, height: imageHeight))
-        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
-        items.append(.action("Last", image: image) { _ in })
+        let items = makeItems(menuHeight: height, imageWidth: 20)
         let panel = AlternativeMenuPanel()
         defer { panel.dismiss() }
         panel.setItems(items, highlightsFirstItem: false)
@@ -344,12 +431,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         let top = screen.frame.maxY - style.screenEdgeInset
         let available = top - screen.visibleFrame.minY - style.screenEdgeInset
         let overflow = line + extra
-        let rowsHeight = available + overflow - 2 * style.padding
-        let count = Int(rowsHeight / line) - 1
-        let imageHeight = rowsHeight - CGFloat(count) * line - style.rowContentVerticalPadding
-        let image = NSImage(size: NSSize(width: 28, height: imageHeight))
-        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
-        items.append(.action("Last", image: image) { _ in })
+        let items = makeItems(menuHeight: available + overflow, imageWidth: 28)
         let panel = AlternativeMenuPanel()
         defer { panel.dismiss() }
         panel.setItems(items, highlightsFirstItem: false)
@@ -466,6 +548,17 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
             #expect(!panel.menuView.hidesSelection)
             #expect(panel.selection == 0)
         }
+    }
+
+    private func makeItems(menuHeight: CGFloat, imageWidth: CGFloat) -> [AlternativeMenuItem] {
+        let style = AlternativeMenuStyle.current
+        let rowsHeight = menuHeight - 2 * style.padding
+        let count = Int(rowsHeight / style.minimumRowHeight) - 1
+        let imageHeight = rowsHeight - CGFloat(count) * style.minimumRowHeight - style.rowContentVerticalPadding
+        let image = NSImage(size: NSSize(width: imageWidth, height: imageHeight))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        items.append(.action("Last", image: image) { _ in })
+        return items
     }
 
     private func openChild(_ child: AlternativeMenuPanel, beside root: AlternativeMenuPanel) throws {

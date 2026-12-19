@@ -19,9 +19,10 @@ struct AlternativeMenuScrollAvailability: Equatable {
     let topInset: CGFloat
     let bottomInset: CGFloat
 
-    init(offset: CGFloat, contentHeight: CGFloat, viewportHeight: CGFloat, topPadding: CGFloat) {
+    init(offset: CGFloat, contentHeight: CGFloat, viewportHeight: CGFloat, topPadding: CGFloat, downArrowThreshold: CGFloat? = nil) {
         self.canScrollUp = offset > Self.scrollThreshold
-        self.canScrollDown = offset + viewportHeight < contentHeight - AlternativeMenuStyle.current.padding - Self.scrollThreshold
+        let rowsHeight = contentHeight - AlternativeMenuStyle.current.padding
+        self.canScrollDown = offset + viewportHeight < rowsHeight - (downArrowThreshold ?? Self.scrollThreshold)
         // The padding above the viewport already occupies part of the scroll indicator's area.
         self.topInset = canScrollUp ? max(0, AlternativeMenuStyle.current.minimumRowHeight - topPadding) : 0
         self.bottomInset = canScrollDown ? AlternativeMenuStyle.current.minimumRowHeight : 0
