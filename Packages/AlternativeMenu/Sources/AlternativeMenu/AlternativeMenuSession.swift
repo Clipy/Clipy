@@ -684,6 +684,12 @@ private extension AlternativeMenuSession {
                 return false
             }
             if event.type == .leftMouseDown, let index = panel.rowIndex(at: point) {
+                // NSMenu cancels a click on a stationary pointer after a key
+                // press instead of activating the row left under the pointer.
+                guard lastPointer != nil else {
+                    animateDismissal()
+                    return true
+                }
                 if pendingSubmenuTransition?.transition != .open(panel, index) {
                     cancelSubmenuTransition()
                 }

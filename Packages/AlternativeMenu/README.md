@@ -60,7 +60,8 @@ For a menu opened on mouse-down, pass
 the triggering event as `event:` to support dragging into an item to select it.
 
 After keyboard navigation, the menu ignores wheel events until the pointer
-moves.
+moves. Clicking a row before moving the pointer dismisses the menu without
+running an action.
 
 Use `isVisible` to check whether the menu is open and `dismiss()` to close it.
 

@@ -338,6 +338,7 @@ extension AlternativeMenuSessionTests {
             try sendKey(.downArrow, code: 125, to: root)
             let firstRow = try #require(root.menuView.rowScreenFrame(0))
             let point = NSPoint(x: firstRow.midX, y: firstRow.midY)
+            try sendMouse(.mouseMoved, at: point, to: root)
             try sendMouse(.leftMouseDown, at: point, to: root)
             try sendMouse(.leftMouseUp, at: point, to: root)
             try #require(root.menuView.expandedRow == nil)
@@ -399,6 +400,29 @@ extension AlternativeMenuSessionTests {
         try await waitForSubmenu(at: 0, in: root)
     }
 
+    @Test(arguments: [false, true])
+    func clickingAfterArrowNavigationRequiresPointerMovementToActivate(movesPointer: Bool) async throws {
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("First") { _ in actions.append("First") },
+            .action("Second") { _ in actions.append("Second") }
+        ])
+        defer { session.dismiss() }
+        try hoverRow(0, in: root)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 1)
+
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX + (movesPointer ? 1 : 0), y: row.midY)
+        if movesPointer {
+            try sendMouse(.mouseMoved, at: point, to: root)
+        }
+        try sendMouse(.leftMouseDown, at: point, to: root)
+        try sendMouse(.leftMouseUp, at: point, to: root)
+        try await waitForDismissal(session)
+        #expect(actions == (movesPointer ? ["First"] : []))
+    }
+
     @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49)], [false, true])
     func explicitShortcutWinsOverConfirmingTheSelection(key: (String, UInt16), hasShortcut: Bool) async throws {
         let (character, code) = key
@@ -412,12 +436,16 @@ extension AlternativeMenuSessionTests {
         try #require(root.selection == 0)
         try sendKey(character, code: code, to: root)
 
+        try await waitForDismissal(session)
+        #expect(actions == [hasShortcut ? "Shortcut" : "Selected"])
+    }
+
+    private func waitForDismissal(_ session: AlternativeMenuSession) async throws {
         let deadline = ContinuousClock.now + .seconds(2)
         while session.isVisible, .now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }
         #expect(!session.isVisible)
-        #expect(actions == [hasShortcut ? "Shortcut" : "Selected"])
     }
 
     @Test(arguments: [NSEvent.ModifierFlags(), .command])
