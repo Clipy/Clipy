@@ -494,9 +494,16 @@ extension AlternativeMenuSession {
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
+        let navigatesRows = modifiers.isEmpty && (event.specialKey == .upArrow || event.specialKey == .downArrow)
         let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
         if !headerIsFocused {
             lastPointer = nil
+        }
+        if navigatesRows {
+            let direction = event.specialKey == .downArrow ? 1 : -1
+            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat)
+            didNavigate(in: panel)
+            return true
         }
         if handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
@@ -553,8 +560,8 @@ extension AlternativeMenuSession {
         case .downArrow where modifiers.contains(.option), .end:
             panel.moveToEdge(bottom: true)
         case .downArrow, .upArrow:
-            let wraps = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat
-            panel.moveSelection(by: event.specialKey == .downArrow ? 1 : -1, wrapping: wraps)
+            let down = event.specialKey == .downArrow
+            panel.moveSelection(by: down ? 1 : -1)
         default:
             return selectByTyping(event, in: panel)
         }
