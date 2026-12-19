@@ -702,14 +702,14 @@ extension AlternativeMenuSessionTests {
 
         try hoverRow(3, in: root)
         try scroll(line, phase: .began)
+        try scroll(-9, phase: .changed)
         try scroll(line, phase: .cancelled)
         #expect(root.menuView.rowScreenFrame(2) == row)
 
-        // The parent moves under the pointer only after the net distance exceeds 10 points.
+        // NSMenu retains the accumulated motion across cancellation and a new gesture.
         try scroll(0, phase: .began)
-        try scroll(-8, phase: .changed)
         try scroll(3, phase: .changed)
-        try scroll(-5, phase: .changed)
+        try scroll(-4, phase: .changed)
         #expect(root.menuView.rowScreenFrame(2) == row)
         try scroll(-1, phase: .changed)
         try #require(root.menuView.rowScreenFrame(3) == row)
