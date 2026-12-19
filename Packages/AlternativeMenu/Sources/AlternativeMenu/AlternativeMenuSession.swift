@@ -476,7 +476,8 @@ extension AlternativeMenuSession {
         if !modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
-        let activatesWithSpace = key == " " && modifiers.isEmpty && !root.isHeaderControlFocused
+        let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
+            && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
         if key == "\r" || key == "\u{3}" || activatesWithSpace {
             cancelSubmenuTransition()
             if let selection = panel.selection {

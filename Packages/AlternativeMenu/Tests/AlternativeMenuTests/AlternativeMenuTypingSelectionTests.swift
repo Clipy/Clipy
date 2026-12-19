@@ -142,6 +142,9 @@ struct AlternativeMenuTypingSelectionTests {
         let items = ["Zebra", "Delta", "Alpha", "Charlie"].map { AlternativeMenuItem.action($0) { _ in } }
         let event = try key(input, modifiers: input == "\t" ? [] : .shift)
         #expect(typing.select(event, in: items).index == 2)
+        #expect(typing.continuesSequence(with: try key(" ", at: 10.05)))
+        typing.reset()
+        #expect(!typing.continuesSequence(with: try key(" ", at: 10.1)))
     }
 
     @Test

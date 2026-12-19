@@ -50,6 +50,17 @@ final class AlternativeMenuTypingSelection {
         }
     }
 
+    /// A space continues a title during type selection and confirms the
+    /// highlighted item after the system's type selection timeout.
+    func continuesSequence(with event: NSEvent) -> Bool {
+        guard let selector else { return false }
+        return !UCTypeSelectWouldResetBuffer(selector, nil, timestamp(for: event))
+    }
+
+    private func timestamp(for event: NSEvent) -> TimeInterval {
+        event.timestamp == 0 ? ProcessInfo.processInfo.systemUptime : event.timestamp
+    }
+
     /// Processes a typing event and returns a selection candidate.
     ///
     /// - Returns: `handled` indicates whether the event was consumed. A `nil` index
@@ -67,7 +78,7 @@ final class AlternativeMenuTypingSelection {
             return (false, nil)
         }
 
-        let timestamp = event.timestamp == 0 ? ProcessInfo.processInfo.systemUptime : event.timestamp
+        let timestamp = timestamp(for: event)
         var updatesSelection = DarwinBoolean(false)
         guard UCTypeSelectAddKeyToSelector(selector, key as CFString, timestamp, &updatesSelection) == noErr else {
             reset()

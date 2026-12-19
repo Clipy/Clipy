@@ -61,6 +61,11 @@ the triggering event as `event:` to support dragging into an item to select it.
 
 Use `isVisible` to check whether the menu is open and `dismiss()` to close it.
 
+When a header control doesn't have focus, type part of a title to select an
+item. Space continues the title while the system's typing sequence is active.
+After the sequence expires, Space activates the selection. Return activates it
+immediately.
+
 Set `session.isVerticalArrowKeyNavigationLoopingEnabled = true` to let Up on the first enabled item
 select the last, and Down on the last select the first. Holding an arrow key
 stops at the edge until the user releases and presses it again.
