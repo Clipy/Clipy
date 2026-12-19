@@ -22,9 +22,9 @@ enum AlternativeMenuSubmenuGeometry {
         guard let rowFrame else {
             // With no visible row, NSMenu anchors at the global origin. It
             // clips the width at the screen inset but keeps the original x.
-            let x = -inset
-            let width = max(0, x + preferredWidth - bounds.minX)
-            return NSRect(x: x, y: bounds.minY, width: width, height: height)
+            let originX = -inset
+            let width = max(0, originX + preferredWidth - bounds.minX)
+            return NSRect(x: originX, y: bounds.minY, width: width, height: height)
         }
         let leftEdge = min(parentFrame.minX + inset, bounds.maxX)
         let rightEdge = max(parentFrame.maxX - inset, bounds.minX)

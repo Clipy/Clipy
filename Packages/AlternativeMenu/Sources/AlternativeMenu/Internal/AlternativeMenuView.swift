@@ -196,7 +196,11 @@ final class AlternativeMenuView: NSView {
         }
         return 0
     }
+}
 
+// MARK: - Scrolling
+
+extension AlternativeMenuView {
     @discardableResult
     func scrollMenuItems(by delta: CGFloat) -> Bool {
         scrollMenuItems(to: state.offset + delta)
