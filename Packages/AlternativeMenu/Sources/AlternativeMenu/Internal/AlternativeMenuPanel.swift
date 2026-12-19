@@ -253,6 +253,9 @@ final class AlternativeMenuPanel: NSPanel {
 
     func scrollWheelByEvent(_ event: NSEvent) -> Bool {
         toolTip.hide()
+        guard event.phase != .began, event.phase != .cancelled, event.momentumPhase != .ended else {
+            return false
+        }
         let lineHeight = AlternativeMenuStyle.current.minimumRowHeight
         let distance = -event.scrollingDeltaY
         let movement: CGFloat
@@ -262,9 +265,6 @@ final class AlternativeMenuPanel: NSPanel {
             movement = distance.rounded(.awayFromZero) * lineHeight
         } else {
             // NSMenu accumulates a trackpad gesture and moves in whole menu lines.
-            if event.phase == .began || event.phase == .cancelled {
-                wheelScrollRemainder = 0
-            }
             wheelScrollRemainder += distance
             movement = (wheelScrollRemainder / lineHeight).rounded(.towardZero) * lineHeight
             wheelScrollRemainder -= movement

@@ -405,9 +405,10 @@ extension AlternativeMenuSessionTests {
         )?.cgEvent?.copy())
         wheel.type = .scrollWheel
         wheel.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
-        func scroll(_ delta: Int64, phase: CGScrollPhase) throws {
+        func scroll(_ delta: Int64, phase: CGScrollPhase? = nil, momentum: CGMomentumScrollPhase = .none) throws {
             wheel.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: delta)
-            wheel.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase.rawValue))
+            wheel.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase?.rawValue ?? 0))
+            wheel.setIntegerValueField(.scrollWheelEventMomentumPhase, value: Int64(momentum.rawValue))
             let event = try #require(NSEvent(cgEvent: wheel))
             try #require(event.window === root)
             NSApp.sendEvent(event)
@@ -418,14 +419,23 @@ extension AlternativeMenuSessionTests {
         }
         try #require(root.selection == 3)
         try scroll(1, phase: .changed)
+        try scroll(-1, phase: .changed)
         try scroll(0, phase: .ended)
         try await waitForSubmenu(at: 3, in: root)
 
         try sendKey(.upArrow, code: 126, to: root)
         try sendKey(.downArrow, code: 125, to: root)
+        let line = -Int64(lineHeight)
+        try scroll(line, phase: .began)
+        try scroll(line, phase: .cancelled)
+        #expect(root.menuView.rowScreenFrame(2) == row)
+
         // A full line brings the same selected parent under the stationary pointer.
-        try scroll(-Int64(lineHeight), phase: .began)
-        try #require(root.menuView.rowScreenFrame(2) != row)
+        try scroll(0, phase: .began)
+        try scroll(line, phase: .changed)
+        try scroll(0, phase: .ended)
+        try scroll(line, momentum: .end)
+        try #require(root.menuView.rowScreenFrame(3) == row)
         try #require(root.selection == 3)
         try await Task.sleep(for: .milliseconds(400))
         #expect(root.menuView.expandedRow == nil)
