@@ -262,20 +262,20 @@ private extension AlternativeMenuSession {
         panel.menuView.onCancelMenu = { [weak self] in
             self?.animateDismissal()
         }
-        panel.menuView.onSelectRow = { [weak self, weak panel] index in
+        panel.menuView.onSelectRow = { [weak self, weak panel] index, scroll in
             guard let self, let panel, isPresented, dismissalTask == nil, contains(panel) else {
                 return
             }
             stopInteractionTimers()
             typingSelection.reset()
-            // NSMenu reveals disabled items but keeps the previous highlight while it remains visible.
-            if let index, !panel.items[index].isEnabled {
+            // Selecting an individual disabled item reveals it and preserves a visible highlight.
+            if scroll, let index, !panel.items[index].isEnabled {
                 panel.menuView.scrollRowToVisible(index)
                 guard let current = panel.selection, panel.menuView.rowScreenFrame(current) == nil else {
                     return
                 }
             }
-            panel.selectRow(index, scroll: true)
+            panel.selectRow(index, scroll: scroll)
             updateSubmenuForSelection(in: panel, opensSubmenu: false)
             emphasizeSelection(in: panel)
         }

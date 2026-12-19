@@ -110,6 +110,10 @@ struct AlternativeMenuAccessibilityViewTests {
         #expect(menu.accessibilityFrame() == root.frame)
         #expect(root.menuView.rowScreenFrame(count - 1) == nil)
 
+        menu.setAccessibilitySelectedChildren([last, first])
+        #expect(root.selection == count - 1)
+        #expect(root.menuView.rowScreenFrame(count - 1) == nil)
+
         last.setAccessibilitySelected(true)
         #expect(root.selection == count - 1)
         #expect(last.accessibilityFrame() == root.menuView.rowScreenFrame(count - 1))
@@ -126,7 +130,24 @@ struct AlternativeMenuAccessibilityViewTests {
         #expect(root.selection == 0)
         first.setAccessibilitySelected(false)
         #expect(root.selection == nil)
+
+        menu.setAccessibilitySelectedChildren([first])
+        #expect(root.selection == 0)
+        #expect(first.accessibilityFrame() == root.menuView.rowScreenFrame(0))
+        menu.setAccessibilitySelectedChildren([])
+        #expect(first.isAccessibilitySelected())
+        menu.setAccessibilitySelectedChildren([rows[1]])
+        #expect(root.selection == nil)
         #expect(session.isVisible)
+        #expect(!performed)
+
+        session.updateItems([.action("New") { _ in performed = true }])
+        first.setAccessibilitySelected(true)
+        menu.setAccessibilitySelectedChildren([first])
+        #expect(root.selection == nil)
+        #expect(first.accessibilityFrame().isEmpty)
+        #expect(!first.accessibilityPerformPress())
+        #expect(menu.accessibilityVisibleChildren()?.count == 1)
         #expect(!performed)
     }
 

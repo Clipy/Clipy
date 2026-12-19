@@ -52,6 +52,14 @@ final class AlternativeMenuAccessibilityView: NSView {
         return [element]
     }
 
+    override func setAccessibilitySelectedChildren(_ children: [Any]?) {
+        guard let row = children?.first as? Row, containsRow(at: row.index, identity: ObjectIdentifier(row)) else {
+            return
+        }
+        // NSMenu changes the selection without scrolling when the request targets the menu.
+        menuView?.onSelectRow?(row.index, false)
+    }
+
     nonisolated override func accessibilityHitTest(_ point: NSPoint) -> Any? {
         guard Thread.isMainThread else {
             return self
@@ -84,7 +92,7 @@ final class AlternativeMenuAccessibilityView: NSView {
     }
 
     private final class Row: NSAccessibilityElement, @unchecked Sendable {
-        private let index: Int
+        let index: Int
         private let owner: @MainActor @Sendable () -> AlternativeMenuAccessibilityView?
         private let hasSubmenu: Bool
 
@@ -120,10 +128,10 @@ final class AlternativeMenuAccessibilityView: NSView {
             guard accessibilityRole() == .menuItem else { return }
             withCurrentMenu(()) { menu, index in
                 guard let view = menu.menuView, view.window?.isVisible == true,
-                    selected != (view.selection == index) else {
+                    selected || view.selection == index else {
                     return
                 }
-                view.onSelectRow?(selected ? index : nil)
+                view.onSelectRow?(selected ? index : nil, true)
             }
         }
 
