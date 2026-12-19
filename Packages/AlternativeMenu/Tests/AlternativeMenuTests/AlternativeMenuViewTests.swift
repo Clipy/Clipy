@@ -174,6 +174,20 @@ struct AlternativeMenuViewTests {
         #expect(fixture.offset == (rowOverflow > 0 ? rowOverflow + AlternativeMenuStyle.current.padding : 0))
     }
 
+    @Test(arguments: [false, true])
+    func revealingARowOnlyAddsTheFooterWhenTheMoveReachesTheRemainingHeight(atBoundary: Bool) throws {
+        let style = AlternativeMenuStyle.current
+        let height = style.minimumRowHeight
+        let items = Array(repeating: AlternativeMenuItem.action("Item") { _ in }, count: 10)
+        let fixture = try ScrollFixture(items: items, viewportHeight: height * 5 + (atBoundary ? 0 : 1))
+
+        // Showing row 6 above the down arrow requires three lines of
+        // movement at the boundary, with three more lines after that row.
+        fixture.view.scrollRowToVisible(6)
+        let expected = height * 3 + (atBoundary ? style.padding : -1)
+        #expect(fixture.offset == expected)
+    }
+
     @Test
     func retainsPageTargetsForStandardRows() throws {
         let items: [AlternativeMenuItem] = (0..<80).map { index in .action("Row \(index)") { _ in } }

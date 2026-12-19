@@ -231,7 +231,12 @@ final class AlternativeMenuView: NSView {
         } else if verticalRange.lowerBound < top {
             scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
         } else if verticalRange.upperBound > bottom {
-            scrollMenuItems(to: verticalRange.upperBound - viewportHeight + availability.bottomInset)
+            let distance = verticalRange.upperBound - bottom
+            let padding = AlternativeMenuStyle.current.padding
+            // NSMenu includes the footer when the move is at least as long
+            // as the content remaining below the target row.
+            let remaining = state.contentHeight - padding - verticalRange.upperBound
+            scrollMenuItems(by: distance + (distance >= remaining ? padding : 0))
         }
     }
 
