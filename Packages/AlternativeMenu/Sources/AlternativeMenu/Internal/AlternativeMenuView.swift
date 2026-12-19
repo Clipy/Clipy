@@ -251,9 +251,10 @@ extension AlternativeMenuView {
         return target
     }
 
-    func scrollRowToVisible(_ index: Int, skippingDisabledRows: Bool = false) {
+    @discardableResult
+    func scrollRowToVisible(_ index: Int, skippingDisabledRows: Bool = false) -> Bool {
         guard state.rows.indices.contains(index) else {
-            return
+            return false
         }
         let availability = scrollAvailability
         let verticalRange = state.rows[index].verticalRange
@@ -261,7 +262,7 @@ extension AlternativeMenuView {
         // If a row is taller than the viewport, NSMenu reveals its clipped
         // leading edge first, or the trailing edge when the top is visible.
         if verticalRange.lowerBound < top {
-            scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
+            return scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
         } else if verticalRange.upperBound > bottom {
             let distance = verticalRange.upperBound - bottom
             let padding = AlternativeMenuStyle.current.padding
@@ -269,8 +270,9 @@ extension AlternativeMenuView {
             // past disabled rows. Only the final step can include the footer.
             let remaining = state.contentHeight - padding - verticalRange.upperBound
             let finalStep = skippingDisabledRows ? min(distance, state.rows[index].rowHeight) : distance
-            scrollMenuItems(by: distance + (finalStep >= remaining ? padding : 0))
+            return scrollMenuItems(by: distance + (finalStep >= remaining ? padding : 0))
         }
+        return false
     }
 
     func scrollPastDisabledRows(down: Bool, keepingSelection: Bool) {

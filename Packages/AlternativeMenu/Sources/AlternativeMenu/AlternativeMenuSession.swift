@@ -277,16 +277,19 @@ private extension AlternativeMenuSession {
             if scroll, let index {
                 let pointer = hoveredPanel === panel ? lastPointer : nil
                 let hoveredRow = pointer.flatMap { panel.rowIndex(at: $0) }
-                panel.menuView.scrollRowToVisible(index)
+                let previousFrame = panel.selection.flatMap { panel.menuView.rowScreenFrame($0) }
+                let scrolled = panel.menuView.scrollRowToVisible(index)
                 // NSMenu tracks the new row and its tooltip when an accessibility
                 // request scrolls another item under a stationary pointer.
                 if let pointer, panel.rowIndex(at: pointer) != hoveredRow {
                     updateHover(in: panel, at: pointer, previous: nil, showsToolTip: !trackingRowPress)
                     return
                 }
-                // Revealing a disabled item preserves a visible highlight.
+                // NSMenu preserves keyboard navigation when revealing a disabled
+                // item. Other selections must remain visible across the scroll.
                 if !panel.items[index].isEnabled {
-                    guard let current = panel.selection, panel.menuView.rowScreenFrame(current) == nil else {
+                    guard scrolled, !panel.isKeyboardSelection, let current = panel.selection,
+                        previousFrame == nil || panel.menuView.rowScreenFrame(current) == nil else {
                         return
                     }
                 }
@@ -348,7 +351,8 @@ private extension AlternativeMenuSession {
     ///
     /// Keyboard entry selects the first enabled item in a previewed child.
     /// The root window retains header editing and IME focus throughout navigation.
-    func openSubmenu(of panel: AlternativeMenuPanel, row: Int, highlightsFirstItem: Bool) {
+    func openSubmenu(of panel: AlternativeMenuPanel, row: Int, enteringFrom source: ActivationSource? = nil) {
+        let highlightsFirstItem = source != nil
         // Accessibility can select a scrolled-out parent. Only keyboard entry
         // can open its submenu without a visible row to anchor a preview.
         let rowFrame = panel.menuView.rowScreenFrame(row)
@@ -390,6 +394,12 @@ private extension AlternativeMenuSession {
             panel.menuView.setExpandedRow(row)
             submenus.append(Submenu(panel: childPanel, parentRow: row))
         }
+        if let source {
+            // Entering from the keyboard protects both levels when an
+            // accessibility request reveals a disabled item in either one.
+            panel.isKeyboardSelection = source == .keyboard
+            childPanel.isKeyboardSelection = source == .keyboard
+        }
         emphasizeSelection(in: highlightsFirstItem ? childPanel : panel)
         // Entering a visible preview starts the next preview delay. Opening
         // a child directly with the keyboard only reveals that one level.
@@ -420,7 +430,7 @@ private extension AlternativeMenuSession {
                 dismiss()
             } else if source != .pointer || pendingSubmenuTransition?.transition != .open(panel, index) {
                 // A click on the same parent keeps the original opening deadline.
-                openSubmenu(of: panel, row: index, highlightsFirstItem: source != .pointer)
+                openSubmenu(of: panel, row: index, enteringFrom: source == .pointer ? nil : source)
             }
         case .action(_, let perform):
             emphasizeSelection(in: panel)
@@ -565,7 +575,7 @@ extension AlternativeMenuSession {
             // even when the header keeps keyboard focus.
             lastPointer = nil
             cancelSubmenuTransition()
-            openSubmenu(of: panel, row: selection, highlightsFirstItem: true)
+            openSubmenu(of: panel, row: selection, enteringFrom: .keyboard)
             return true
         case closes:
             if panel.selection != nil, !panel.menuView.isSelectionEmphasized {
@@ -589,7 +599,7 @@ extension AlternativeMenuSession {
                 panel.moveSelection(by: down ? 1 : -1)
             }
         case .pageUp, .pageDown:
-            panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown))
+            panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown), fromKeyboard: true)
         case .home, .end:
             panel.moveToEdge(bottom: event.specialKey == .end)
         default:
@@ -613,7 +623,7 @@ extension AlternativeMenuSession {
         }
         let result = typingSelection.select(event, in: panel.items)
         if let index = result.index {
-            panel.selectRow(index, scroll: true)
+            panel.selectRow(index, scroll: true, fromKeyboard: true)
             updateSubmenuForSelection(in: panel, opensSubmenu: false)
             emphasizeSelection(in: panel)
         }
@@ -878,7 +888,7 @@ private extension AlternativeMenuSession {
             switch transition {
             case let .open(panel, row):
                 if panel === activePanel, panel.selection == row {
-                    openSubmenu(of: panel, row: row, highlightsFirstItem: false)
+                    openSubmenu(of: panel, row: row)
                 }
             case .aim:
                 guard let lastPointer else { return }

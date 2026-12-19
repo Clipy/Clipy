@@ -163,6 +163,31 @@ struct AlternativeMenuAccessibilityViewTests {
     }
 
     @Test
+    func anOffscreenAccessibilitySelectionSurvivesADisabledRowRequestOnlyWithoutScrolling() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        let count = Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight) * 2
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        let disabled = AlternativeMenuItem.action("Disabled", isEnabled: false) { _ in }
+        items[1] = disabled
+        items.append(disabled)
+        session.present(at: NSPoint(x: screen.frame.midX, y: screen.frame.midY), menu: .init(items: items))
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        menu.setAccessibilitySelectedChildren([rows[count - 1]])
+        try #require(root.menuView.rowScreenFrame(count - 1) == nil)
+
+        rows[1].setAccessibilitySelected(true)
+        #expect(root.selection == count - 1)
+        rows[count].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(count - 1) != nil)
+        #expect(root.selection == nil)
+    }
+
+    @Test
     func openingArrowEntersAnOffscreenAccessibilitySelectionWithoutScrolling() throws {
         _ = NSApplication.shared
         let primary = try #require(NSScreen.screens.first)

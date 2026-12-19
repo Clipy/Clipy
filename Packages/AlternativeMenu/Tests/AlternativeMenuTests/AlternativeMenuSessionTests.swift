@@ -15,7 +15,7 @@ import Testing
 
 @MainActor
 @Suite(.serialized)
-struct AlternativeMenuSessionTests {
+struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
     @Test(arguments: [0, 1, 2])
     func retainsEnteredSubmenusWhenThePointerLeaves(enteredDepth: Int) throws {
         let (session, root) = try presentMenu([
@@ -172,6 +172,59 @@ struct AlternativeMenuSessionTests {
             #expect(child.isVisible)
             #expect(child.selection == 1)
         }
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func revealingADisabledRowPreservesKeyboardNavigation(down: Bool, replacesSelection: Bool) throws {
+        let screen = try #require(NSScreen.main)
+        let count = 3 * Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight)
+        let disabled = down ? count - 1 : 0
+        let (session, root) = try presentMenu((0..<count).map { index in
+            .action("Row", isEnabled: index != disabled) { _ in }
+        })
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        let key: NSEvent.SpecialKey = down ? .downArrow : .upArrow
+        let code: UInt16 = down ? 125 : 126
+        let first = down ? 0 : count - 1
+        let next = down ? 1 : count - 2
+        try sendKey(key, code: code, to: root)
+        try #require(root.selection == first)
+        if replacesSelection {
+            menu.setAccessibilitySelectedChildren([rows[next]])
+        }
+        rows[disabled].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(disabled) != nil)
+        #expect(root.selection == (replacesSelection ? nil : first))
+        try sendKey(key, code: code, to: root)
+        #expect(root.selection == (replacesSelection ? first : next))
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func submenuEntryPreservesKeyboardSelectionInBothPanels(inChild: Bool, fromKeyboard: Bool) throws {
+        let screen = try #require(NSScreen.main)
+        let count = 2 * Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight)
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        items.append(.action("Disabled", isEnabled: false) { _ in })
+        items[0] = .submenu("Parent", menu: .init(items: items))
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let parent = try #require(menu.accessibilityChildren()?.first as? NSAccessibilityElement)
+        if fromKeyboard {
+            menu.setAccessibilitySelectedChildren([parent])
+            try sendKey(root.isRightToLeft ? .leftArrow : .rightArrow, code: root.isRightToLeft ? 123 : 124, to: root)
+        } else {
+            try #require(parent.accessibilityPerformPress())
+        }
+        let child = try #require(visibleSubmenu(of: root))
+        let panel = inChild ? child : root
+        let disabled = try #require(panel.menuView.menuAccessibilityView.accessibilityChildren()?.last as? NSAccessibilityElement)
+        try #require(panel.selection == 0)
+        disabled.setAccessibilitySelected(true)
+        #expect(panel.menuView.rowScreenFrame(count) != nil)
+        #expect(panel.selection == (fromKeyboard ? 0 : nil))
     }
 
     @Test(arguments: [false, true])
