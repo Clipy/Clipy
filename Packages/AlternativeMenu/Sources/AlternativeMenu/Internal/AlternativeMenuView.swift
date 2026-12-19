@@ -131,10 +131,12 @@ final class AlternativeMenuView: NSView {
         guard bottom > top else {
             return nil
         }
+        // NSMenu insets the highlight, but the row and its accessibility
+        // frame extend all the way to the window's left and right edges.
         let rect = NSRect(
-            x: AlternativeMenuStyle.current.padding,
+            x: bounds.minX,
             y: viewportTopInset + top,
-            width: bounds.width - AlternativeMenuStyle.current.padding * 2,
+            width: bounds.width,
             height: bottom - top
         )
         return window.convertToScreen(convert(rect, to: nil))
@@ -142,9 +144,7 @@ final class AlternativeMenuView: NSView {
 
     func edgeScrollDirection(at windowPoint: NSPoint) -> CGFloat {
         let point = convert(windowPoint, from: nil)
-        guard point.y >= (hasHeader ? viewportTopInset : 0), point.y < bounds.height,
-            point.x >= AlternativeMenuStyle.current.padding, point.x < bounds.width - AlternativeMenuStyle.current.padding
-        else {
+        guard bounds.contains(point), !hasHeader || point.y >= viewportTopInset else {
             return 0
         }
         let viewportPosition = point.y - viewportTopInset
@@ -250,9 +250,7 @@ final class AlternativeMenuView: NSView {
     private func viewportPosition(at windowPoint: NSPoint) -> CGFloat? {
         let point = convert(windowPoint, from: nil)
         let yInList = point.y - viewportTopInset
-        guard yInList >= 0, yInList < viewportHeight,
-            point.x >= AlternativeMenuStyle.current.padding, point.x < bounds.width - AlternativeMenuStyle.current.padding
-        else {
+        guard bounds.contains(point), yInList >= 0 else {
             return nil
         }
         return yInList

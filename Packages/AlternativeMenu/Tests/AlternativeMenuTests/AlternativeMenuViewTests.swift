@@ -101,6 +101,7 @@ struct AlternativeMenuViewTests {
         let viewport = view.convert(rows.bounds, from: rows)
         #expect(viewport.minY == header.height)
         #expect(viewport.maxY == view.bounds.maxY)
+        #expect(viewport.width == view.bounds.width)
         let point = view.convert(NSPoint(x: viewport.midX, y: viewport.minY + 1), to: nil)
         #expect(!view.isInHeader(at: point))
         #expect(view.rowIndex(at: point) == 0)

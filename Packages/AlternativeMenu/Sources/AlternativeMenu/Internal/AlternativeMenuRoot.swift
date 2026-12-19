@@ -112,8 +112,8 @@ struct AlternativeMenuRoot: View {
                 scrollIndicator("chevron.down")
             }
         }
-        .alternativeMenuAccessibility(menuAccessibilityView)
         .padding(.horizontal, AlternativeMenuStyle.current.padding)
+        .alternativeMenuAccessibility(menuAccessibilityView)
     }
 
     private var scrollIndicatorColor: Color {
