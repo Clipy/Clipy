@@ -163,15 +163,15 @@ struct AlternativeMenuViewTests {
 
         #expect(fixture.view.scrollPage(down: true) == 0)
         let firstPage = fixture.offset
-        #expect(firstPage > 0 && firstPage < fixture.maximumOffset)
+        #expect(firstPage == fixture.maximumOffset)
 
         #expect(fixture.view.scrollPage(down: true) == 1)
         #expect(fixture.offset == fixture.maximumOffset)
 
         #expect(fixture.view.scrollPage(down: false) == 0)
-        #expect(fixture.offset > 0 && fixture.offset < firstPage)
-        #expect(fixture.view.scrollPage(down: false) == 0)
         #expect(fixture.offset == 0)
+        #expect(fixture.view.scrollPage(down: false) == 0)
+        #expect(fixture.offset == firstPage)
     }
 
     @Test

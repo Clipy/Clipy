@@ -189,12 +189,7 @@ final class AlternativeMenuView: NSView {
             : currentTop - pageHeight + indicatorHeight
         if hasAdjacentPage, pageHeight > indicatorHeight,
             let target = state.rowIndex(atOffset: targetPosition) {
-            if state.rows[target].rowHeight > pageHeight {
-                // Revealing the whole row would jump to one edge of it.
-                scrollMenuItems(by: pageOffset)
-            } else {
-                scrollRowToVisible(target)
-            }
+            scrollRowToVisible(target)
             return target
         }
         let pageMoved = scrollMenuItems(by: pageOffset)
