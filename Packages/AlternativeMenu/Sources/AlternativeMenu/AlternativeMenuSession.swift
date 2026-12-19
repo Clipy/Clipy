@@ -494,14 +494,10 @@ extension AlternativeMenuSession {
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
+        let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
         if !headerIsFocused {
             lastPointer = nil
         }
-        let navigatesRows = switch event.specialKey {
-        case .upArrow, .downArrow, .leftArrow, .rightArrow, .home, .end, .pageUp, .pageDown: true
-        default: false
-        }
-        let handlesKeyEquivalent = !navigatesRows && (handlesMenuKey ?? !root.isHeaderControlFocused)
         if handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
@@ -518,7 +514,7 @@ extension AlternativeMenuSession {
             }
             return true
         }
-        guard modifiers.isEmpty || (navigatesRows && !headerIsFocused) else {
+        guard modifiers.isEmpty || !headerIsFocused else {
             return selectByTyping(event, in: panel)
         }
         switch event.specialKey {
@@ -591,6 +587,15 @@ extension AlternativeMenuSession {
     /// Matches in open menus use confirmation effects; other matches dismiss and run directly.
     /// A handled native match consumes the event even if it produces no action.
     private func handleKeyEquivalent(_ event: NSEvent) -> Bool {
+        // performKeyEquivalent alone also matches movement keys. NSMenu
+        // reserves those for navigation while the menu is open, but honors
+        // explicit Return and Space shortcuts before confirming a selection.
+        switch event.specialKey {
+        case .upArrow, .downArrow, .leftArrow, .rightArrow, .home, .end, .pageUp, .pageDown:
+            return false
+        default:
+            break
+        }
         let result = keyEquivalentMatcher.match(event)
         guard result.handled else {
             return false
