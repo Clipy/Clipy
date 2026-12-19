@@ -793,6 +793,39 @@ extension AlternativeMenuSessionTests {
         #expect(root.firstResponder === editor)
     }
 
+    @Test
+    func updatesWhileScrolledKeepTheEditorAndReplaceTheAccessibilityRows() throws {
+        let editor = NSTextView()
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: nil)
+        defer { session.dismiss() }
+        editor.string = "Search"
+        let selection = NSRange(location: 2, length: 3)
+        editor.setSelectedRange(selection)
+        let items = (0..<500).map { index in AlternativeMenuItem.action("Row \(index)") { _ in } }
+        session.updateItems(items)
+        root.moveToEdge(bottom: true)
+        let accessibility = root.menuView.menuAccessibilityView
+        let oldRow = try #require(accessibility.accessibilitySelectedChildren()?.first as? NSAccessibilityElement)
+        try #require(oldRow.accessibilityTitle() == "Row 499")
+        try #require(!oldRow.accessibilityFrame().isEmpty)
+
+        for count in [0, 1, items.count, 0] {
+            session.updateItems(Array(items.prefix(count)), highlightsFirstItem: true)
+            #expect(session.isVisible)
+            #expect(root.firstResponder === editor)
+            #expect(editor.selectedRange() == selection)
+            #expect(root.selection == (count == 0 ? nil : 0))
+            #expect(accessibility.accessibilityChildren()?.count == count)
+            #expect(oldRow.accessibilityFrame().isEmpty)
+            #expect(!oldRow.accessibilityPerformPress())
+            if count > 0 {
+                let frame = try #require(root.menuView.rowScreenFrame(0))
+                #expect(frame.maxY == root.frame.maxY - root.menuView.viewportTopInset)
+                #expect(root.rowIndex(at: NSPoint(x: frame.midX, y: frame.midY)) == 0)
+            }
+        }
+    }
+
     private func presentWithFocusedHeader(
         _ editor: NSTextView,
         highlightsFirstItem: Bool,
