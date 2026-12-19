@@ -279,6 +279,28 @@ final class AlternativeMenuPanel: NSPanel {
         }
     }
 
+    /// Command-arrows jump to the first enabled item of a separator-delimited
+    /// group. Section headings alone do not start a group.
+    func moveToAdjacentGroup(down: Bool) {
+        guard let selection else {
+            moveSelection(by: down ? 1 : -1)
+            return
+        }
+        let groups = items.indices.split { items[$0].isSeparator }
+        let isEnabled: (Int) -> Bool = { self.items[$0].isEnabled }
+        let target: Int?
+        if down {
+            target = groups.lazy.filter { $0.startIndex > selection }.compactMap { $0.first(where: isEnabled) }.first
+        } else {
+            target = groups.reversed().lazy.filter { $0.endIndex <= selection }.compactMap { $0.first(where: isEnabled) }.first
+        }
+        if let target {
+            selectRow(target, scroll: true)
+        } else {
+            moveToEdge(bottom: down)
+        }
+    }
+
     func scrollWheelByEvent(_ event: NSEvent) -> Bool {
         toolTip.hide()
         guard event.phase != .began, event.phase != .cancelled, event.momentumPhase != .ended else {

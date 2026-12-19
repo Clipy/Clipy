@@ -481,8 +481,7 @@ extension AlternativeMenuSession {
             lastPointer = nil
         }
         let navigatesRows = switch event.specialKey {
-        case .upArrow, .downArrow: !modifiers.contains(.command)
-        case .leftArrow, .rightArrow, .home, .end, .pageUp, .pageDown: true
+        case .upArrow, .downArrow, .leftArrow, .rightArrow, .home, .end, .pageUp, .pageDown: true
         default: false
         }
         let handlesKeyEquivalent = !navigatesRows && (handlesMenuKey ?? !root.isHeaderControlFocused)
@@ -535,6 +534,8 @@ extension AlternativeMenuSession {
             return true
         case .pageUp, .pageDown:
             panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown))
+        case .upArrow where modifiers.contains(.command), .downArrow where modifiers.contains(.command):
+            panel.moveToAdjacentGroup(down: event.specialKey == .downArrow)
         case .upArrow where modifiers.contains(.option), .home:
             panel.moveToEdge(bottom: false)
         case .downArrow where modifiers.contains(.option), .end:

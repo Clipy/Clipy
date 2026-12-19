@@ -75,6 +75,8 @@ An explicit shortcut for Return, keypad Enter, or Space takes precedence
 over confirming the highlighted item.
 
 Option–Up and Option–Down go to the first and last enabled items.
+Command–Up and Command–Down move between groups divided by separators.
+While the menu is open, navigation keys take priority over item shortcuts.
 
 Set `session.isVerticalArrowKeyNavigationLoopingEnabled = true` to let Up on the first enabled item
 select the last, and Down on the last select the first. Holding an arrow key

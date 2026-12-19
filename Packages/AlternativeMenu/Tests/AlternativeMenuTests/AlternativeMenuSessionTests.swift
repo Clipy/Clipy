@@ -275,6 +275,30 @@ extension AlternativeMenuSessionTests {
     }
 
     @Test
+    func commandArrowsSkipDisabledGroupsAndTakePriorityOverShortcuts() throws {
+        let (session, root) = try presentMenu([
+            .action("First") { _ in },
+            .sectionHeader("Heading"),
+            .action("Shortcut", keyEquivalent: String(NSEvent.SpecialKey.downArrow.unicodeScalar)) { _ in
+                Issue.record("Navigation must not activate the Command-Down shortcut")
+            },
+            .separator,
+            .action("Disabled", isEnabled: false) { _ in },
+            .separator,
+            .action("Second") { _ in },
+            .action("Last") { _ in }
+        ])
+        defer { session.dismiss() }
+
+        for row in [0, 6, 7] {
+            try sendKey(.downArrow, code: 125, modifiers: .command, to: root)
+            #expect(root.selection == row)
+        }
+        try sendKey(.upArrow, code: 126, modifiers: .command, to: root)
+        #expect(root.selection == 0)
+    }
+
+    @Test
     func arrowsRevealTheMenuEdgesAndSkipDisabledItems() throws {
         let screen = try #require(NSScreen.main)
         let line = AlternativeMenuStyle.current.minimumRowHeight
