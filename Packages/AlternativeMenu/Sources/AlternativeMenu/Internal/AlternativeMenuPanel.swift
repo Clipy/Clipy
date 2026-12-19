@@ -320,9 +320,10 @@ private extension AlternativeMenuPanel {
         let previousFrame = frame
         let minimumBottom = bounds.minY + (anchorY <= screen.visibleFrame.minY ? AlternativeMenuStyle.current.padding : 0)
         let anchorBottom = min(max(anchorY, minimumBottom), bounds.maxY)
+        let leadingSeparator = items.first?.isSeparator == true
         let leadingEdge: CGFloat
         let preferredWidth: CGFloat
-        let top: CGFloat
+        var top: CGFloat
         var bottom: CGFloat
         if let point {
             opensAbove = false
@@ -333,7 +334,7 @@ private extension AlternativeMenuPanel {
                 topPadding = menuView.viewportTopInset
             } else {
                 // NSMenu anchors its outer top edge at the point when the first item is a hidden separator.
-                topPadding = !menuView.hasHeader && items.first?.isSeparator == true ? 0 : AlternativeMenuStyle.current.padding
+                topPadding = !menuView.hasHeader && leadingSeparator ? 0 : AlternativeMenuStyle.current.padding
             }
             top = min(max(point.y + topPadding, bounds.minY), bounds.maxY)
             bottom = anchorBottom
@@ -355,8 +356,28 @@ private extension AlternativeMenuPanel {
             opensAbove = true
             bottom = anchorBottom
         }
+        if let point, !menuView.hasHeader, point.y - bounds.minY < first + style.padding {
+            // NSMenu places short menus two rows above the lower inset,
+            // omitting the top padding for a hidden leading separator.
+            let twoRows = first * 2 + style.padding * (leadingSeparator ? 1 : 2)
+            if preferredHeight <= twoRows {
+                let proposedBottom = bounds.minY + twoRows - preferredHeight
+                // A screen-sized preview can be clipped on either side.
+                // Choose the side that leaves more of the menu visible.
+                if bounds.maxY - proposedBottom >= max(style.minimumRowHeight, point.y - bounds.minY) {
+                    opensAbove = true
+                    bottom = proposedBottom
+                } else if point.y > bounds.minY {
+                    opensAbove = false
+                    top = min(point.y, bounds.maxY)
+                }
+            } else if twoRows > bounds.height {
+                opensAbove = true
+                bottom = bounds.minY
+            }
+        }
         // Keep the edge nearest the pointer fixed as the menu items change.
-        let availableHeight = opensAbove ? bounds.maxY - bottom : spaceBelow
+        let availableHeight = opensAbove ? bounds.maxY - bottom : top - bounds.minY
         let height = min(preferredHeight - clippedBottomPadding(in: bounds), availableHeight)
         let width = fittedWidth(
             preferredWidth,

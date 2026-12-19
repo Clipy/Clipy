@@ -87,18 +87,44 @@ struct AlternativeMenuPanelTests {
         let inset = AlternativeMenuStyle.current.screenEdgeInset
         let padding = offset <= 0 ? AlternativeMenuStyle.current.padding : 0
         let expectedBottom = screen.visibleFrame.minY + max(offset, inset + padding)
-        panel.setItems([.action("First") { _ in }], highlightsFirstItem: false)
+        let items = Array(repeating: AlternativeMenuItem.action("First") { _ in }, count: hasHeader ? 1 : 3)
+        panel.setItems(items, highlightsFirstItem: false)
 
         panel.open(at: NSPoint(x: screen.frame.midX, y: screen.visibleFrame.minY + offset))
 
         #expect(panel.frame.minY == expectedBottom)
-        panel.updateItems([.action("First") { _ in }, .action("Last") { _ in }], highlightsFirstItem: false)
+        panel.updateItems(items + [.action("Last") { _ in }], highlightsFirstItem: false)
         #expect(panel.frame.minY == expectedBottom)
 
         panel.dismiss()
-        panel.setItems([.action("First") { _ in }], highlightsFirstItem: false)
+        panel.setItems(items, highlightsFirstItem: false)
         panel.open(at: NSPoint(x: screen.frame.midX, y: screen.visibleFrame.minY + inset))
         #expect(panel.frame.minY == screen.visibleFrame.minY + inset)
+    }
+
+    @Test(arguments: [1, 2, 3], [false, true])
+    func shortMenusReserveTwoRowsWhenTheFirstCannotFitBelowTheAnchor(count: Int, leadingSeparator: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let bottom = screen.visibleFrame.minY + style.screenEdgeInset
+        let anchor = NSPoint(x: screen.frame.midX, y: bottom + 8)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        if leadingSeparator {
+            items.insert(.separator, at: 0)
+        }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: anchor)
+
+        if count == 1 || (count == 2 && !leadingSeparator) {
+            let topPadding = leadingSeparator ? 0 : style.padding
+            #expect(panel.frame.maxY == bottom + style.minimumRowHeight * 2 + style.padding + topPadding)
+        } else {
+            #expect(panel.frame.minY == anchor.y)
+        }
+        #expect(panel.frame.height == panel.menuView.preferredHeight)
     }
 
     @Test(arguments: [false, true], [false, true])
