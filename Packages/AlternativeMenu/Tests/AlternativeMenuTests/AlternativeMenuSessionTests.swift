@@ -516,10 +516,10 @@ extension AlternativeMenuSessionTests {
             .action("Last") { _ in },
             .action("Disabled", isEnabled: false) { _ in }
         ]
-        _ = NSApplication.shared
-        let root = AlternativeMenuPanel()
-        let session = AlternativeMenuSession(root: root)
-        root.setItems(items, highlightsFirstItem: true)
+        let (session, root) = try presentMenu(items, highlightsFirstItem: true)
+        defer { session.dismiss() }
+        try #require(root.selection == 1)
+        try #require(root.menuView.rowScreenFrame(1) != nil)
 
         func press(_ key: NSEvent.SpecialKey, modifiers: NSEvent.ModifierFlags = [], isARepeat: Bool = false) throws {
             let characters = String(key.unicodeScalar)
@@ -533,6 +533,8 @@ extension AlternativeMenuSessionTests {
         }
 
         try press(.upArrow)
+        #expect(root.selection == 1)
+        try press(.upArrow, isARepeat: true)
         #expect(root.selection == 1)
         session.isVerticalArrowKeyNavigationLoopingEnabled = true
         try press(.upArrow)
