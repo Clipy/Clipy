@@ -39,8 +39,10 @@ final class AlternativeMenuAccessibilityView: NSView {
         return window.convertToScreen(menuView.convert(menuView.bounds, to: nil))
     }
 
+    // NSMenu includes scrolled-out items so assistive technologies can
+    // select them and have the menu reveal them without activating them.
     override func accessibilityVisibleChildren() -> [Any]? {
-        elements.compactMap { $0 }.filter { !$0.accessibilityFrame().isEmpty }
+        accessibilityChildren()
     }
 
     override func accessibilitySelectedChildren() -> [Any]? {
@@ -107,7 +109,7 @@ final class AlternativeMenuAccessibilityView: NSView {
         }
 
         override func accessibilityFrame() -> NSRect {
-            withCurrentMenu(.zero) { $0.menuView?.rowScreenFrame($1) ?? .zero }
+            withCurrentMenu(.zero) { $0.menuView?.rowScreenFrame($1, clippedToViewport: false) ?? .zero }
         }
 
         override func isAccessibilitySelected() -> Bool {

@@ -120,14 +120,21 @@ final class AlternativeMenuView: NSView {
         return state.rows.firstIndex { $0.verticalRange.contains(rowPosition) }
     }
 
-    func rowScreenFrame(_ index: Int) -> NSRect? {
+    /// Tooltips and child panels anchor to the visible part of a row. AppKit
+    /// reports its entire frame to accessibility, including offscreen portions.
+    func rowScreenFrame(_ index: Int, clippedToViewport: Bool = true) -> NSRect? {
         guard let window, state.rows.indices.contains(index) else {
             return nil
         }
         let verticalRange = state.rows[index].verticalRange
-        let availability = scrollAvailability
-        let top = max(verticalRange.lowerBound - state.offset, availability.topInset)
-        let bottom = min(verticalRange.upperBound - state.offset, viewportHeight - availability.bottomInset)
+        let offset = state.offset
+        var top = verticalRange.lowerBound - offset
+        var bottom = verticalRange.upperBound - offset
+        if clippedToViewport {
+            let availability = scrollAvailability
+            top = max(top, availability.topInset)
+            bottom = min(bottom, viewportHeight - availability.bottomInset)
+        }
         guard bottom > top else {
             return nil
         }
