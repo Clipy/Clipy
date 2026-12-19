@@ -641,13 +641,13 @@ extension AlternativeMenuSessionTests {
         #expect(actions == ["Second"])
     }
 
-    @Test(arguments: [false, true])
-    func confirmingAPartiallyVisibleRowKeepsItsPositionOnlyWhenSelected(alreadySelected: Bool) async throws {
+    @Test(arguments: [false, true], [false, true])
+    func shortcutRevealsItsTargetUnlessAlreadySelectedAndVisible(alreadySelected: Bool, offscreen: Bool) async throws {
         let screen = try #require(NSScreen.main)
         let style = AlternativeMenuStyle.current
         let line = style.minimumRowHeight
         let height = screen.frame.maxY - screen.visibleFrame.minY - 2 * style.screenEdgeInset
-        let index = Int(height / line) - 5
+        let index = Int(height / line) + (offscreen ? 5 : -5)
         let image = NSImage(size: NSSize(width: 20, height: 10 * line))
         var performed = false
         var items = Array(repeating: AlternativeMenuItem.action("Item") { _ in }, count: index + 15)
@@ -658,22 +658,63 @@ extension AlternativeMenuSessionTests {
         let anchor = NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset)
         session.present(at: anchor, menu: .init(items: items))
 
-        let visible = try #require(root.menuView.rowScreenFrame(index))
+        let visible = root.menuView.rowScreenFrame(index)
         let full = try #require(root.menuView.rowScreenFrame(index, clippedToViewport: false))
-        try #require(visible.height < full.height)
+        try #require((visible == nil) == offscreen)
+        try #require((visible?.height ?? 0) < full.height)
         if alreadySelected {
-            try hoverRow(index, in: root)
+            if offscreen {
+                let menu = root.menuView.menuAccessibilityView
+                let rows = try #require(menu.accessibilityChildren())
+                menu.setAccessibilitySelectedChildren([rows[index]])
+            } else {
+                try hoverRow(index, in: root)
+            }
         }
         try #require(root.selection == (alreadySelected ? index : nil))
         try sendKey("j", code: 38, modifiers: .command, to: root)
         #expect(root.selection == index)
-        if alreadySelected {
+        if alreadySelected && !offscreen {
             #expect(root.menuView.rowScreenFrame(index) == visible)
         } else {
             #expect(root.menuView.rowScreenFrame(index)?.height == full.height)
         }
         try await waitForDismissal(session)
         #expect(performed)
+    }
+
+    @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49), nil], [false, true])
+    func confirmingAnOffscreenSelectionOnlyRevealsItForAnAccessibilityPress(key: (String, UInt16)?, submenu: Bool) async throws {
+        let screen = try #require(NSScreen.main)
+        let index = Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight) + 1
+        var performed = false
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: index)
+        items.append(submenu
+            ? .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+            : .action("Action") { _ in performed = true })
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let target = try #require(menu.accessibilityChildren()?.last as? NSAccessibilityElement)
+        menu.setAccessibilitySelectedChildren([target])
+        try #require(root.selection == index)
+        try #require(root.menuView.rowScreenFrame(index) == nil)
+        let initialFrame = target.accessibilityFrame()
+
+        if let (character, code) = key {
+            try sendKey(character, code: code, to: root)
+            #expect(target.accessibilityFrame() == initialFrame)
+            #expect(root.menuView.rowScreenFrame(index) == nil)
+        } else {
+            #expect(target.accessibilityPerformPress())
+            #expect(root.menuView.rowScreenFrame(index) != nil)
+        }
+        if submenu {
+            #expect(visibleSubmenu(of: root)?.selection == 0)
+        } else {
+            try await waitForDismissal(session)
+            #expect(performed)
+        }
     }
 
     @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49)], [false, true])
