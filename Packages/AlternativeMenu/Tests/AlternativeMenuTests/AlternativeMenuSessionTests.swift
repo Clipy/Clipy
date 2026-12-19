@@ -312,6 +312,27 @@ extension AlternativeMenuSessionTests {
         try await waitForSubmenu(at: 0, in: root)
     }
 
+    @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49)], [false, true])
+    func explicitShortcutWinsOverConfirmingTheSelection(key: (String, UInt16), hasShortcut: Bool) async throws {
+        let (character, code) = key
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("Selected") { _ in actions.append("Selected") },
+            .action("Shortcut", keyEquivalent: hasShortcut ? character : "", keyEquivalentModifierMask: []) { _ in actions.append("Shortcut") }
+        ])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 0)
+        try sendKey(character, code: code, to: root)
+
+        let deadline = ContinuousClock.now + .seconds(2)
+        while session.isVisible, .now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(!session.isVisible)
+        #expect(actions == [hasShortcut ? "Shortcut" : "Selected"])
+    }
+
     @Test
     func jumpingToASubmenuPreviewsItWithoutEnteringIt() async throws {
         let child = AlternativeMenu(items: [.action("Child") { _ in }])

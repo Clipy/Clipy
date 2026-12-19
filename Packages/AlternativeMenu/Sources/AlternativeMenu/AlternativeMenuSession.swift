@@ -472,12 +472,13 @@ extension AlternativeMenuSession {
             return false
         }
         let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
-        if !modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
-            return true
-        }
         let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
             && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
-        if key == "\r" || key == "\u{3}" || activatesWithSpace {
+        let confirmsSelection = key == "\r" || key == "\u{3}" || activatesWithSpace
+        if handlesKeyEquivalent, !modifiers.isEmpty || confirmsSelection, handleKeyEquivalent(event) {
+            return true
+        }
+        if confirmsSelection {
             cancelSubmenuTransition()
             if let selection = panel.selection {
                 activateRow(selection, in: panel, modifiers: modifiers, fromKeyboard: true)

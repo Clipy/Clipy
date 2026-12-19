@@ -65,6 +65,8 @@ When a header control doesn't have focus, type part of a title to select an
 item. Space continues the title while the system's typing sequence is active.
 After the sequence expires, Space activates the selection. Return activates it
 immediately.
+An explicit shortcut for Return, keypad Enter, or Space takes precedence
+over confirming the highlighted item.
 
 Set `session.isVerticalArrowKeyNavigationLoopingEnabled = true` to let Up on the first enabled item
 select the last, and Down on the last select the first. Holding an arrow key
