@@ -421,10 +421,10 @@ private extension AlternativeMenuPanel {
                 let proposedBottom = bounds.minY + twoRows - preferredHeight
                 // A screen-sized preview can be clipped on either side.
                 // Choose the side that leaves more of the menu visible.
-                if bounds.maxY - proposedBottom >= max(style.minimumRowHeight, point.y - bounds.minY) {
+                if bounds.maxY - proposedBottom >= point.y - bounds.minY {
                     opensAbove = true
                     bottom = proposedBottom
-                } else if point.y > bounds.minY {
+                } else if point.y >= bounds.minY {
                     opensAbove = false
                     top = min(point.y, bounds.maxY)
                 }
@@ -435,7 +435,9 @@ private extension AlternativeMenuPanel {
         }
         // Keep the edge nearest the pointer fixed as the menu items change.
         let availableHeight = opensAbove ? bounds.maxY - bottom : top - bounds.minY
-        let height = min(preferredHeight - clippedBottomPadding(in: bounds), availableHeight)
+        // Even a clipped preview retains both menu insets. NSMenu keeps
+        // the top edge fixed when less than that much space is available.
+        let height = min(preferredHeight - clippedBottomPadding(in: bounds), max(availableHeight, 2 * style.padding))
         let width = fittedWidth(
             preferredWidth,
             screenWidth: screen.frame.width,
@@ -444,7 +446,7 @@ private extension AlternativeMenuPanel {
         let originX = isRightToLeft ? leadingEdge - width : leadingEdge
         let newFrame = NSRect(
             x: min(max(originX, bounds.minX), bounds.maxX - width),
-            y: opensAbove ? bottom : top - height,
+            y: opensAbove ? min(bottom, bounds.maxY - height) : top - height,
             width: width,
             height: height
         )

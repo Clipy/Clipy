@@ -153,6 +153,31 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         }
     }
 
+    @Test(arguments: [CGFloat(0), 3, 6, 7, 10, 15, 24], [false, true])
+    func screenSizedPreviewRetainsBothInsetsNearTheBottom(gap: CGFloat, oversized: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let bottom = screen.visibleFrame.minY + style.screenEdgeInset
+        let rowHeight = top - bottom + (oversized ? style.minimumRowHeight : -6)
+        let image = NSImage(size: NSSize(width: 28, height: rowHeight - style.rowContentVerticalPadding))
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems([.action("Preview", image: image) { _ in }], highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: bottom + gap))
+
+        let opensAbove = !oversized && gap <= 6
+        let expectedHeight = max(2 * style.padding, opensAbove ? 6 : gap)
+        #expect(panel.frame.maxY == (opensAbove ? top : bottom + gap))
+        #expect(panel.frame.height == expectedHeight)
+        let row = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+        #expect(row.maxY == panel.frame.minY + max(expectedHeight, style.minimumRowHeight) - style.padding)
+        #expect(panel.menuView.rowScreenFrame(0) == nil)
+        let point = panel.convertPoint(fromScreen: NSPoint(x: row.midX, y: row.maxY - 1))
+        #expect(panel.menuView.accessibilityRowIndex(at: point) == 0)
+    }
+
     @Test
     func growingDownwardRevealsTheRestOfATallFirstItem() throws {
         _ = NSApplication.shared

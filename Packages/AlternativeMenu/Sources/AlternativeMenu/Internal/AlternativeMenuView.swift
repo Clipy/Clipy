@@ -126,6 +126,12 @@ final class AlternativeMenuView: NSView {
         return state.rowIndex(atOffset: state.offset + viewportPosition)
     }
 
+    // When the down arrow fills the entire panel, NSMenu still reports
+    // the clipped row relative to the full height of the arrow.
+    private var accessibilityRowOffset: CGFloat {
+        state.offset + max(0, scrollAvailability.bottomInset - bounds.height)
+    }
+
     /// NSMenu hit-tests full accessibility frames, including scrolled-out rows.
     func accessibilityRowIndex(at windowPoint: NSPoint) -> Int? {
         let point = convert(windowPoint, from: nil)
@@ -133,7 +139,7 @@ final class AlternativeMenuView: NSView {
             return nil
         }
         // Screen rectangles include their bottom edge, which ends a row in this flipped view.
-        let offset = state.offset + point.y - viewportTopInset
+        let offset = accessibilityRowOffset + point.y - viewportTopInset
         return state.rowIndex(atOffset: offset.nextDown)
     }
 
@@ -144,7 +150,7 @@ final class AlternativeMenuView: NSView {
             return nil
         }
         let verticalRange = state.rows[index].verticalRange
-        let offset = state.offset
+        let offset = clippedToViewport ? state.offset : accessibilityRowOffset
         var top = verticalRange.lowerBound - offset
         var bottom = verticalRange.upperBound - offset
         if clippedToViewport {
