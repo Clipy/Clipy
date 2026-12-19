@@ -473,7 +473,7 @@ extension AlternativeMenuSession {
         }
         let navigatesRows = switch event.specialKey {
         case .upArrow, .downArrow: !modifiers.contains(.command)
-        case .home, .end, .pageUp, .pageDown: true
+        case .leftArrow, .rightArrow, .home, .end, .pageUp, .pageDown: true
         default: false
         }
         let handlesKeyEquivalent = !navigatesRows && (handlesMenuKey ?? !root.isHeaderControlFocused)

@@ -391,6 +391,26 @@ extension AlternativeMenuSessionTests {
         #expect(root.menuView.expandedRow == nil)
     }
 
+    @Test(arguments: [NSEvent.ModifierFlags.shift, .control, .option, .command])
+    func modifiedArrowsEnterAndLeaveSubmenus(modifiers: NSEvent.ModifierFlags) throws {
+        let child = AlternativeMenu(items: [.action("Child") { _ in }])
+        let (session, root) = try presentMenu([
+            .submenu("Parent", menu: child),
+            .action("Shortcut", keyEquivalent: String(NSEvent.SpecialKey.rightArrow.unicodeScalar)) { _ in
+                Issue.record("Navigation must not activate the Command-Right shortcut")
+            }
+        ], highlightsFirstItem: true)
+        defer { session.dismiss() }
+        let isRTL = root.isRightToLeft
+
+        try sendKey(isRTL ? .leftArrow : .rightArrow, code: isRTL ? 123 : 124, modifiers: modifiers, to: root)
+        #expect(visibleSubmenu(of: root)?.selection == 0)
+        try sendKey(isRTL ? .rightArrow : .leftArrow, code: isRTL ? 124 : 123, modifiers: modifiers, to: root)
+        #expect(visibleSubmenu(of: root) == nil)
+        #expect(root.selection == 0)
+        #expect(root.menuView.isSelectionEmphasized)
+    }
+
     @Test(arguments: [false, true])
     func restoresParentEmphasisAfterEnteringInvisibleSubmenus(hasSeparators: Bool) throws {
         let children: [AlternativeMenuItem] = hasSeparators ? [.separator, .separator] : []
