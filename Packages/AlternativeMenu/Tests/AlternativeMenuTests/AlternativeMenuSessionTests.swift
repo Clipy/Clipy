@@ -558,6 +558,50 @@ extension AlternativeMenuSessionTests {
     }
 
     @Test
+    func commandArrowsRevealTheGroupBoundaryBeforeSkippingDisabledItems() throws {
+        let screen = try #require(NSScreen.main)
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let page = Int(screen.frame.height / line)
+        var items = Array(repeating: AlternativeMenuItem.action("Item") { _ in }, count: page * 3)
+        items[6] = .separator
+        items[7] = .action("Disabled", isEnabled: false) { _ in }
+        items[page * 2] = .separator
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+
+        try sendKey(.end, code: 119, to: root)
+        try sendKey(.upArrow, code: 126, modifiers: .command, to: root)
+        #expect(root.selection == 8)
+        #expect(root.menuView.rowScreenFrame(7)?.maxY == root.frame.maxY - line)
+
+        try sendKey(.end, code: 119, to: root)
+        let menu = root.menuView.menuAccessibilityView
+        let first = try #require(menu.accessibilityChildren()?.first)
+        menu.setAccessibilitySelectedChildren([first])
+        try #require(root.menuView.rowScreenFrame(6) == nil)
+        try sendKey(.downArrow, code: 125, modifiers: .command, to: root)
+        #expect(root.selection == 8)
+        #expect(root.menuView.rowScreenFrame(6)?.maxY == root.frame.maxY - line)
+    }
+
+    @Test(arguments: [false, true])
+    func commandDownRevealsTheNextGroupAtTheBottom(skipsDisabledRow: Bool) throws {
+        let screen = try #require(NSScreen.main)
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let last = 2 * Int(screen.frame.height / line) - 1
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: last + 1)
+        items[last - 2] = skipsDisabledRow ? .action("Disabled", isEnabled: false) { _ in } : .separator
+        if skipsDisabledRow { items[last - 3] = .separator }
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendKey(.downArrow, code: 125, modifiers: .command, to: root)
+        #expect(root.selection == last - 1)
+        #expect(root.menuView.rowScreenFrame(last - 1)?.minY == root.frame.minY + (skipsDisabledRow ? 0 : line))
+        #expect(root.edgeScrollDirection(at: NSPoint(x: root.frame.midX, y: root.frame.minY + 8)) == 0)
+    }
+
+    @Test
     func arrowsRevealTheMenuEdgesAndSkipDisabledItems() throws {
         let screen = try #require(NSScreen.main)
         let line = AlternativeMenuStyle.current.minimumRowHeight

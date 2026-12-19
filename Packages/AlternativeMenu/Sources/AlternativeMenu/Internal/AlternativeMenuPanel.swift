@@ -284,26 +284,28 @@ final class AlternativeMenuPanel: NSPanel {
         }
     }
 
-    /// Command-arrows jump to the first enabled item of a separator-delimited
-    /// group. Section headings alone do not start a group.
+    /// Command-Down reveals the next separator before looking for an enabled
+    /// row. Command-Up starts at the first row of the preceding group.
     func moveToAdjacentGroup(down: Bool) {
         guard let selection else {
             moveSelection(by: down ? 1 : -1)
             return
         }
-        let groups = items.indices.split { items[$0].isSeparator }
         let isEnabled: (Int) -> Bool = { self.items[$0].isEnabled }
-        let target: Int?
+        let start: Int?
         if down {
-            target = groups.lazy.filter { $0.startIndex > selection }.compactMap { $0.first(where: isEnabled) }.first
+            start = items.indices.dropFirst(selection + 1).first { items[$0].isSeparator }
         } else {
-            target = groups.reversed().lazy.filter { $0.endIndex <= selection }.compactMap { $0.first(where: isEnabled) }.first
+            let groups = items.indices.split { items[$0].isSeparator }
+            start = groups.last { $0.endIndex <= selection && $0.contains(where: isEnabled) }?.startIndex
         }
-        if let target {
-            selectRow(target, scroll: true, keepingSelectionOnScroll: true)
-        } else {
+        guard let start, let target = items.indices.dropFirst(start).first(where: isEnabled) else {
             moveToEdge(bottom: down)
+            return
         }
+        if start != target { menuView.scrollRowToVisible(start) }
+        _ = menuView.revealArrowTarget(target, skippingDisabledRows: target > start + 1)
+        selectRow(target, keepingSelectionOnScroll: true)
     }
 
     func scrollWheelByEvent(_ event: NSEvent) -> Bool {
@@ -475,15 +477,10 @@ private extension AlternativeMenuPanel {
             return 0
         }
         toolTip.hide()
-        setFrame(
-            NSRect(
-                x: oldFrame.minX,
-                y: oldFrame.minY - below,
-                width: oldFrame.width,
-                height: oldFrame.height + growth
-            ),
-            display: true
-        )
+        var newFrame = oldFrame
+        newFrame.origin.y -= below
+        newFrame.size.height += growth
+        setFrame(newFrame, display: true)
         menuView.layoutSubtreeIfNeeded()
         return frame.height - oldFrame.height
     }
