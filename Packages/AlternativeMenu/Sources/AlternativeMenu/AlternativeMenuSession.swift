@@ -50,6 +50,7 @@ public final class AlternativeMenuSession {
     private var typingSelections: [[Int]: AlternativeMenuTypingSelection] = [:]
     private let passesScrollWheelToHeader: Bool
     private let shouldHandleMenuKey: ((NSEvent) -> Bool)?
+    private let mouseLocation: () -> NSPoint
     private let onDismiss: (() -> Void)?
     private var submenus: [Submenu] = []
     /// Keep one hidden submenu window for the next sibling while this presentation is open.
@@ -107,12 +108,14 @@ public final class AlternativeMenuSession {
         root: AlternativeMenuPanel,
         passesScrollWheelToHeader: Bool = true,
         shouldHandleMenuKey: ((NSEvent) -> Bool)? = nil,
+        mouseLocation: @escaping () -> NSPoint = { NSEvent.mouseLocation },
         onDismiss: (() -> Void)? = nil
     ) {
         self.root = root
         self.activePanel = root
         self.passesScrollWheelToHeader = passesScrollWheelToHeader
         self.shouldHandleMenuKey = shouldHandleMenuKey
+        self.mouseLocation = mouseLocation
         self.onDismiss = onDismiss
         configureRoot()
     }
@@ -169,7 +172,7 @@ public final class AlternativeMenuSession {
             configureRoot()
         }
         isPresented = true
-        lastPointer = NSEvent.mouseLocation
+        lastPointer = mouseLocation()
         keyEquivalentMatcher.updateItems(menu.items)
         root.setItems(menu.items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: [$0]) }
         root.open(at: point, anchorsToFirstItem: anchorsToFirstItem)
@@ -213,7 +216,7 @@ public final class AlternativeMenuSession {
         typingSelections.removeAll()
         trackingRowPress = false
         isOpeningMousePress = false
-        lastPointer = NSEvent.mouseLocation
+        lastPointer = mouseLocation()
         closeSubmenus(after: root)
         keyEquivalentMatcher.updateItems(items)
         root.updateItems(items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: [$0]) }
@@ -276,20 +279,16 @@ private extension AlternativeMenuSession {
             stopInteractionTimers()
             closeSubmenus(after: panel)
             if scroll, let index {
-                let pointer = hoveredPanel === panel ? lastPointer : nil
-                let hoveredRow = pointer.flatMap { panel.rowIndex(at: $0) }
                 let previousFrame = panel.selection.flatMap { panel.menuView.rowScreenFrame($0) }
-                let scrolled = panel.menuView.scrollRowToVisible(index)
-                // NSMenu tracks the new row and its tooltip when an accessibility
-                // request scrolls another item under a stationary pointer.
-                if let pointer, panel.rowIndex(at: pointer) != hoveredRow {
+                let result = panel.menuView.revealAccessibilityRow(index, pointer: lastPointer)
+                if result.tracksPointer, let pointer = lastPointer {
                     updateHover(in: panel, at: pointer, previous: nil, showsToolTip: !trackingRowPress)
                     return
                 }
                 // NSMenu preserves keyboard navigation when revealing a disabled
                 // item. Other selections must remain visible across the scroll.
                 if !panel.items[index].isEnabled {
-                    guard scrolled, !panel.keepsSelectionOnScroll, let current = panel.selection,
+                    guard result.moved, !panel.keepsSelectionOnScroll, let current = panel.selection,
                         previousFrame == nil || panel.menuView.rowScreenFrame(current) == nil else {
                         return
                     }

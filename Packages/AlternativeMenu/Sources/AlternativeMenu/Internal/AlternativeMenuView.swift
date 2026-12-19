@@ -291,6 +291,31 @@ extension AlternativeMenuView {
         return moved
     }
 
+    /// A change to the scroll arrows makes NSMenu recheck the stationary
+    /// pointer, even before the first mouse-moved event. With the same
+    /// arrows it keeps the requested accessibility selection instead.
+    func revealAccessibilityRow(_ index: Int, pointer: NSPoint?) -> (moved: Bool, tracksPointer: Bool) {
+        func hoveredRow() -> Int? {
+            guard let pointer, let window else { return nil }
+            return rowIndex(at: window.convertPoint(fromScreen: pointer))
+        }
+        let previousRow = hoveredRow()
+        let previousHeight = viewportHeight
+        let previousArrows = scrollAvailability
+        let moved = scrollRowToVisible(index)
+        guard moved, previousArrows != scrollAvailability else {
+            return (moved, false)
+        }
+        let row = hoveredRow()
+        guard row != previousRow else { return (true, false) }
+        // When revealing the last item NSMenu hit-tests the scrolled rows
+        // within the previous viewport height, before including any growth.
+        if let row, state.rows[index].verticalRange.upperBound == state.contentHeight - AlternativeMenuStyle.current.padding {
+            return (true, state.rows[row].verticalRange.lowerBound < state.offset + previousHeight)
+        }
+        return (true, true)
+    }
+
     /// Reveal the row and return whether it belongs to the page where the key
     /// was pressed. NSMenu can retain such selections even after they scroll out.
     func revealArrowTarget(_ index: Int, skippingDisabledRows: Bool) -> Bool {

@@ -90,6 +90,100 @@ struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
         #expect(root.selection == 0)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func accessibilityScrollingTracksTheOpeningPointerUntilKeyboardNavigation(navigates: Bool, growsOnly: Bool) async throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let root = AlternativeMenuPanel()
+        let top = growsOnly ? screen.visibleFrame.midY : screen.frame.maxY - style.screenEdgeInset - style.padding
+        let anchor = NSPoint(x: screen.frame.midX, y: top)
+        let pointer = NSPoint(x: anchor.x + (root.isRightToLeft ? -10 : 10), y: top - 3.5 * style.minimumRowHeight)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { pointer })
+        defer { session.dismiss() }
+        var performed: Int?
+        let count = Int(screen.frame.height / style.minimumRowHeight) * 2
+        session.present(at: anchor, menu: .init(items: (0..<count).map { index in
+            .action("Row") { _ in performed = index }
+        }))
+        try #require(root.rowIndex(at: pointer) == 3)
+        try #require(root.selection == nil)
+        if navigates {
+            try sendKey(.downArrow, code: 125, to: root)
+        }
+        let target = growsOnly ? Int(0.75 * screen.visibleFrame.height / style.minimumRowHeight) : count - 1
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        try #require(root.menuView.rowScreenFrame(target) == nil)
+        rows[target].setAccessibilitySelected(true)
+        let hovered = try #require(root.rowIndex(at: pointer))
+        try #require(hovered != 3 && hovered != target)
+        let expected = navigates || growsOnly ? target : hovered
+        #expect(root.selection == expected)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == expected)
+    }
+
+    @Test(arguments: [false, true])
+    func accessibilitySelectionBetweenScrollArrowsKeepsTheRequestedAction(startsWithWheel: Bool) async throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let page = Int(screen.frame.height / style.minimumRowHeight)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        var performed: Int?
+        session.present(
+            at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding),
+            menu: .init(items: (0..<(3 * page)).map { index in .action("Row") { _ in performed = index } })
+        )
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        let row = try #require(root.menuView.rowScreenFrame(3))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        if startsWithWheel {
+            try sendScroll(-Int64(style.minimumRowHeight), phase: .changed, at: point, to: root)
+            try #require(root.menuView.rowScreenFrame(4) == row)
+            try sendMouse(.mouseMoved, at: point, to: root)
+        } else {
+            try sendMouse(.mouseMoved, at: point, to: root)
+            rows[page + 3].setAccessibilitySelected(true)
+        }
+        let firstHover = try #require(root.rowIndex(at: point))
+        try #require(root.selection == firstHover)
+        let target = 2 * page
+        try #require(root.menuView.rowScreenFrame(target) == nil)
+        rows[target].setAccessibilitySelected(true)
+        let nextHover = try #require(root.rowIndex(at: point))
+        try #require(nextHover != firstHover && nextHover != target)
+        #expect(root.selection == target)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == target)
+    }
+
+    @Test(arguments: [false, true])
+    func revealingTheLastItemTracksOnlyRowsWithinThePreviousHeight(inside: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let root = AlternativeMenuPanel()
+        let bottom = screen.visibleFrame.minY + style.screenEdgeInset
+        let pointer = NSPoint(x: screen.frame.midX + (root.isRightToLeft ? -10 : 10), y: bottom + style.padding + 3.5 * line)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { pointer })
+        defer { session.dismiss() }
+        // Vary the opening height by one point at the top of the fourth row from the end.
+        let gap = style.padding + 4 * line - (inside ? 1 : 0)
+        let anchor = NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding - gap)
+        let count = Int(screen.frame.height / line) * 2
+        session.present(at: anchor, menu: .init(items: Array(repeating: .action("Row") { _ in }, count: count)))
+        let last = try #require(root.menuView.menuAccessibilityView.accessibilityChildren()?.last as? NSAccessibilityElement)
+        last.setAccessibilitySelected(true)
+        #expect(root.rowIndex(at: pointer) == count - 4)
+        #expect(root.selection == (inside ? count - 4 : count - 1))
+    }
+
     @Test(arguments: [false, true])
     func accessibilitySelectionRefreshesTheTooltipWhenRowsMove(selectsThroughMenu: Bool) throws {
         _ = NSApplication.shared
@@ -1330,7 +1424,7 @@ private extension AlternativeMenuSessionTests {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
         let root = AlternativeMenuPanel()
-        let session = AlternativeMenuSession(root: root)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
         session.present(
             at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY),
             highlightsFirstItem: highlightsFirstItem,

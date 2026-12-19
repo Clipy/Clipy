@@ -91,7 +91,7 @@ struct AlternativeMenuAccessibilityViewTests {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
         let root = AlternativeMenuPanel()
-        let session = AlternativeMenuSession(root: root)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
         defer { session.dismiss() }
         let line = AlternativeMenuStyle.current.minimumRowHeight
         let count = Int(screen.frame.height / line) + 30
@@ -167,7 +167,7 @@ struct AlternativeMenuAccessibilityViewTests {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
         let root = AlternativeMenuPanel()
-        let session = AlternativeMenuSession(root: root)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
         defer { session.dismiss() }
         let count = Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight) * 2
         var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
