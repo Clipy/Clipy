@@ -505,6 +505,11 @@ extension AlternativeMenuSession {
             didNavigate(in: panel)
             return true
         }
+        // Modified arrows still belong to the editor for text selection
+        // and word movement when the header has focus.
+        if !modifiers.isEmpty, !headerIsFocused, handleNavigationKey(event, in: panel, opens: opens, closes: closes) {
+            return true
+        }
         if handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
@@ -521,7 +526,7 @@ extension AlternativeMenuSession {
             }
             return true
         }
-        guard modifiers.isEmpty || !headerIsFocused else {
+        guard modifiers.isEmpty else {
             return selectByTyping(event, in: panel)
         }
         return handleNavigationKey(event, in: panel, opens: opens, closes: closes) || selectByTyping(event, in: panel)
