@@ -471,8 +471,11 @@ extension AlternativeMenuSession {
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
-        let navigatesRows = !modifiers.contains(.command)
-            && (event.specialKey == .upArrow || event.specialKey == .downArrow)
+        let navigatesRows = switch event.specialKey {
+        case .upArrow, .downArrow: !modifiers.contains(.command)
+        case .home, .end, .pageUp, .pageDown: true
+        default: false
+        }
         let handlesKeyEquivalent = !navigatesRows && (handlesMenuKey ?? !root.isHeaderControlFocused)
         let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
             && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
@@ -521,10 +524,8 @@ extension AlternativeMenuSession {
             cancelSubmenuTransition()
             closeSubmenus(after: index == 0 ? root : submenus[index - 1].panel)
             return true
-        case .pageUp:
-            panel.selectRow(panel.menuView.scrollPage(down: false))
-        case .pageDown:
-            panel.selectRow(panel.menuView.scrollPage(down: true))
+        case .pageUp, .pageDown:
+            panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown))
         case .upArrow where modifiers.contains(.option), .home:
             panel.menuView.resetScrollPosition()
             panel.selectRow(panel.items.firstIndex(where: \.isEnabled), scroll: true)
@@ -535,9 +536,8 @@ extension AlternativeMenuSession {
                 panel.menuView.scrollRowToVisible(selection, alignsTallRowAtBottom: true)
             }
         case .downArrow, .upArrow:
-            let direction = event.specialKey == .downArrow ? 1 : -1
             let wraps = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat
-            panel.moveSelection(by: direction, wrapping: wraps)
+            panel.moveSelection(by: event.specialKey == .downArrow ? 1 : -1, wrapping: wraps)
         default:
             if handlesKeyEquivalent, handleKeyEquivalent(event) {
                 return true

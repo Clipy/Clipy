@@ -360,11 +360,15 @@ extension AlternativeMenuSessionTests {
         #expect(actions == [hasShortcut ? "Shortcut" : "Selected"])
     }
 
-    @Test
-    func jumpingToASubmenuPreviewsItWithoutEnteringIt() async throws {
+    @Test(arguments: [NSEvent.ModifierFlags(), .command])
+    func jumpingToASubmenuPreviewsItWithoutEnteringIt(modifiers: NSEvent.ModifierFlags) async throws {
         let child = AlternativeMenu(items: [.action("Child") { _ in }])
         let (session, root) = try presentMenu([
-            .submenu("First", menu: child), .action("Middle") { _ in }, .submenu("Last", menu: child)
+            .submenu("First", menu: child),
+            .action("Middle", keyEquivalent: String(NSEvent.SpecialKey.end.unicodeScalar)) { _ in
+                Issue.record("Navigation must not activate the Command-End shortcut")
+            },
+            .submenu("Last", menu: child)
         ])
         defer { session.dismiss() }
 
@@ -374,7 +378,7 @@ extension AlternativeMenuSessionTests {
             (.pageDown, 121, 2),
             (.pageUp, 116, 0)
         ] {
-            try sendKey(key, code: code, to: root)
+            try sendKey(key, code: code, modifiers: modifiers, to: root)
             #expect(root.selection == row)
             #expect(root.menuView.expandedRow == nil)
             try await waitForSubmenu(at: row, in: root)
