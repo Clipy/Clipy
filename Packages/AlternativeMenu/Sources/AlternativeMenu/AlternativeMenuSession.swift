@@ -551,17 +551,19 @@ extension AlternativeMenuSession {
             cancelSubmenuTransition()
             closeSubmenus(after: index == 0 ? root : submenus[index - 1].panel)
             return true
-        case .pageUp, .pageDown:
-            panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown))
-        case .upArrow where modifiers.contains(.command), .downArrow where modifiers.contains(.command):
-            panel.moveToAdjacentGroup(down: event.specialKey == .downArrow)
-        case .upArrow where modifiers.contains(.option), .home:
-            panel.moveToEdge(bottom: false)
-        case .downArrow where modifiers.contains(.option), .end:
-            panel.moveToEdge(bottom: true)
         case .downArrow, .upArrow:
             let down = event.specialKey == .downArrow
-            panel.moveSelection(by: down ? 1 : -1)
+            if event.modifierFlags.contains(.command) {
+                panel.moveToAdjacentGroup(down: down)
+            } else if event.modifierFlags.contains(.option) {
+                panel.moveToEdge(bottom: down)
+            } else {
+                panel.moveSelection(by: down ? 1 : -1)
+            }
+        case .pageUp, .pageDown:
+            panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown))
+        case .home, .end:
+            panel.moveToEdge(bottom: event.specialKey == .end)
         default:
             return selectByTyping(event, in: panel)
         }
