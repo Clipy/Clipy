@@ -272,6 +272,46 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         }
     }
 
+    @Test(arguments: [CGFloat(-5), -4, -2, 0, 10, 11, 24])
+    func wheelAppliesTheArrowAfterGrowingToTheLastRows(extra: CGFloat) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let available = top - screen.visibleFrame.minY - style.screenEdgeInset
+        let overflow = line + extra
+        let rowsHeight = available + overflow - 2 * style.padding
+        let count = Int(rowsHeight / line) - 1
+        let imageHeight = rowsHeight - CGFloat(count) * line - style.rowContentVerticalPadding
+        let image = NSImage(size: NSSize(width: 28, height: imageHeight))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        items.append(.action("Last", image: image) { _ in })
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: top - style.padding - 2 * line))
+
+        func offset() throws -> CGFloat {
+            let first = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+            return first.maxY + style.padding - top
+        }
+
+        // The first tick grows the menu by two lines. NSMenu can move past
+        // either document edge by part of a line when accounting for the arrow.
+        let view = panel.menuView
+        #expect(view.scrollWheel(by: 3 * line))
+        #expect(panel.frame.maxY == top)
+        let afterGrowth = try offset()
+        #expect(afterGrowth == (extra <= 10 ? overflow : 2 * line))
+        _ = view.scrollWheel(by: line)
+        let afterCorrection = try offset()
+        #expect(afterCorrection == (extra == -5 ? overflow : extra))
+        _ = view.scrollWheel(by: line)
+        let atEnd = try offset()
+        #expect(atEnd == overflow)
+    }
+
     @Test(arguments: [false, true], [false, true])
     func keepsTheFirstRowVisibleForAnInitialScrollWithinThePadding(canGrow: Bool, exceedsPadding: Bool) throws {
         _ = NSApplication.shared

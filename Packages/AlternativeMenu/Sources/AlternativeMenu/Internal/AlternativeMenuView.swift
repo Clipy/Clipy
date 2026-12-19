@@ -307,12 +307,20 @@ final class AlternativeMenuView: NSView {
     /// next tick so reversing direction at the last row also works.
     private func wheelOffset(_ offset: CGFloat, requested: CGFloat, growth: CGFloat) -> CGFloat {
         let style = AlternativeMenuStyle.current
-        let position = offset - wheelArrowAdjustment
+        let adjustment = wheelArrowAdjustment
         wheelArrowAdjustment = 0
-        if position <= style.padding {
+        let maximum = maximumScrollOffset
+        // NSMenu snaps to the footer before accounting for the previous
+        // arrow. A full line of correction can extend into the top padding.
+        let reachesEnd = requested > state.offset && maximum - offset <= 2 * style.padding
+        if reachesEnd, maximum <= style.minimumRowHeight - style.padding {
+            return maximum
+        }
+        let position = offset - adjustment
+        if !reachesEnd, position <= style.padding {
             // Returning to the top hides the arrow. It occupies the first
             // line again on the way down unless the gesture overshot it.
-            if requested < state.offset, requested > -style.minimumRowHeight {
+            if requested < state.offset, requested - adjustment > -style.minimumRowHeight {
                 wheelArrowAdjustment = style.minimumRowHeight
             }
             return 0
@@ -320,7 +328,7 @@ final class AlternativeMenuView: NSView {
         if growth >= style.minimumRowHeight + style.padding {
             wheelArrowAdjustment = style.minimumRowHeight
         }
-        return position + wheelArrowAdjustment
+        return reachesEnd ? maximum - adjustment : position + wheelArrowAdjustment
     }
 
     @discardableResult
@@ -346,14 +354,16 @@ final class AlternativeMenuView: NSView {
             if state.offset == 0, documentOffset <= AlternativeMenuStyle.current.padding {
                 documentOffset = 0
             }
+            documentOffset = max(0, min(documentOffset, maximumScrollOffset))
         }
-        let delta = max(0, min(documentOffset, maximumScrollOffset)) - state.offset
+        let delta = documentOffset - state.offset
         guard delta != 0 else {
             return growth > 0
         }
         var origin = clip.bounds.origin
         origin.y += document.isFlipped ? delta : -delta
-        let targetOrigin = clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin
+        // Constraining the wheel a second time would truncate the arrow adjustment.
+        let targetOrigin = fromWheel ? origin : clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin
         guard targetOrigin != clip.bounds.origin else {
             return growth > 0
         }

@@ -47,7 +47,8 @@ final class AlternativeMenuViewState {
             return 0
         }
         let visible = scrollView.documentVisibleRect
-        return max(0, document.isFlipped ? visible.minY - document.bounds.minY : document.bounds.maxY - visible.maxY)
+        // Wheel adjustments can temporarily move the first row into the top padding.
+        return document.isFlipped ? visible.minY - document.bounds.minY : document.bounds.maxY - visible.maxY
     }
 
     init(minimumSymbolColumnWidth: CGFloat = 0) {
