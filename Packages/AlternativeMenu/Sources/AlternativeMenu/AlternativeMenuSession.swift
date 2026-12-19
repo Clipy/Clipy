@@ -485,13 +485,12 @@ extension AlternativeMenuSession {
         default: false
         }
         let handlesKeyEquivalent = !navigatesRows && (handlesMenuKey ?? !root.isHeaderControlFocused)
-        let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
-            && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
-        let confirmsSelection = key == "\r" || key == "\u{3}" || activatesWithSpace
-        if handlesKeyEquivalent, !modifiers.isEmpty || confirmsSelection, handleKeyEquivalent(event) {
+        if handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
-        if confirmsSelection {
+        let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
+            && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
+        if key == "\r" || key == "\u{3}" || activatesWithSpace {
             cancelSubmenuTransition()
             if let selection = panel.selection {
                 activateRow(selection, in: panel, modifiers: modifiers, fromKeyboard: true)
@@ -544,9 +543,6 @@ extension AlternativeMenuSession {
             let wraps = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat
             panel.moveSelection(by: event.specialKey == .downArrow ? 1 : -1, wrapping: wraps)
         default:
-            if handlesKeyEquivalent, handleKeyEquivalent(event) {
-                return true
-            }
             return selectByTyping(event, in: panel)
         }
         lastPointer = nil
