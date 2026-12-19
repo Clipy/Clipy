@@ -34,7 +34,7 @@ final class AlternativeMenuPanel: NSPanel {
     }
 
     var selection: Int? { menuView.selection }
-    var isKeyboardSelection = false
+    var keepsSelectionOnScroll = false
     var hasMarkedText: Bool { (firstResponder as? NSTextView)?.hasMarkedText() == true }
     var isHeaderControlFocused: Bool {
         menuView.hasHeader && (firstResponder is NSTextView || firstResponder is NSControl)
@@ -204,7 +204,7 @@ final class AlternativeMenuPanel: NSPanel {
         toolTip.hide()
         wheelScrollRemainder = 0
         self.items = items
-        isKeyboardSelection = false
+        keepsSelectionOnScroll = false
         let selectedIndex = highlightsFirstItem ? items.firstIndex(where: \.isEnabled) : nil
         menuView.setRows(items, selectedIndex: selectedIndex, keyEquivalent: keyEquivalent)
     }
@@ -230,11 +230,9 @@ final class AlternativeMenuPanel: NSPanel {
         menuView.edgeScrollDirection(at: convertPoint(fromScreen: point))
     }
 
-    func selectRow(_ index: Int?, scroll: Bool = false, fromKeyboard: Bool = false) {
+    func selectRow(_ index: Int?, scroll: Bool = false, keepingSelectionOnScroll: Bool = false) {
         let index = index.flatMap { items.indices.contains($0) && items[$0].isEnabled ? $0 : nil }
-        if selection != index {
-            isKeyboardSelection = fromKeyboard && index != nil
-        }
+        keepsSelectionOnScroll = keepingSelectionOnScroll && index != nil
         menuView.setSelection(index)
         if scroll, let index {
             menuView.scrollRowToVisible(index)
@@ -251,14 +249,13 @@ final class AlternativeMenuPanel: NSPanel {
             ? items.indices.dropFirst(current + 1).first(where: isEnabled)
             : items.indices.prefix(current).last(where: isEnabled)
         if let next {
-            selectRow(next, fromKeyboard: true)
-            menuView.scrollRowToVisible(next, skippingDisabledRows: next > current + 1)
+            selectWithArrow(next, skippingDisabledRows: next > current + 1)
         } else if wrapping && !isARepeat {
             moveToEdge(bottom: direction < 0)
         } else if current != (direction > 0 ? items.count - 1 : 0) {
             // Keep the boundary selection during a repeat. Otherwise the next
             // repeat starts at the opposite edge as if nothing were selected.
-            menuView.scrollPastDisabledRows(down: direction > 0, keepingSelection: wrapping)
+            menuView.scrollPastDisabledRows(down: direction > 0, keepingSelection: wrapping || keepsSelectionOnScroll)
         }
     }
 
@@ -267,7 +264,7 @@ final class AlternativeMenuPanel: NSPanel {
         // Revealing the boundary row directly lets a repeated Home or End
         // show the other side of an item taller than the screen.
         if let target, target == (bottom ? items.indices.last : items.indices.first) {
-            selectRow(target, scroll: true, fromKeyboard: true)
+            selectRow(target, scroll: true, keepingSelectionOnScroll: true)
             return
         }
         // Visit the edge before searching past disabled rows. This keeps
@@ -278,8 +275,7 @@ final class AlternativeMenuPanel: NSPanel {
             menuView.resetScrollPosition()
         }
         if let target {
-            selectRow(target, fromKeyboard: true)
-            menuView.scrollRowToVisible(target, skippingDisabledRows: true)
+            selectWithArrow(target, skippingDisabledRows: true)
         } else if bottom {
             // With no enabled rows the native search runs all the way to the opposite edge.
             menuView.resetScrollPosition()
@@ -304,7 +300,7 @@ final class AlternativeMenuPanel: NSPanel {
             target = groups.reversed().lazy.filter { $0.endIndex <= selection }.compactMap { $0.first(where: isEnabled) }.first
         }
         if let target {
-            selectRow(target, scroll: true, fromKeyboard: true)
+            selectRow(target, scroll: true, keepingSelectionOnScroll: true)
         } else {
             moveToEdge(bottom: down)
         }
@@ -353,6 +349,11 @@ final class AlternativeMenuPanel: NSPanel {
 }
 
 private extension AlternativeMenuPanel {
+    func selectWithArrow(_ index: Int, skippingDisabledRows: Bool) {
+        let onPage = menuView.revealArrowTarget(index, skippingDisabledRows: skippingDisabledRows)
+        selectRow(index, keepingSelectionOnScroll: onPage)
+    }
+
     func clippedBottomPadding(in bounds: NSRect) -> CGFloat {
         guard acceptsKeyboard, !menuView.hasHeader, items.first?.isSeparator != true else {
             return 0

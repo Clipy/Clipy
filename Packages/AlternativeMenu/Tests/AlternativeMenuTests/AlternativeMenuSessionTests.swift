@@ -552,6 +552,76 @@ extension AlternativeMenuSessionTests {
         }
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func reversingAcrossDisabledRowsUsesThePageWhereTheRowWasSelected(down: Bool, visitsNeighbor: Bool) throws {
+        let screen = try #require(NSScreen.main)
+        let page = Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight) + 1
+        let count = page * (visitsNeighbor ? 4 : 2)
+        let distance = visitsNeighbor ? page * 2 : page / 2
+        let boundary = down ? distance : count - 1 - distance
+        let (session, root) = try presentMenu((0..<count).map { index in
+            .action("Row", isEnabled: down ? index <= boundary : index >= boundary) { _ in }
+        })
+        defer { session.dismiss() }
+
+        func move(down: Bool) throws {
+            try sendKey(down ? .downArrow : .upArrow, code: down ? 125 : 126, to: root)
+        }
+
+        try move(down: !down)
+        if visitsNeighbor {
+            // The same boundary row is already visible on the way back.
+            try move(down: !down)
+            try move(down: down)
+        }
+        try #require(root.selection == boundary)
+        try move(down: down)
+        #expect(root.menuView.rowScreenFrame(boundary) == nil)
+        #expect(root.selection == (visitsNeighbor ? boundary : nil))
+        try move(down: !down)
+        let neighbor = boundary + (down ? -1 : 1)
+        #expect(root.selection == (visitsNeighbor ? neighbor : boundary))
+    }
+
+    @Test
+    func growingTheFirstPageKeepsTheSelectionWhenScrollingPastDisabledRows() throws {
+        let screen = try #require(NSScreen.main)
+        let page = Int(screen.visibleFrame.height / AlternativeMenuStyle.current.minimumRowHeight)
+        let target = page * 3 / 4
+        let (session, root) = try presentMenu((0..<(page * 3)).map { index in
+            .action("Row", isEnabled: index == 0 || index == target) { _ in }
+        })
+        defer { session.dismiss() }
+        try #require(root.menuView.rowScreenFrame(target) == nil)
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.menuView.rowScreenFrame(0) != nil)
+        try #require(root.menuView.rowScreenFrame(target) != nil)
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.menuView.rowScreenFrame(target) == nil)
+        #expect(root.selection == target)
+    }
+
+    @Test
+    func movingPastAnOffscreenAccessibilitySelectionAtTheTopClearsIt() throws {
+        let screen = try #require(NSScreen.main)
+        let first = Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight) + 1
+        let (session, root) = try presentMenu((0..<(first + 2)).map { index in
+            .action("Row", isEnabled: index >= first) { _ in }
+        })
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let row = try #require(menu.accessibilityChildren()?[first] as? NSAccessibilityElement)
+        menu.setAccessibilitySelectedChildren([row])
+        try #require(root.selection == first)
+        try #require(root.menuView.rowScreenFrame(first) == nil)
+
+        try sendKey(.upArrow, code: 126, to: root)
+        #expect(root.selection == nil)
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == first)
+    }
+
     @Test(arguments: [false, true])
     func loopingRequiresAFreshPressAfterScrollingPastDisabledRows(down: Bool) throws {
         let screen = try #require(NSScreen.main)

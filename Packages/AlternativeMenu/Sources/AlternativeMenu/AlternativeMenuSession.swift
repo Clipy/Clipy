@@ -288,7 +288,7 @@ private extension AlternativeMenuSession {
                 // NSMenu preserves keyboard navigation when revealing a disabled
                 // item. Other selections must remain visible across the scroll.
                 if !panel.items[index].isEnabled {
-                    guard scrolled, !panel.isKeyboardSelection, let current = panel.selection,
+                    guard scrolled, !panel.keepsSelectionOnScroll, let current = panel.selection,
                         previousFrame == nil || panel.menuView.rowScreenFrame(current) == nil else {
                         return
                     }
@@ -397,8 +397,8 @@ private extension AlternativeMenuSession {
         if let source {
             // Entering from the keyboard protects both levels when an
             // accessibility request reveals a disabled item in either one.
-            panel.isKeyboardSelection = source == .keyboard
-            childPanel.isKeyboardSelection = source == .keyboard
+            panel.keepsSelectionOnScroll = source == .keyboard
+            childPanel.keepsSelectionOnScroll = source == .keyboard
         }
         emphasizeSelection(in: highlightsFirstItem ? childPanel : panel)
         // Entering a visible preview starts the next preview delay. Opening
@@ -599,7 +599,7 @@ extension AlternativeMenuSession {
                 panel.moveSelection(by: down ? 1 : -1)
             }
         case .pageUp, .pageDown:
-            panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown), fromKeyboard: true)
+            panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown), keepingSelectionOnScroll: true)
         case .home, .end:
             panel.moveToEdge(bottom: event.specialKey == .end)
         default:
@@ -623,7 +623,7 @@ extension AlternativeMenuSession {
         }
         let result = typingSelection.select(event, in: panel.items)
         if let index = result.index {
-            panel.selectRow(index, scroll: true, fromKeyboard: true)
+            panel.selectRow(index, scroll: true, keepingSelectionOnScroll: true)
             updateSubmenuForSelection(in: panel, opensSubmenu: false)
             emphasizeSelection(in: panel)
         }

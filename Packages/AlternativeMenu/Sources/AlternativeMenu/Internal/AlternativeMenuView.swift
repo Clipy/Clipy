@@ -275,32 +275,36 @@ extension AlternativeMenuView {
         return false
     }
 
-    func scrollPastDisabledRows(down: Bool, keepingSelection: Bool) {
-        // Growing the panel can extend the first page without scrolling its rows.
-        let firstPageHeight = state.offset == 0 ? viewportHeight : openingViewportHeight
-        guard let selection, scrollMenuItems(to: down ? maximumScrollOffset : 0) else {
-            return
-        }
-        if keepingSelection {
-            return
-        }
-        // NSMenu retains a selection from the starting page even when scrolling
-        // to the other end moves the entire row outside the window.
-        let row = state.rows[selection].verticalRange
+    /// Reveal the row and return whether it belongs to the page where the key
+    /// was pressed. NSMenu can retain such selections even after they scroll out.
+    func revealArrowTarget(_ index: Int, skippingDisabledRows: Bool) -> Bool {
+        let row = state.rows[index].verticalRange
         let style = AlternativeMenuStyle.current
-        let startsOnPage: Bool
-        if down {
-            startsOnPage = row.lowerBound < firstPageHeight - style.minimumRowHeight
-        } else {
-            // Moving up from the last page, NSMenu counts the arrow against
-            // that page once the panel has grown by more than one padded row.
-            let growth = viewportHeight - openingViewportHeight
-            let arrow = growth > style.minimumRowHeight + 2 * style.padding ? style.minimumRowHeight : 0
-            let remaining = state.contentHeight - style.padding - row.upperBound
-            startsOnPage = remaining < viewportHeight - arrow
-        }
+        let offset = state.offset
         let (top, bottom) = visibleRowBounds(for: scrollAvailability)
-        if !startsOnPage && (row.upperBound <= top || row.upperBound >= bottom) {
+        // On the last page AppKit counts the up arrow only after the panel
+        // has grown by more than one padded row.
+        let growth = viewportHeight - openingViewportHeight
+        let ignoresArrow = offset == maximumScrollOffset && growth <= style.minimumRowHeight + 2 * style.padding
+        let start = ignoresArrow ? offset - style.padding : top
+        scrollRowToVisible(index, skippingDisabledRows: skippingDisabledRows)
+        // Growing the panel without moving its rows extends the same page.
+        return state.offset == offset || (row.lowerBound < bottom && row.upperBound > start)
+    }
+
+    func scrollPastDisabledRows(down: Bool, keepingSelection: Bool) {
+        let moved = scrollMenuItems(to: down ? maximumScrollOffset : 0)
+        guard !keepingSelection, let selection else {
+            return
+        }
+        let row = state.rows[selection].verticalRange
+        let (top, bottom) = visibleRowBounds(for: scrollAvailability)
+        // Without scrolling, even a partially clipped accessibility selection
+        // stays selected as long as some part of it intersects the window.
+        let outside = moved
+            ? row.upperBound <= top || row.upperBound >= bottom
+            : row.upperBound <= state.offset - viewportTopInset || row.lowerBound >= state.offset + viewportHeight
+        if outside {
             setSelection(nil)
         }
     }
