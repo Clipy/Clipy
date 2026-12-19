@@ -268,14 +268,27 @@ private extension AlternativeMenuSession {
             }
             stopInteractionTimers()
             typingSelection.reset()
-            // Selecting an individual disabled item reveals it and preserves a visible highlight.
-            if scroll, let index, !panel.items[index].isEnabled {
+            if scroll, let index {
+                let pointer = hoveredPanel === panel ? lastPointer : nil
+                let hoveredRow = pointer.flatMap { panel.rowIndex(at: $0) }
                 panel.menuView.scrollRowToVisible(index)
-                guard let current = panel.selection, panel.menuView.rowScreenFrame(current) == nil else {
+                // NSMenu tracks the new row and its tooltip when an accessibility
+                // request scrolls another item under a stationary pointer.
+                if let pointer, panel.rowIndex(at: pointer) != hoveredRow {
+                    updateHover(in: panel, at: pointer, previous: nil, showsToolTip: !trackingRowPress)
                     return
                 }
+                // Revealing a disabled item preserves a visible highlight.
+                if !panel.items[index].isEnabled {
+                    guard let current = panel.selection, panel.menuView.rowScreenFrame(current) == nil else {
+                        return
+                    }
+                }
             }
-            panel.selectRow(index, scroll: scroll)
+            if panel.selection != index {
+                panel.toolTip.hide()
+            }
+            panel.selectRow(index)
             updateSubmenuForSelection(in: panel, opensSubmenu: false)
             emphasizeSelection(in: panel)
         }

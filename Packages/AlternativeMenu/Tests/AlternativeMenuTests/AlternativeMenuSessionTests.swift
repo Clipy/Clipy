@@ -91,6 +91,48 @@ struct AlternativeMenuSessionTests {
     }
 
     @Test(arguments: [false, true])
+    func accessibilitySelectionRefreshesTheTooltipWhenRowsMove(selectsThroughMenu: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        var items = Array(repeating: AlternativeMenuItem.action("Row", toolTip: "New help") { _ in }, count: 500)
+        items[2] = .action("Original", toolTip: "Original help") { _ in }
+        session.present(
+            at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding),
+            menu: .init(items: items)
+        )
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        let last = try #require(rows.last)
+        let frame = try #require(root.menuView.rowScreenFrame(2))
+        let point = NSPoint(x: frame.midX, y: frame.midY)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        func pendingTooltip() -> Task<Void, Never>? {
+            Mirror(reflecting: root.toolTip).descendant("pending") as? Task<Void, Never>
+        }
+        let original = try #require(pendingTooltip())
+        rows[2].setAccessibilitySelected(true)
+        #expect(!original.isCancelled)
+
+        if selectsThroughMenu {
+            menu.setAccessibilitySelectedChildren([last])
+            #expect(last.isAccessibilitySelected())
+            #expect(root.rowIndex(at: point) == 2)
+            #expect(pendingTooltip() == nil)
+        } else {
+            last.setAccessibilitySelected(true)
+            let hovered = try #require(root.rowIndex(at: point))
+            #expect(hovered != 2)
+            #expect(rows[hovered].isAccessibilitySelected())
+            #expect(pendingTooltip() != nil)
+        }
+        #expect(original.isCancelled)
+    }
+
+    @Test(arguments: [false, true])
     func firstClickRequiresPointerMovementToActivate(movesPointer: Bool) async throws {
         var activations: [NSEvent.ModifierFlags] = []
         let (session, root) = try presentMenu([.action("Item") { activations.append($0) }])
