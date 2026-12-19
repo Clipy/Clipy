@@ -237,21 +237,18 @@ final class AlternativeMenuPanel: NSPanel {
     }
 
     func moveSelection(by direction: Int, wrapping: Bool = false) {
-        let current = selection
-        let isEnabled: (Int) -> Bool = { self.items[$0].isEnabled }
-        var next =
-            direction > 0
-            ? items.indices.dropFirst((current ?? -1) + 1).first(where: isEnabled)
-            : items.indices.prefix(current ?? items.count).last(where: isEnabled)
-        if next == nil, wrapping, current != nil {
-            next = direction > 0 ? items.indices.first(where: isEnabled) : items.indices.last(where: isEnabled)
+        guard let current = selection else {
+            moveToEdge(bottom: direction < 0)
+            return
         }
-        if let next = next ?? current {
-            selectRow(next, scroll: true)
-        } else if direction > 0 {
-            menuView.scrollToEnd()
+        let isEnabled: (Int) -> Bool = { self.items[$0].isEnabled }
+        let next = direction > 0
+            ? items.indices.dropFirst(current + 1).first(where: isEnabled)
+            : items.indices.prefix(current).last(where: isEnabled)
+        if next == nil, wrapping {
+            moveToEdge(bottom: direction < 0)
         } else {
-            menuView.resetScrollPosition()
+            selectRow(next ?? current, scroll: true)
         }
     }
 

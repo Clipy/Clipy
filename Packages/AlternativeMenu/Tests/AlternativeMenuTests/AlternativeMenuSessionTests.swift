@@ -240,7 +240,7 @@ extension AlternativeMenuSessionTests {
     }
 
     @Test
-    func optionArrowsRevealTheMenuEdgesAndSkipDisabledItems() throws {
+    func arrowsRevealTheMenuEdgesAndSkipDisabledItems() throws {
         let screen = try #require(NSScreen.main)
         let line = AlternativeMenuStyle.current.minimumRowHeight
         let count = Int(screen.frame.height / line) + 10
@@ -249,6 +249,16 @@ extension AlternativeMenuSessionTests {
         })
         defer { session.dismiss() }
 
+        try sendKey(.upArrow, code: 126, to: root)
+        #expect(root.selection == count - 4)
+        #expect(root.menuView.rowScreenFrame(count - 1)?.height == line)
+
+        session.isVerticalArrowKeyNavigationLoopingEnabled = true
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == 3)
+        #expect(root.menuView.rowScreenFrame(0)?.height == line)
+
+        session.isVerticalArrowKeyNavigationLoopingEnabled = false
         try sendKey(.downArrow, code: 125, modifiers: .option, to: root)
         #expect(root.selection == count - 4)
         #expect(root.menuView.rowScreenFrame(count - 1)?.height == line)
