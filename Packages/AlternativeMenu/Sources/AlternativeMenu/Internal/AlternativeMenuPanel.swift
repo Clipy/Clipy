@@ -264,10 +264,14 @@ final class AlternativeMenuPanel: NSPanel {
             // A fractional wheel tick still moves one full menu line.
             movement = distance.rounded(.awayFromZero) * lineHeight
         } else {
-            // NSMenu accumulates a trackpad gesture and moves in whole menu lines.
+            // NSMenu consumes the accumulated motion once it exceeds 10 points.
             wheelScrollRemainder += distance
-            movement = (wheelScrollRemainder / lineHeight).rounded(.towardZero) * lineHeight
-            wheelScrollRemainder -= movement
+            guard abs(wheelScrollRemainder) > 10 else {
+                return false
+            }
+            let count = (abs(wheelScrollRemainder) / lineHeight).rounded(.down)
+            movement = copysign(max(1, count) * lineHeight, wheelScrollRemainder)
+            wheelScrollRemainder = 0
         }
 
         let pointer = convertPoint(toScreen: event.locationInWindow)

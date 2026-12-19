@@ -430,9 +430,15 @@ extension AlternativeMenuSessionTests {
         try scroll(line, phase: .cancelled)
         #expect(root.menuView.rowScreenFrame(2) == row)
 
-        // A full line brings the same selected parent under the stationary pointer.
+        // The parent moves under the pointer only after the net distance exceeds 10 points.
         try scroll(0, phase: .began)
-        try scroll(line, phase: .changed)
+        try scroll(-8, phase: .changed)
+        try scroll(3, phase: .changed)
+        try scroll(-5, phase: .changed)
+        #expect(root.menuView.rowScreenFrame(2) == row)
+        try scroll(-1, phase: .changed)
+        try #require(root.menuView.rowScreenFrame(3) == row)
+        try scroll(-10, phase: .changed)
         try scroll(0, phase: .ended)
         try scroll(line, momentum: .end)
         try #require(root.menuView.rowScreenFrame(3) == row)
