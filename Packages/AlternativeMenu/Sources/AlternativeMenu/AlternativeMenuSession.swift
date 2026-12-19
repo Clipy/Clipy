@@ -45,7 +45,9 @@ public final class AlternativeMenuSession {
     /// Receives menu navigation even when a child is visible as a preview.
     private var activePanel: AlternativeMenuPanel
     private let keyEquivalentMatcher = AlternativeMenuKeyEquivalentMatcher()
-    private let typingSelection = AlternativeMenuTypingSelection()
+    // NSMenu keeps each menu's typing sequence when returning from a child
+    // or reopening it. Siblings may share a panel, so key by the menu path.
+    private var typingSelections: [[Int]: AlternativeMenuTypingSelection] = [:]
     private let passesScrollWheelToHeader: Bool
     private let shouldHandleMenuKey: ((NSEvent) -> Bool)?
     private let onDismiss: (() -> Void)?
@@ -208,7 +210,7 @@ public final class AlternativeMenuSession {
             return
         }
         stopInteractionTimers()
-        typingSelection.reset()
+        typingSelections.removeAll()
         trackingRowPress = false
         isOpeningMousePress = false
         lastPointer = NSEvent.mouseLocation
@@ -237,7 +239,7 @@ public final class AlternativeMenuSession {
         eventMonitors.forEach(NSEvent.removeMonitor)
         eventMonitors.removeAll()
         stopInteractionTimers()
-        typingSelection.reset()
+        typingSelections.removeAll()
         trackingRowPress = false
         isOpeningMousePress = false
         hoveredPanel = nil
@@ -272,7 +274,7 @@ private extension AlternativeMenuSession {
                 return
             }
             stopInteractionTimers()
-            typingSelection.reset()
+            typingSelections.removeAll()
             closeSubmenus(after: panel)
             if scroll, let index {
                 let pointer = hoveredPanel === panel ? lastPointer : nil
@@ -322,10 +324,7 @@ private extension AlternativeMenuSession {
 
     /// Keeps ancestor selections visible, emphasizing only the menu receiving input.
     func emphasizeSelection(in activePanel: AlternativeMenuPanel) {
-        if self.activePanel !== activePanel {
-            typingSelection.reset()
-            self.activePanel = activePanel
-        }
+        self.activePanel = activePanel
         for panel in [root] + submenus.map(\.panel) {
             panel.menuView.isSelectionEmphasized = panel === activePanel
         }
@@ -373,9 +372,6 @@ private extension AlternativeMenuSession {
             guard menu.items.contains(where: { !$0.isSeparator }) else {
                 // Keyboard entry de-emphasizes the parent even when its child has no visible rows.
                 panel.menuView.isSelectionEmphasized = !highlightsFirstItem
-                if highlightsFirstItem {
-                    typingSelection.reset()
-                }
                 return
             }
             childPanel = reusableSubmenuPanel ?? AlternativeMenuPanel(
@@ -495,7 +491,7 @@ extension AlternativeMenuSession {
         }
         hoveredPanel?.toolTip.hide()
         if root.isHeaderControlFocused || root.hasMarkedText {
-            typingSelection.reset()
+            typingSelections.removeAll()
         }
         // Leave candidate navigation and cancellation to the input method while composing.
         guard !root.hasMarkedText else {
@@ -614,6 +610,16 @@ extension AlternativeMenuSession {
         lastPointer = nil
         updateSubmenuForSelection(in: panel, opensSubmenu: true)
         emphasizeSelection(in: panel)
+    }
+
+    private var typingSelection: AlternativeMenuTypingSelection {
+        let path = submenus.prefix(childIndex(after: activePanel)).map(\.parentRow)
+        if let selection = typingSelections[path] {
+            return selection
+        }
+        let selection = AlternativeMenuTypingSelection()
+        typingSelections[path] = selection
+        return selection
     }
 
     /// Applies native title-prefix selection only when no header control has focus.
@@ -741,7 +747,7 @@ private extension AlternativeMenuSession {
         switch event.type {
         case .mouseMoved, .leftMouseDragged:
             // A move event resumes tracking even at the opening position.
-            typingSelection.reset()
+            typingSelections.removeAll()
             isOpeningMousePress = false
             let previous = lastPointer
             lastPointer = point

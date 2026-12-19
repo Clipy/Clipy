@@ -1072,6 +1072,54 @@ extension AlternativeMenuSessionTests {
     }
 
     @Test
+    func returningFromASubmenuResumesTheParentTitleWithoutConfirmingAnAction() throws {
+        let (session, root) = try presentMenu([
+            .submenu("Apple", menu: .init(items: [.action("Blue") { _ in }])),
+            .action("Apricot") { _ in Issue.record("Space must continue the parent title") },
+            .action("A Red") { _ in }
+        ])
+        defer { session.dismiss() }
+        try sendKey("a", code: 0, at: 10, to: root)
+        try sendKey(root.isRightToLeft ? .leftArrow : .rightArrow, code: root.isRightToLeft ? 123 : 124, to: root)
+        try #require(visibleSubmenu(of: root) != nil)
+        try sendKey("b", code: 11, at: 10.1, to: root)
+        try sendKey(root.isRightToLeft ? .rightArrow : .leftArrow, code: root.isRightToLeft ? 124 : 123, to: root)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 1)
+        try sendKey(" ", code: 49, at: 10.2, to: root)
+        #expect(root.selection == 2)
+        #expect(visibleSubmenu(of: root) == nil)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func reopeningASubmenuResumesOnlyItsOwnUnexpiredTitle(sibling: Bool, expired: Bool) async throws {
+        var performed = false
+        let child = AlternativeMenu(items: [.action("Apple") { _ in performed = true }, .action("A Red") { _ in }])
+        let (session, root) = try presentMenu([.submenu("First", menu: child), .submenu("Second", menu: child)])
+        defer { session.dismiss() }
+        let opens: NSEvent.SpecialKey = root.isRightToLeft ? .leftArrow : .rightArrow
+        let code: UInt16 = root.isRightToLeft ? 123 : 124
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendKey(opens, code: code, to: root)
+        try sendKey("a", code: 0, at: 10, to: root)
+        try sendKey(root.isRightToLeft ? .rightArrow : .leftArrow, code: root.isRightToLeft ? 124 : 123, to: root)
+        if sibling {
+            try sendKey(.downArrow, code: 125, to: root)
+        }
+        try sendKey(opens, code: code, to: root)
+        let reopened = try #require(visibleSubmenu(of: root))
+        try #require(reopened.selection == 0)
+        try sendKey(" ", code: 49, at: expired ? 20 : 10.1, to: root)
+        if sibling || expired {
+            try await waitForDismissal(session)
+            #expect(performed)
+        } else {
+            #expect(reopened.selection == 1)
+            #expect(!performed)
+        }
+    }
+
+    @Test
     func closingArrowEditsTheHeaderWhenOnlyAPreviewIsOpen() async throws {
         let editor = NSTextView()
         let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: true, shouldHandleMenuKey: { _ in true })
