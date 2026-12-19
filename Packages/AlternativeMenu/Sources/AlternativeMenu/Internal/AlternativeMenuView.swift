@@ -17,6 +17,7 @@ final class AlternativeMenuView: NSView {
     let viewportTopInset: CGFloat
 
     var onActivateRow: ((Int) -> Void)?
+    var onSelectRow: ((Int?) -> Void)?
     var onCancelMenu: (() -> Void)?
     var growMenuHeightBy: ((CGFloat) -> CGFloat)?
     var selection: Int? { state.selection }

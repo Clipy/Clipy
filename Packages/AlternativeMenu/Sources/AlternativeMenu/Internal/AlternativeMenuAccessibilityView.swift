@@ -116,6 +116,17 @@ final class AlternativeMenuAccessibilityView: NSView {
             withCurrentMenu(false) { $0.menuView?.selection == $1 }
         }
 
+        override func setAccessibilitySelected(_ selected: Bool) {
+            guard accessibilityRole() == .menuItem else { return }
+            withCurrentMenu(()) { menu, index in
+                guard let view = menu.menuView, view.window?.isVisible == true,
+                    selected != (view.selection == index) else {
+                    return
+                }
+                view.onSelectRow?(selected ? index : nil)
+            }
+        }
+
         override func isAccessibilityExpanded() -> Bool {
             hasSubmenu && withCurrentMenu(false) { $0.menuView?.expandedRow == $1 }
         }

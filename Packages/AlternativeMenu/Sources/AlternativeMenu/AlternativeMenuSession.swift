@@ -257,10 +257,27 @@ private extension AlternativeMenuSession {
         configureAccessibility(for: root)
     }
 
-    /// Routes accessibility activation and cancellation through the normal interaction paths.
+    /// Routes accessibility selection, activation, and cancellation through the normal interaction paths.
     func configureAccessibility(for panel: AlternativeMenuPanel) {
         panel.menuView.onCancelMenu = { [weak self] in
             self?.animateDismissal()
+        }
+        panel.menuView.onSelectRow = { [weak self, weak panel] index in
+            guard let self, let panel, isPresented, dismissalTask == nil, contains(panel) else {
+                return
+            }
+            stopInteractionTimers()
+            typingSelection.reset()
+            // NSMenu reveals disabled items but keeps the previous highlight while it remains visible.
+            if let index, !panel.items[index].isEnabled {
+                panel.menuView.scrollRowToVisible(index)
+                guard let current = panel.selection, panel.menuView.rowScreenFrame(current) == nil else {
+                    return
+                }
+            }
+            panel.selectRow(index, scroll: true)
+            updateSubmenuForSelection(in: panel, opensSubmenu: false)
+            emphasizeSelection(in: panel)
         }
         panel.menuView.onActivateRow = { [weak self, weak panel] index in
             guard let self, let panel else {
