@@ -664,15 +664,14 @@ private extension AlternativeMenuSession {
         let panel = panel(at: point)
         switch event.type {
         case .mouseMoved, .leftMouseDragged:
-            if point != lastPointer {
-                typingSelection.reset()
-                if event.type == .leftMouseDragged {
-                    isOpeningMousePress = false
-                }
-                let previous = lastPointer
-                lastPointer = point
-                updateHover(in: panel, at: point, previous: previous, showsToolTip: event.type == .mouseMoved)
+            // A move event resumes tracking even at the opening position.
+            typingSelection.reset()
+            if event.type == .leftMouseDragged {
+                isOpeningMousePress = false
             }
+            let previous = lastPointer
+            lastPointer = point
+            updateHover(in: panel, at: point, previous: previous, showsToolTip: event.type == .mouseMoved)
             return trackingRowPress && event.type == .leftMouseDragged
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             isOpeningMousePress = false

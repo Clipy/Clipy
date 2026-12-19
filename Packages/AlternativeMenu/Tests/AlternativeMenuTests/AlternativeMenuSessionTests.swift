@@ -78,6 +78,19 @@ struct AlternativeMenuSessionTests {
     }
 
     @Test
+    func mouseMovementAtTheSamePositionRestoresTheHoveredRow() throws {
+        let (session, root) = try presentMenu([.action("Item") { _ in }])
+        defer { session.dismiss() }
+        try hoverRow(0, in: root)
+        try #require(root.selection == 0)
+
+        // Reproduce the initial unselected state without moving the system pointer.
+        root.selectRow(nil)
+        try hoverRow(0, in: root)
+        #expect(root.selection == 0)
+    }
+
+    @Test
     func quickClicksOpenOnlyTheLastHoveredSubmenu() async throws {
         let items: [AlternativeMenuItem] = ["First", "Second", "Third"].map { title in
             .submenu(title, menu: .init(items: [.action("\(title) child") { _ in }]))
@@ -749,8 +762,6 @@ private extension AlternativeMenuSessionTests {
 
     func hoverRow(_ index: Int, in panel: AlternativeMenuPanel) throws {
         let row = try #require(panel.menuView.rowScreenFrame(index))
-        // The session ignores a mouse move that matches the initial pointer position.
-        try sendMouse(.mouseMoved, at: NSPoint(x: row.midX, y: row.midY - 1), to: panel)
         try sendMouse(.mouseMoved, at: NSPoint(x: row.midX, y: row.midY), to: panel)
     }
 
