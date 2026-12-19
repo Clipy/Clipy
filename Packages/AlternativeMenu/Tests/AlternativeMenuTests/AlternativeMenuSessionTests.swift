@@ -665,21 +665,9 @@ extension AlternativeMenuSessionTests {
         session.present(at: anchor, highlightsFirstItem: true, menu: .init(items: items))
         try #require(root.isKeyWindow)
         let row = try #require(root.menuView.rowScreenFrame(2))
-        let point = root.convertPoint(fromScreen: NSPoint(x: row.midX, y: row.midY))
-        // Start with a window-targeted event so the session's local monitor receives the wheel.
-        let wheel = try #require(NSEvent.mouseEvent(
-            with: .mouseMoved, location: point, modifierFlags: [], timestamp: 0,
-            windowNumber: root.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0
-        )?.cgEvent?.copy())
-        wheel.type = .scrollWheel
-        wheel.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+        let point = NSPoint(x: row.midX, y: row.midY)
         func scroll(_ delta: Int64, phase: CGScrollPhase? = nil, momentum: CGMomentumScrollPhase = .none) throws {
-            wheel.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: delta)
-            wheel.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase?.rawValue ?? 0))
-            wheel.setIntegerValueField(.scrollWheelEventMomentumPhase, value: Int64(momentum.rawValue))
-            let event = try #require(NSEvent(cgEvent: wheel))
-            try #require(event.window === root)
-            NSApp.sendEvent(event)
+            try sendScroll(delta, phase: phase, momentum: momentum, at: point, to: root)
         }
 
         for _ in 0..<3 {
@@ -783,6 +771,35 @@ extension AlternativeMenuSessionTests {
         try sendKey(root.isRightToLeft ? .leftArrow : .rightArrow, code: root.isRightToLeft ? 123 : 124, to: root)
 
         #expect(child.selection == (usesDefaultPolicy ? 0 : nil))
+        #expect(root.firstResponder === editor)
+    }
+
+    @Test(arguments: [false, true])
+    func enteringAPreviewWithAFocusedHeaderSuppressesParentMomentum(entersPreview: Bool) async throws {
+        let editor = NSTextView()
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: nil)
+        defer { session.dismiss() }
+        session.updateItems(root.items + Array(repeating: .action("Item") { _ in }, count: 500))
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        try await waitForSubmenu(at: 0, in: root)
+        let child = try #require(visibleSubmenu(of: root))
+        if entersPreview {
+            try sendKey(root.isRightToLeft ? .leftArrow : .rightArrow, code: root.isRightToLeft ? 123 : 124, to: root)
+            try #require(child.selection == 0)
+        }
+
+        try sendScroll(-48, momentum: .continuous, at: point, to: root)
+
+        if entersPreview {
+            #expect(root.menuView.rowScreenFrame(0) == row)
+            #expect(child.isVisible)
+            #expect(child.selection == 0)
+        } else {
+            #expect(root.menuView.rowScreenFrame(0) != row)
+            #expect(!child.isVisible)
+        }
         #expect(root.firstResponder === editor)
     }
 
@@ -898,6 +915,25 @@ private extension AlternativeMenuSessionTests {
             clickCount: type == .mouseMoved ? 0 : 1,
             pressure: 0
         ))
+        NSApp.sendEvent(event)
+    }
+
+    func sendScroll(
+        _ delta: Int64, phase: CGScrollPhase? = nil, momentum: CGMomentumScrollPhase = .none,
+        at point: NSPoint, to panel: AlternativeMenuPanel
+    ) throws {
+        // Start with a window-targeted event so the session's local monitor receives the wheel.
+        let wheel = try #require(NSEvent.mouseEvent(
+            with: .mouseMoved, location: panel.convertPoint(fromScreen: point), modifierFlags: [], timestamp: 0,
+            windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0
+        )?.cgEvent?.copy())
+        wheel.type = .scrollWheel
+        wheel.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+        wheel.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: delta)
+        wheel.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase?.rawValue ?? 0))
+        wheel.setIntegerValueField(.scrollWheelEventMomentumPhase, value: Int64(momentum.rawValue))
+        let event = try #require(NSEvent(cgEvent: wheel))
+        try #require(event.window === panel)
         NSApp.sendEvent(event)
     }
 

@@ -496,7 +496,7 @@ extension AlternativeMenuSession {
         }
         let navigatesRows = modifiers.isEmpty && (event.specialKey == .upArrow || event.specialKey == .downArrow)
         let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
-        if !headerIsFocused {
+        if !headerIsFocused || entersPreview {
             lastPointer = nil
         }
         if navigatesRows {
