@@ -527,14 +527,9 @@ extension AlternativeMenuSession {
         case .pageUp, .pageDown:
             panel.selectRow(panel.menuView.scrollPage(down: event.specialKey == .pageDown))
         case .upArrow where modifiers.contains(.option), .home:
-            panel.menuView.resetScrollPosition()
-            panel.selectRow(panel.items.firstIndex(where: \.isEnabled), scroll: true)
+            panel.moveToEdge(bottom: false)
         case .downArrow where modifiers.contains(.option), .end:
-            if let selection = panel.items.lastIndex(where: \.isEnabled) {
-                panel.menuView.scrollToEnd()
-                panel.selectRow(selection)
-                panel.menuView.scrollRowToVisible(selection, alignsTallRowAtBottom: true)
-            }
+            panel.moveToEdge(bottom: true)
         case .downArrow, .upArrow:
             let wraps = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat
             panel.moveSelection(by: event.specialKey == .downArrow ? 1 : -1, wrapping: wraps)

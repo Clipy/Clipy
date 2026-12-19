@@ -257,6 +257,31 @@ extension AlternativeMenuSessionTests {
         #expect(root.menuView.rowScreenFrame(0)?.height == line)
     }
 
+    @Test
+    func navigationScrollsWithoutSelectingDisabledItems() throws {
+        let screen = try #require(NSScreen.main)
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let count = Int(screen.frame.height / line) + 10
+        let item = AlternativeMenuItem.action("Disabled", isEnabled: false) { _ in
+            Issue.record("A disabled action must not run")
+        }
+        let (session, root) = try presentMenu(Array(repeating: item, count: count))
+        defer { session.dismiss() }
+
+        for (key, code, modifiers, edge) in [
+            (NSEvent.SpecialKey.downArrow, UInt16(125), NSEvent.ModifierFlags(), count - 1),
+            (.upArrow, 126, [], 0),
+            (.home, 115, [], count - 1),
+            (.end, 119, [], 0),
+            (.upArrow, 126, .option, count - 1),
+            (.downArrow, 125, .option, 0)
+        ] {
+            try sendKey(key, code: code, modifiers: modifiers, to: root)
+            #expect(root.selection == nil)
+            #expect(root.menuView.rowScreenFrame(edge)?.height == line)
+        }
+    }
+
     @Test(arguments: [false, true])
     func arrowNavigationPreviewsSubmenusAtTheCurrentLevel(highlightsFirstItem: Bool) async throws {
         let items: [AlternativeMenuItem] = [

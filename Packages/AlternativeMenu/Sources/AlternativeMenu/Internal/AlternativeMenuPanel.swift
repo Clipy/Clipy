@@ -248,6 +248,28 @@ final class AlternativeMenuPanel: NSPanel {
         }
         if let next = next ?? current {
             selectRow(next, scroll: true)
+        } else if direction > 0 {
+            menuView.scrollToEnd()
+        } else {
+            menuView.resetScrollPosition()
+        }
+    }
+
+    func moveToEdge(bottom: Bool) {
+        let target = bottom ? items.lastIndex(where: \.isEnabled) : items.firstIndex(where: \.isEnabled)
+        if bottom {
+            menuView.scrollToEnd()
+        } else {
+            menuView.resetScrollPosition()
+        }
+        if let target {
+            selectRow(target)
+            menuView.scrollRowToVisible(target, alignsTallRowAtBottom: bottom)
+        } else if bottom {
+            // With no enabled rows the native search runs all the way to the opposite edge.
+            menuView.resetScrollPosition()
+        } else {
+            menuView.scrollToEnd()
         }
     }
 
