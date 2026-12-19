@@ -343,7 +343,11 @@ final class AlternativeMenuView: NSView {
             return false
         }
         let clip = scrollView.contentView
-        let target = min(offset, maximumScrollOffset)
+        // When reversing past the first row, NSMenu grows a bottom-anchored
+        // menu by at most the remaining scroll distance plus the up arrow.
+        // Wheel ticks include the full line, even over the top padding.
+        let arrow = fromWheel ? AlternativeMenuStyle.current.minimumRowHeight : scrollAvailability.topInset
+        let target = max(-arrow, min(offset, maximumScrollOffset))
         let needsMovement = max(0, target) != state.offset
         // Only upward growth moves rows past the pointer. Growing into
         // space below the window leaves the document's top edge fixed.

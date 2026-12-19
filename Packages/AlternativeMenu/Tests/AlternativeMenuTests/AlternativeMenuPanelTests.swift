@@ -297,6 +297,44 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         }
     }
 
+    @Test(arguments: [false, true])
+    func reversingAtTheTopLimitsDownwardGrowthToTheScrollIndicator(fromWheel: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let bottom = screen.visibleFrame.minY + style.screenEdgeInset
+        // Open above the anchor with 2½ lines of content still hidden.
+        let anchor = bottom + 4 * line - style.padding - 1
+        let height = top - anchor + 2.5 * line
+        let rowsHeight = height - 2 * style.padding
+        let count = Int(rowsHeight / line) - 1
+        let imageHeight = rowsHeight - CGFloat(count) * line - style.rowContentVerticalPadding
+        let image = NSImage(size: NSSize(width: 20, height: imageHeight))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        items.append(.action("Last", image: image) { _ in })
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: anchor))
+        let view = panel.menuView
+        try #require(view.scrollWheel(by: line))
+        try #require(panel.frame.minY == anchor - line)
+
+        if fromWheel {
+            #expect(view.scrollWheel(by: -7 * line))
+        } else {
+            #expect(view.scrollPage(down: false) == 0)
+        }
+
+        // Page Up counts the top padding as part of the arrow. The wheel uses a full line.
+        let expectedBottom = anchor - 3 * line + (fromWheel ? 0 : style.padding)
+        #expect(panel.frame.minY == expectedBottom)
+        #expect(panel.frame.height == height)
+        #expect(view.rowScreenFrame(0)?.maxY == expectedBottom + height - style.padding)
+    }
+
     @Test(arguments: [CGFloat(-5), -4, -2, 0, 10, 11, 24])
     func wheelAppliesTheArrowAfterGrowingToTheLastRows(extra: CGFloat) throws {
         _ = NSApplication.shared
