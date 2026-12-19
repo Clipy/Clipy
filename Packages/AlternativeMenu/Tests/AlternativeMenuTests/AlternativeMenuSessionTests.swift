@@ -312,6 +312,33 @@ extension AlternativeMenuSessionTests {
         try await waitForSubmenu(at: 0, in: root)
     }
 
+    @Test
+    func jumpingToASubmenuPreviewsItWithoutEnteringIt() async throws {
+        let child = AlternativeMenu(items: [.action("Child") { _ in }])
+        let (session, root) = try presentMenu([
+            .submenu("First", menu: child), .action("Middle") { _ in }, .submenu("Last", menu: child)
+        ])
+        defer { session.dismiss() }
+
+        for (key, code, row) in [
+            (NSEvent.SpecialKey.end, UInt16(119), 2),
+            (.home, 115, 0),
+            (.pageDown, 121, 2),
+            (.pageUp, 116, 0)
+        ] {
+            try sendKey(key, code: code, to: root)
+            #expect(root.selection == row)
+            #expect(root.menuView.expandedRow == nil)
+            try await waitForSubmenu(at: row, in: root)
+            let preview = try #require(visibleSubmenu(of: root))
+            #expect(preview.selection == nil)
+            #expect(root.menuView.isSelectionEmphasized)
+        }
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == 1)
+        #expect(root.menuView.expandedRow == nil)
+    }
+
     @Test(arguments: [false, true])
     func restoresParentEmphasisAfterEnteringInvisibleSubmenus(hasSeparators: Bool) throws {
         let children: [AlternativeMenuItem] = hasSeparators ? [.separator, .separator] : []

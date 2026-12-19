@@ -471,7 +471,6 @@ extension AlternativeMenuSession {
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
-        let navigatesRows = modifiers.isEmpty && (event.specialKey == .upArrow || event.specialKey == .downArrow)
         let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
         if !modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
@@ -541,7 +540,7 @@ extension AlternativeMenuSession {
             }
             return selectByTyping(event, in: panel)
         }
-        updateSubmenuForSelection(in: panel, opensSubmenu: navigatesRows)
+        updateSubmenuForSelection(in: panel, opensSubmenu: true)
         emphasizeSelection(in: panel)
         return true
     }
