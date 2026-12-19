@@ -90,6 +90,28 @@ struct AlternativeMenuSessionTests {
         #expect(root.selection == 0)
     }
 
+    @Test(arguments: [false, true])
+    func firstClickRequiresPointerMovementToActivate(movesPointer: Bool) async throws {
+        var activations: [NSEvent.ModifierFlags] = []
+        let (session, root) = try presentMenu([.action("Item") { activations.append($0) }])
+        defer { session.dismiss() }
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        if movesPointer {
+            try sendMouse(.mouseMoved, at: point, to: root)
+        }
+        try sendMouse(.leftMouseDown, at: point, to: root)
+        try sendMouse(.leftMouseUp, at: point, to: root)
+        if !movesPointer {
+            try #require(root.selection == 0)
+            // Distinguish the second click from a delayed action triggered by the first.
+            try sendMouse(.leftMouseDown, at: point, modifiers: .option, to: root)
+            try sendMouse(.leftMouseUp, at: point, modifiers: .option, to: root)
+        }
+        try await waitForDismissal(session)
+        #expect(activations == [movesPointer ? [] : .option])
+    }
+
     @Test
     func quickClicksOpenOnlyTheLastHoveredSubmenu() async throws {
         let items: [AlternativeMenuItem] = ["First", "Second", "Third"].map { title in
@@ -765,11 +787,11 @@ private extension AlternativeMenuSessionTests {
         try sendMouse(.mouseMoved, at: NSPoint(x: row.midX, y: row.midY), to: panel)
     }
 
-    func sendMouse(_ type: NSEvent.EventType, at point: NSPoint, to panel: AlternativeMenuPanel) throws {
+    func sendMouse(_ type: NSEvent.EventType, at point: NSPoint, modifiers: NSEvent.ModifierFlags = [], to panel: AlternativeMenuPanel) throws {
         let event = try #require(NSEvent.mouseEvent(
             with: type,
             location: panel.convertPoint(fromScreen: point),
-            modifierFlags: [],
+            modifierFlags: modifiers,
             timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: panel.windowNumber, context: nil,
             eventNumber: 0,

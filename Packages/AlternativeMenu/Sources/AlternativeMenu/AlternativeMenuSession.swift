@@ -62,6 +62,7 @@ public final class AlternativeMenuSession {
     /// Tracks a press that began on a menu row or was passed to `present`.
     private var trackingRowPress = false
     /// Keeps a mouse-down-opened menu visible when that press ends without dragging.
+    /// The first stationary click after opening follows the same rule.
     private var isOpeningMousePress = false
     private var pendingSubmenuTransition: (transition: SubmenuTransition, task: Task<Void, Never>)?
     private var edgeScrollTask: Task<Void, Never>?
@@ -175,7 +176,7 @@ public final class AlternativeMenuSession {
             return
         }
         trackingRowPress = event?.type == .leftMouseDown
-        isOpeningMousePress = trackingRowPress
+        isOpeningMousePress = true
         startMonitoring()
         updateSubmenuForSelection(in: root, opensSubmenu: true)
     }
@@ -662,13 +663,12 @@ private extension AlternativeMenuSession {
         }
         let point = event.window?.convertPoint(toScreen: event.locationInWindow) ?? event.locationInWindow
         let panel = panel(at: point)
+        let startsAtOpeningPosition = isOpeningMousePress && !trackingRowPress
         switch event.type {
         case .mouseMoved, .leftMouseDragged:
             // A move event resumes tracking even at the opening position.
             typingSelection.reset()
-            if event.type == .leftMouseDragged {
-                isOpeningMousePress = false
-            }
+            isOpeningMousePress = false
             let previous = lastPointer
             lastPointer = point
             updateHover(in: panel, at: point, previous: previous, showsToolTip: event.type == .mouseMoved)
@@ -696,6 +696,10 @@ private extension AlternativeMenuSession {
                     cancelSubmenuTransition()
                 }
                 selectHoveredRow(index, in: panel)
+                isOpeningMousePress = startsAtOpeningPosition
+                if isOpeningMousePress {
+                    updateSubmenuForSelection(in: panel, opensSubmenu: true)
+                }
                 trackingRowPress = true
                 return true
             }

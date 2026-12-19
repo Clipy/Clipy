@@ -58,6 +58,8 @@ the first enabled item when opening. If that item has a submenu, it opens after
 the same short delay as when moving to it with the Up or Down arrow key.
 For a menu opened on mouse-down, pass
 the triggering event as `event:` to support dragging into an item to select it.
+Releasing without dragging keeps the menu open. A first click without any
+pointer movement after opening highlights the row. A second click activates it.
 
 After keyboard navigation, the menu ignores wheel events until the pointer
 moves. Clicking a row before moving the pointer dismisses the menu without
