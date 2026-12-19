@@ -1070,6 +1070,32 @@ extension AlternativeMenuSessionTests {
         #expect(child.selection == 1)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func accessibilitySelectionDoesNotInterruptTitleMatching(selectsRow: Bool, clearsSelection: Bool) throws {
+        let (session, root) = try presentMenu([
+            .action("Apple") { _ in },
+            .action("A Red") { _ in },
+            .action("Blue") { _ in Issue.record("Space must continue the typed title") }
+        ])
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let blue = try #require(menu.accessibilityChildren()?.last as? NSAccessibilityElement)
+        try sendKey("a", code: 0, at: 10, to: root)
+        try #require(root.selection == 0)
+        if selectsRow {
+            blue.setAccessibilitySelected(true)
+        } else {
+            menu.setAccessibilitySelectedChildren([blue])
+        }
+        try #require(root.selection == 2)
+        if clearsSelection {
+            blue.setAccessibilitySelected(false)
+            try #require(root.selection == nil)
+        }
+        try sendKey(" ", code: 49, at: 10.1, to: root)
+        #expect(root.selection == 1)
+    }
+
     @Test(arguments: [false, true])
     func pointerMovementPreservesTitleMatchingUntilItTimesOut(expired: Bool) async throws {
         var performed = false

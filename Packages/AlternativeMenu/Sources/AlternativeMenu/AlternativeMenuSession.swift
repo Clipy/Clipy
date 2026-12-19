@@ -274,7 +274,6 @@ private extension AlternativeMenuSession {
                 return
             }
             stopInteractionTimers()
-            typingSelections.removeAll()
             closeSubmenus(after: panel)
             if scroll, let index {
                 let pointer = hoveredPanel === panel ? lastPointer : nil
