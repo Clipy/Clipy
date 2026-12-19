@@ -400,8 +400,14 @@ extension AlternativeMenuSessionTests {
         try await waitForSubmenu(at: 0, in: root)
     }
 
-    @Test(arguments: [false, true])
-    func clickingAfterArrowNavigationRequiresPointerMovementToActivate(movesPointer: Bool) async throws {
+    @Test(arguments: [
+        (String(NSEvent.SpecialKey.downArrow.unicodeScalar), 125),
+        ("s", 1),
+        (String(NSEvent.SpecialKey.rightArrow.unicodeScalar), 124)
+    ] as [(String, UInt16)], [false, true])
+    func clickingAfterMenuKeyInputRequiresPointerMovementToActivate(key: (String, UInt16), movesPointer: Bool) async throws {
+        let (characters, code) = key
+        let expectedSelection = characters == String(NSEvent.SpecialKey.rightArrow.unicodeScalar) ? 0 : 1
         var actions: [String] = []
         let (session, root) = try presentMenu([
             .action("First") { _ in actions.append("First") },
@@ -409,8 +415,8 @@ extension AlternativeMenuSessionTests {
         ])
         defer { session.dismiss() }
         try hoverRow(0, in: root)
-        try sendKey(.downArrow, code: 125, to: root)
-        try #require(root.selection == 1)
+        try sendKey(characters, code: code, to: root)
+        try #require(root.selection == expectedSelection)
 
         let row = try #require(root.menuView.rowScreenFrame(0))
         let point = NSPoint(x: row.midX + (movesPointer ? 1 : 0), y: row.midY)

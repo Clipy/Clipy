@@ -474,6 +474,9 @@ extension AlternativeMenuSession {
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
+        if !headerIsFocused {
+            lastPointer = nil
+        }
         let navigatesRows = switch event.specialKey {
         case .upArrow, .downArrow: !modifiers.contains(.command)
         case .leftArrow, .rightArrow, .home, .end, .pageUp, .pageDown: true
