@@ -245,10 +245,12 @@ final class AlternativeMenuPanel: NSPanel {
         let next = direction > 0
             ? items.indices.dropFirst(current + 1).first(where: isEnabled)
             : items.indices.prefix(current).last(where: isEnabled)
-        if next == nil, wrapping {
+        if let next {
+            selectRow(next, scroll: true)
+        } else if wrapping {
             moveToEdge(bottom: direction < 0)
-        } else {
-            selectRow(next ?? current, scroll: true)
+        } else if current != (direction > 0 ? items.count - 1 : 0) {
+            menuView.scrollPastDisabledRows(down: direction > 0)
         }
     }
 

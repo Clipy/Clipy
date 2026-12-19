@@ -267,6 +267,31 @@ extension AlternativeMenuSessionTests {
         #expect(root.menuView.rowScreenFrame(0)?.height == line)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func arrowsRevealDisabledRowsBeyondTheSelection(down: Bool, scrollsSelectionOffscreen: Bool) throws {
+        let screen = try #require(NSScreen.main)
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let rowsPerScreen = Int(screen.frame.height / line) + 1
+        let count = rowsPerScreen * 4
+        let first = scrollsSelectionOffscreen ? rowsPerScreen : 3
+        let last = count - 1 - first
+        let (session, root) = try presentMenu((0..<count).map { index in
+            .action("Item", isEnabled: index == first || index == last) { _ in }
+        })
+        defer { session.dismiss() }
+
+        let key: NSEvent.SpecialKey = down ? .downArrow : .upArrow
+        let code: UInt16 = down ? 125 : 126
+        try sendKey(key, code: code, to: root)
+        try sendKey(key, code: code, to: root)
+        let current = down ? last : first
+        try #require(root.selection == current)
+
+        try sendKey(key, code: code, to: root)
+        #expect(root.menuView.rowScreenFrame(down ? count - 1 : 0)?.height == line)
+        #expect(root.selection == (scrollsSelectionOffscreen ? nil : current))
+    }
+
     @Test
     func navigationScrollsWithoutSelectingDisabledItems() throws {
         let screen = try #require(NSScreen.main)

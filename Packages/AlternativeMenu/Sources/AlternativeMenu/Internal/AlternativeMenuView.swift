@@ -239,6 +239,18 @@ final class AlternativeMenuView: NSView {
         }
     }
 
+    func scrollPastDisabledRows(down: Bool) {
+        guard let selection, scrollMenuItems(to: down ? maximumScrollOffset : 0) else {
+            return
+        }
+        // NSMenu keeps the highlight only while the row's bottom edge is between the scroll arrows.
+        let (top, bottom) = visibleRowBounds(for: scrollAvailability)
+        let rowBottom = state.rows[selection].verticalRange.upperBound
+        if rowBottom <= top || rowBottom >= bottom {
+            setSelection(nil)
+        }
+    }
+
     func resetScrollPosition() {
         scrollMenuItems(to: 0)
     }
