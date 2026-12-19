@@ -11,17 +11,25 @@ enum AlternativeMenuSubmenuGeometry {
     static func frame(
         preferredSize: NSSize,
         parentFrame: NSRect,
-        rowFrame: NSRect,
+        rowFrame: NSRect?,
         bounds: NSRect,
         prefersLeft: Bool
     ) -> NSRect {
         // The menu edges overlap by the same amount as the top row inset.
         let inset = AlternativeMenuStyle.current.padding
+        let preferredWidth = max(0, preferredSize.width)
+        let height = min(max(0, preferredSize.height), bounds.height)
+        guard let rowFrame else {
+            // With no visible row, NSMenu anchors at the global origin. It
+            // clips the width at the screen inset but keeps the original x.
+            let x = -inset
+            let width = max(0, x + preferredWidth - bounds.minX)
+            return NSRect(x: x, y: bounds.minY, width: width, height: height)
+        }
         let leftEdge = min(parentFrame.minX + inset, bounds.maxX)
         let rightEdge = max(parentFrame.maxX - inset, bounds.minX)
         let leftSpace = max(0, leftEdge - bounds.minX)
         let rightSpace = max(0, bounds.maxX - rightEdge)
-        let preferredWidth = max(0, preferredSize.width)
 
         // Keep the locale's preferred direction when it fits. If neither side
         // fits, truncate in the larger space instead of covering the parent.
@@ -31,7 +39,6 @@ enum AlternativeMenuSubmenuGeometry {
         let opensLeft = usesPreferredSide ? prefersLeft : !prefersLeft
 
         let width = min(preferredWidth, opensLeft ? leftSpace : rightSpace)
-        let height = min(max(0, preferredSize.height), bounds.height)
         let originY = min(max(rowFrame.maxY + inset - height, bounds.minY), bounds.maxY - height)
         return NSRect(x: opensLeft ? leftEdge - width : rightEdge, y: originY, width: width, height: height)
     }

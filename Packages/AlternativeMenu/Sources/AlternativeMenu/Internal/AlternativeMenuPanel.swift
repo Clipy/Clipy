@@ -117,8 +117,8 @@ final class AlternativeMenuPanel: NSPanel {
         layoutAndRevealSelection()
     }
 
-    func openSubmenu(beside parent: AlternativeMenuPanel, rowFrame: NSRect, prefersLeft: Bool) {
-        guard let screen = parent.screen else {
+    func openSubmenu(beside parent: AlternativeMenuPanel, rowFrame: NSRect?, prefersLeft: Bool) {
+        guard let screen = rowFrame == nil ? NSScreen.screens.first : parent.screen else {
             return
         }
         let bounds = menuBounds(on: screen)

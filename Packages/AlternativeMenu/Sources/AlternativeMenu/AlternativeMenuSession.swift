@@ -332,8 +332,11 @@ private extension AlternativeMenuSession {
     /// Keyboard entry selects the first enabled item in a previewed child.
     /// The root window retains header editing and IME focus throughout navigation.
     func openSubmenu(of panel: AlternativeMenuPanel, row: Int, highlightsFirstItem: Bool) {
+        // Accessibility can select a scrolled-out parent. Only keyboard entry
+        // can open its submenu without a visible row to anchor a preview.
+        let rowFrame = panel.menuView.rowScreenFrame(row)
         guard panel.items.indices.contains(row), panel.items[row].isEnabled,
-            let menu = panel.items[row].submenu, let rowFrame = panel.menuView.rowScreenFrame(row)
+            let menu = panel.items[row].submenu, rowFrame != nil || highlightsFirstItem
         else {
             return
         }
