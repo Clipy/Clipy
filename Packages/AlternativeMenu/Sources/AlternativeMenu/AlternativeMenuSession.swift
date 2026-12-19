@@ -539,7 +539,6 @@ extension AlternativeMenuSession {
         }
         updateSubmenuForSelection(in: panel, opensSubmenu: navigatesRows)
         emphasizeSelection(in: panel)
-        typingSelection.reset()
         return true
     }
 

@@ -397,10 +397,10 @@ extension AlternativeMenuSessionTests {
         // Keep the typing sequence within the system's timeout regardless of test execution speed.
         try sendKey("a", code: 0, at: 10, to: root)
         if !previewsOnPresentation {
-            let row = try #require(root.menuView.rowScreenFrame(0))
-            let point = NSPoint(x: row.midX, y: row.midY)
-            try sendMouse(.leftMouseDown, at: point, to: root)
-            try sendMouse(.leftMouseUp, at: point, to: root)
+            // An arrow at the first item previews its child without clearing
+            // the typing sequence as a pointer movement would.
+            try sendKey(.upArrow, code: 126, to: root)
+            try await waitForSubmenu(at: 0, in: root)
         }
         try #require(root.menuView.expandedRow == 0)
         // With typing still in the parent, "ap" matches Apple.
