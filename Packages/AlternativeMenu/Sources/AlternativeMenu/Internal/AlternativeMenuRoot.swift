@@ -21,11 +21,15 @@ struct AlternativeMenuRoot: View {
     var body: some View {
         VStack(spacing: 0) {
             if let header {
-                header.content
-                    .frame(maxWidth: .infinity)
-                    .frame(height: header.height)
-                    .clipped()
-                    .contentShape(Rectangle())
+                // A ViewBuilder may supply zero or several views. Reserve the
+                // header height once so drawing and row hit testing agree.
+                VStack(spacing: 0) {
+                    header.content
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: header.height)
+                .clipped()
+                .contentShape(Rectangle())
             } else {
                 Color.clear.frame(height: AlternativeMenuStyle.current.padding)
             }

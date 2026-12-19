@@ -68,7 +68,8 @@ stops at the edge until the user releases and presses it again.
 ## Custom headers and updates
 
 Provide a SwiftUI view when creating the session. `headerHeight` includes any
-padding supplied by your view.
+padding supplied by your view. Multiple views share this height in a vertical
+stack. An empty header still reserves the full height.
 
 ```swift
 import AlternativeMenu
