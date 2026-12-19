@@ -221,6 +221,28 @@ struct AlternativeMenuPanelTests {
         }
     }
 
+    @Test
+    func fractionalWheelTicksMoveWholeLinesInBothDirections() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        let count = Int(screen.frame.height / style.minimumRowHeight) + 10
+        panel.setItems(Array(repeating: .action("Row") { _ in }, count: count), highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding))
+
+        let wheel = try #require(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: 0, wheel2: 0, wheel3: 0))
+        for (ticks, lines) in [(-0.25, 1), (-1.25, 2), (-2.0, 2), (0, 0), (0.25, -1), (1.25, -2)] {
+            let before = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+            wheel.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1, value: ticks)
+            let event = try #require(NSEvent(cgEvent: wheel))
+            #expect(panel.scrollWheelByEvent(event) == (lines != 0))
+            let after = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+            #expect(after.minY - before.minY == CGFloat(lines) * style.minimumRowHeight)
+        }
+    }
+
     @Test(arguments: [CGFloat(0), 1, 4, 5, 6])
     func keepsClippedBottomPaddingThroughScrollingAndUpdatesThenResetsOnReopening(_ topClearance: CGFloat) throws {
         _ = NSApplication.shared

@@ -258,7 +258,8 @@ final class AlternativeMenuPanel: NSPanel {
         let movement: CGFloat
         if event.phase.isEmpty && event.momentumPhase.isEmpty {
             wheelScrollRemainder = 0
-            movement = distance * lineHeight
+            // A fractional wheel tick still moves one full menu line.
+            movement = distance.rounded(.awayFromZero) * lineHeight
         } else {
             // NSMenu accumulates a trackpad gesture and moves in whole menu lines.
             if event.phase == .began || event.phase == .cancelled {
