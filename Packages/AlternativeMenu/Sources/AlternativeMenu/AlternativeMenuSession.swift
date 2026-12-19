@@ -393,7 +393,9 @@ private extension AlternativeMenuSession {
         modifiers: NSEvent.ModifierFlags,
         perform: @escaping @MainActor (NSEvent.ModifierFlags) -> Void
     ) {
-        panel.selectRow(index, scroll: true)
+        // Keep a partially visible selection in place during the confirmation blink.
+        let shouldScroll = panel.selection != index || panel.menuView.rowScreenFrame(index) == nil
+        panel.selectRow(index, scroll: shouldScroll)
         emphasizeSelection(in: panel)
         animateDismissal(confirming: panel) { perform(modifiers) }
     }

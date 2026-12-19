@@ -485,6 +485,41 @@ extension AlternativeMenuSessionTests {
         #expect(actions == ["Second"])
     }
 
+    @Test(arguments: [false, true])
+    func confirmingAPartiallyVisibleRowKeepsItsPositionOnlyWhenSelected(alreadySelected: Bool) async throws {
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let height = screen.frame.maxY - screen.visibleFrame.minY - 2 * style.screenEdgeInset
+        let index = Int(height / line) - 5
+        let image = NSImage(size: NSSize(width: 20, height: 10 * line))
+        var performed = false
+        var items = Array(repeating: AlternativeMenuItem.action("Item") { _ in }, count: index + 15)
+        items[index] = .action("Preview", keyEquivalent: "j", image: image) { _ in performed = true }
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        let anchor = NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset)
+        session.present(at: anchor, menu: .init(items: items))
+
+        let visible = try #require(root.menuView.rowScreenFrame(index))
+        let full = try #require(root.menuView.rowScreenFrame(index, clippedToViewport: false))
+        try #require(visible.height < full.height)
+        if alreadySelected {
+            try hoverRow(index, in: root)
+        }
+        try #require(root.selection == (alreadySelected ? index : nil))
+        try sendKey("j", code: 38, modifiers: .command, to: root)
+        #expect(root.selection == index)
+        if alreadySelected {
+            #expect(root.menuView.rowScreenFrame(index) == visible)
+        } else {
+            #expect(root.menuView.rowScreenFrame(index)?.height == full.height)
+        }
+        try await waitForDismissal(session)
+        #expect(performed)
+    }
+
     @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49)], [false, true])
     func explicitShortcutWinsOverConfirmingTheSelection(key: (String, UInt16), hasShortcut: Bool) async throws {
         let (character, code) = key
