@@ -286,12 +286,14 @@ final class AlternativeMenuView: NSView {
             return false
         }
         let clip = scrollView.contentView
-        let target = max(0, min(offset, maximumScrollOffset))
-        let distance = target - state.offset
-        // A native popup reveals more rows by growing the window before
-        // scrolling its document. Growth consumes part of this scroll.
-        let growth = distance > 0 ? growMenuHeightBy?(distance) ?? 0 : 0
-        var documentOffset = target - growth
+        let target = min(offset, maximumScrollOffset)
+        let needsMovement = max(0, target) != state.offset
+        // Only upward growth moves rows past the pointer. Growing into
+        // space below the window leaves the document's top edge fixed.
+        let top = window?.frame.maxY ?? 0
+        let growth = needsMovement ? growMenuHeightBy?(target - state.offset) ?? 0 : 0
+        let growthAbove = growth > 0 ? max(0, (window?.frame.maxY ?? top) - top) : 0
+        var documentOffset = max(0, target) - growthAbove
         // NSMenu keeps the first row in place when the initial scroll
         // would only consume the menu's top padding.
         if state.offset == 0, documentOffset <= AlternativeMenuStyle.current.padding {

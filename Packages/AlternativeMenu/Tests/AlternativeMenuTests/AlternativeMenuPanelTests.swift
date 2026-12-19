@@ -12,7 +12,7 @@ import Testing
 @testable import AlternativeMenu
 
 @MainActor
-struct AlternativeMenuPanelTests {
+struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
     @Test(arguments: [false, true])
     func keepsMenuPanelsAboveTheMenuBarAcrossSpaces(acceptsKeyboard: Bool) {
         _ = NSApplication.shared
@@ -151,6 +151,35 @@ struct AlternativeMenuPanelTests {
         } else {
             #expect(panel.frame.maxY == anchor.y + topPadding)
         }
+    }
+
+    @Test
+    func growingDownwardRevealsTheRestOfATallFirstItem() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        let style = AlternativeMenuStyle.current
+        let available = screen.frame.maxY - screen.visibleFrame.minY - style.screenEdgeInset * 2
+        let rowHeight = floor(available / 2) + style.minimumRowHeight * 4
+        let image = NSImage(size: NSSize(width: 20, height: rowHeight - style.rowContentVerticalPadding))
+        let first = AlternativeMenuItem.action("Large image", image: image) { _ in }
+        let items = [first] + Array(repeating: .action("Row") { _ in }, count: 4)
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: screen.visibleFrame.minY + style.minimumRowHeight * 5))
+        let initial = panel.frame
+        #expect(initial.maxY == screen.frame.maxY - style.screenEdgeInset)
+
+        panel.moveSelection(by: 1)
+        #expect(panel.frame.maxY == initial.maxY)
+        #expect(panel.frame.minY < initial.minY)
+        #expect(panel.menuView.rowScreenFrame(4)?.height == style.minimumRowHeight)
+        let fullFrame = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+        #expect(fullFrame.maxY > panel.frame.maxY)
+
+        panel.moveSelection(by: 1)
+        panel.moveSelection(by: -1)
+        #expect(panel.menuView.rowScreenFrame(0)?.height == rowHeight)
     }
 
     @Test(arguments: [false, true], [false, true])

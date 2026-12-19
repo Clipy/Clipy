@@ -452,20 +452,21 @@ private extension AlternativeMenuPanel {
     }
 
     func growMenuHeight(by distance: CGFloat) -> CGFloat {
-        guard distance > 0, let screen else {
+        guard distance != 0, let screen else {
             return 0
         }
         let oldFrame = frame
         let bounds = menuBounds(on: screen)
-        let needed = min(distance, ceil(menuView.preferredHeight) - clippedBottomPadding(in: bounds) - oldFrame.height)
+        let needed = ceil(menuView.preferredHeight) - clippedBottomPadding(in: bounds) - oldFrame.height
         guard needed > 0 else {
             return 0
         }
-        // The bottom stays in place while the popup can grow upward. A
-        // bottom-anchored popup can reclaim the gap below once it hits the top.
-        let above = min(needed, max(0, bounds.maxY - oldFrame.maxY))
-        let below = min(needed - above, max(0, oldFrame.minY - bounds.minY))
-        guard above + below > 0 else {
+        // Grow upward first. At the top of the screen, a bottom-anchored
+        // popup can use the gap below it in either scroll direction.
+        let above = min(max(0, distance), max(0, bounds.maxY - oldFrame.maxY))
+        let below = min(abs(distance) - above, max(0, oldFrame.minY - bounds.minY))
+        let growth = min(needed, above + below)
+        guard growth > 0 else {
             return 0
         }
         toolTip.hide()
@@ -474,7 +475,7 @@ private extension AlternativeMenuPanel {
                 x: oldFrame.minX,
                 y: oldFrame.minY - below,
                 width: oldFrame.width,
-                height: oldFrame.height + above + below
+                height: oldFrame.height + growth
             ),
             display: true
         )
