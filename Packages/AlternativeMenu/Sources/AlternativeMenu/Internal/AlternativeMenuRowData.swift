@@ -165,18 +165,21 @@ struct AlternativeMenuRowData {
     }
 
     private static func configuredImage(_ image: NSImage?, font: NSFont, isHeader: Bool) -> (image: NSImage?, layoutSize: NSSize) {
+        guard let image else {
+            return (nil, .zero)
+        }
         if #available(macOS 26, *) {
             let configuration = NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .semibold, scale: .small)
-            let configured = image.flatMap { $0.withSymbolConfiguration($0.symbolConfiguration.applying(configuration)) ?? $0 }
-            return (configured, configured?.size ?? .zero)
+            let configured = image.withSymbolConfiguration(image.symbolConfiguration.applying(configuration)) ?? image
+            return (configured, configured.size)
         }
         guard isHeader else {
-            return (image, image?.size ?? .zero)
+            return (image, image.size)
         }
         let configuration = NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .semibold, scale: .medium)
-        let layoutSize = image.flatMap { $0.withSymbolConfiguration(configuration.applying($0.symbolConfiguration)) ?? $0 }?.size ?? .zero
+        let configured = image.withSymbolConfiguration(configuration.applying(image.symbolConfiguration)) ?? image
         // Fit the original image after the shared icon column width is known.
-        return (image, layoutSize)
+        return (image, configured.size)
     }
 
     private static func lineHeight(for font: NSFont) -> CGFloat {
