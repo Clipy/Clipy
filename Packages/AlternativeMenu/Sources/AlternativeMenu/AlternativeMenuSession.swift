@@ -524,6 +524,12 @@ extension AlternativeMenuSession {
         guard modifiers.isEmpty || !headerIsFocused else {
             return selectByTyping(event, in: panel)
         }
+        return handleNavigationKey(event, in: panel, opens: opens, closes: closes) || selectByTyping(event, in: panel)
+    }
+
+    private func handleNavigationKey(
+        _ event: NSEvent, in panel: AlternativeMenuPanel, opens: NSEvent.SpecialKey, closes: NSEvent.SpecialKey
+    ) -> Bool {
         switch event.specialKey {
         case opens:
             // A pointer can enter a child without highlighting an enabled row.
@@ -546,7 +552,7 @@ extension AlternativeMenuSession {
                 return true
             }
             guard let index = submenus.firstIndex(where: { $0.panel === panel }) else {
-                return !headerIsFocused && child(of: panel) != nil
+                return !root.isHeaderControlFocused && child(of: panel) != nil
             }
             cancelSubmenuTransition()
             closeSubmenus(after: index == 0 ? root : submenus[index - 1].panel)
@@ -565,7 +571,7 @@ extension AlternativeMenuSession {
         case .home, .end:
             panel.moveToEdge(bottom: event.specialKey == .end)
         default:
-            return selectByTyping(event, in: panel)
+            return false
         }
         didNavigate(in: panel)
         return true
