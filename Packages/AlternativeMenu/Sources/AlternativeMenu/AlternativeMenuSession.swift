@@ -317,7 +317,8 @@ private extension AlternativeMenuSession {
             return
         }
         let childPanel: AlternativeMenuPanel
-        if let child = child(of: panel), child.parentRow == row {
+        let preview = child(of: panel)
+        if let child = preview, child.parentRow == row {
             childPanel = child.panel
             if highlightsFirstItem, childPanel.selection == nil {
                 childPanel.moveSelection(by: 1)
@@ -349,7 +350,9 @@ private extension AlternativeMenuSession {
             submenus.append(Submenu(panel: childPanel, parentRow: row))
         }
         emphasizeSelection(in: highlightsFirstItem ? childPanel : panel)
-        if highlightsFirstItem {
+        // Entering a visible preview starts the next preview delay. Opening
+        // a child directly with the keyboard only reveals that one level.
+        if highlightsFirstItem, preview?.parentRow == row {
             updateSubmenuForSelection(in: childPanel, opensSubmenu: true)
         }
     }
