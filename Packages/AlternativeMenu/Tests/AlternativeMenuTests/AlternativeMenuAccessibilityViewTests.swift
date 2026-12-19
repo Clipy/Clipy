@@ -206,8 +206,8 @@ struct AlternativeMenuAccessibilityViewTests {
         #expect(child.frame.width == ceil(child.menuView.preferredWidth) - style.padding - style.screenEdgeInset)
     }
 
-    @Test
-    func accessibilitySelectionClosesAnUnrelatedChildAndDoesNotEnterTheNewOne() async throws {
+    @Test(arguments: [true, false])
+    func accessibilitySelectionClosesAnUnrelatedChildAndDoesNotEnterTheNewOne(siblingEnabled: Bool) async throws {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
         let root = AlternativeMenuPanel()
@@ -216,7 +216,7 @@ struct AlternativeMenuAccessibilityViewTests {
         let child = AlternativeMenu(items: [.action("Action") { _ in }])
         session.present(
             at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY),
-            menu: .init(items: [.submenu("First", menu: child), .submenu("Second", menu: child)])
+            menu: .init(items: [.submenu("First", menu: child), .submenu("Second", menu: child, isEnabled: siblingEnabled)])
         )
         let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
         try #require(rows.count == 2)
@@ -224,7 +224,7 @@ struct AlternativeMenuAccessibilityViewTests {
         #expect(rows[0].isAccessibilityExpanded())
         rows[1].setAccessibilitySelected(true)
         #expect(!rows[0].isAccessibilityExpanded())
-        #expect(root.selection == 1)
+        #expect(root.selection == (siblingEnabled ? 1 : 0))
         try await Task.sleep(for: .milliseconds(350))
         #expect(root.menuView.expandedRow == nil)
         #expect(root.menuView.isSelectionEmphasized)

@@ -132,6 +132,48 @@ struct AlternativeMenuSessionTests {
         #expect(original.isCancelled)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func reselectingAnAccessibleParentKeepsTheChildActiveOnlyWhileAnchored(throughMenu: Bool, offscreen: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let height = screen.frame.maxY - screen.visibleFrame.minY - 2 * style.screenEdgeInset
+        let index = Int(height / style.minimumRowHeight) + (offscreen ? 5 : -5)
+        let image = NSImage(size: NSSize(width: 16, height: style.minimumRowHeight * 10))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: index + 15)
+        items[index] = .submenu("Parent", menu: .init(items: [.action("One") { _ in }, .action("Two") { _ in }]), image: image)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        session.present(at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset), menu: .init(items: items))
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        let parent = rows[index]
+        menu.setAccessibilitySelectedChildren([parent])
+        try sendKey(root.isRightToLeft ? .leftArrow : .rightArrow, code: root.isRightToLeft ? 123 : 124, to: root)
+        let child = try #require(visibleSubmenu(of: root))
+        try #require(child.selection == 0)
+        let visible = root.menuView.rowScreenFrame(index)
+        try #require((visible == nil) == offscreen)
+
+        if throughMenu {
+            menu.setAccessibilitySelectedChildren([parent])
+        } else {
+            parent.setAccessibilitySelected(true)
+        }
+        #expect(root.selection == index)
+        if offscreen {
+            #expect(!child.isVisible)
+            #expect(root.menuView.isSelectionEmphasized)
+            #expect((root.menuView.rowScreenFrame(index) == nil) == throughMenu)
+        } else {
+            #expect(root.menuView.rowScreenFrame(index) == visible)
+            try sendKey(.downArrow, code: 125, to: root)
+            #expect(child.isVisible)
+            #expect(child.selection == 1)
+        }
+    }
+
     @Test(arguments: [false, true])
     func firstClickRequiresPointerMovementToActivate(movesPointer: Bool) async throws {
         var activations: [NSEvent.ModifierFlags] = []

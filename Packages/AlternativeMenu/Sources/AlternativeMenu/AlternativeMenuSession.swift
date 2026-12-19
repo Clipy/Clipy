@@ -266,8 +266,14 @@ private extension AlternativeMenuSession {
             guard let self, let panel, isPresented, dismissalTask == nil, contains(panel) else {
                 return
             }
+            // Reselecting a visible row leaves its preview and keyboard focus
+            // alone. An offscreen row has no anchor for an existing child.
+            if let index, panel.selection == index, panel.menuView.rowScreenFrame(index) != nil {
+                return
+            }
             stopInteractionTimers()
             typingSelection.reset()
+            closeSubmenus(after: panel)
             if scroll, let index {
                 let pointer = hoveredPanel === panel ? lastPointer : nil
                 let hoveredRow = pointer.flatMap { panel.rowIndex(at: $0) }
@@ -289,8 +295,6 @@ private extension AlternativeMenuSession {
                 panel.toolTip.hide()
             }
             panel.selectRow(index)
-            updateSubmenuForSelection(in: panel, opensSubmenu: false)
-            emphasizeSelection(in: panel)
         }
         panel.menuView.onActivateRow = { [weak self, weak panel] index in
             guard let self, let panel else {
