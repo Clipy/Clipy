@@ -59,6 +59,9 @@ the same short delay as when moving to it with the Up or Down arrow key.
 For a menu opened on mouse-down, pass
 the triggering event as `event:` to support dragging into an item to select it.
 
+After keyboard navigation, the menu ignores wheel events until the pointer
+moves.
+
 Use `isVisible` to check whether the menu is open and `dismiss()` to close it.
 
 When a header control doesn't have focus, type part of a title to select an

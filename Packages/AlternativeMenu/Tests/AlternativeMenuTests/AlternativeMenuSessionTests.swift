@@ -529,6 +529,7 @@ extension AlternativeMenuSessionTests {
             try sendKey(.downArrow, code: 125, to: root)
         }
         try #require(root.selection == 3)
+        try hoverRow(3, in: root)
         try scroll(1, phase: .changed)
         try scroll(-1, phase: .changed)
         try scroll(0, phase: .ended)
@@ -537,6 +538,12 @@ extension AlternativeMenuSessionTests {
         try sendKey(.upArrow, code: 126, to: root)
         try sendKey(.downArrow, code: 125, to: root)
         let line = -Int64(lineHeight)
+        try scroll(2 * line, momentum: .continuous)
+        try scroll(line, phase: .changed)
+        #expect(root.selection == 3)
+        try #require(root.menuView.rowScreenFrame(2) == row)
+
+        try hoverRow(3, in: root)
         try scroll(line, phase: .began)
         try scroll(line, phase: .cancelled)
         #expect(root.menuView.rowScreenFrame(2) == row)

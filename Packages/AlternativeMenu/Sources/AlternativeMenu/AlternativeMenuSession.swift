@@ -55,7 +55,9 @@ public final class AlternativeMenuSession {
     /// Marks an active presentation, including setup before the root is visible.
     private var isPresented = false
     private var eventMonitors: [Any] = []
-    private var lastPointer = NSPoint.zero
+    /// Keyboard navigation invalidates the previous pointer position until
+    /// the next movement. Momentum must not replace a keyboard selection.
+    private var lastPointer: NSPoint?
     private var hoveredPanel: AlternativeMenuPanel?
     /// Tracks a press that began on a menu row or was passed to `present`.
     private var trackingRowPress = false
@@ -208,6 +210,7 @@ public final class AlternativeMenuSession {
         typingSelection.reset()
         trackingRowPress = false
         isOpeningMousePress = false
+        lastPointer = NSEvent.mouseLocation
         closeSubmenus(after: root)
         keyEquivalentMatcher.updateItems(items)
         root.updateItems(items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: [$0]) }
@@ -539,6 +542,7 @@ extension AlternativeMenuSession {
             }
             return selectByTyping(event, in: panel)
         }
+        lastPointer = nil
         updateSubmenuForSelection(in: panel, opensSubmenu: true)
         emphasizeSelection(in: panel)
         return true
@@ -608,6 +612,9 @@ private extension AlternativeMenuSession {
                 }
                 if passesScrollWheelToHeader, panel.menuView.isInHeader(at: event.locationInWindow) {
                     return event
+                }
+                guard lastPointer != nil else {
+                    return nil
                 }
                 stopPointerTimers()
                 if panel.scrollWheelByEvent(event) {
@@ -797,6 +804,7 @@ private extension AlternativeMenuSession {
                     openSubmenu(of: panel, row: row, highlightsFirstItem: false)
                 }
             case .aim:
+                guard let lastPointer else { return }
                 updateHover(in: panel(at: lastPointer), at: lastPointer, previous: nil, showsToolTip: !trackingRowPress)
             }
         }
@@ -828,7 +836,7 @@ private extension AlternativeMenuSession {
             return
         }
         edgeScrollTask = Task { [weak self, weak panel] in
-            while !Task.isCancelled, let self, let panel {
+            while !Task.isCancelled, let self, let panel, let lastPointer {
                 let direction = panel.edgeScrollDirection(at: lastPointer)
                 guard direction != 0 else {
                     edgeScrollTask = nil
