@@ -163,6 +163,30 @@ struct AlternativeMenuAccessibilityViewTests {
     }
 
     @Test
+    func accessibilitySelectionClosesAnUnrelatedChildAndDoesNotEnterTheNewOne() async throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        let child = AlternativeMenu(items: [.action("Action") { _ in }])
+        session.present(
+            at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY),
+            menu: .init(items: [.submenu("First", menu: child), .submenu("Second", menu: child)])
+        )
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        try #require(rows.count == 2)
+        try #require(rows[0].accessibilityPerformPress())
+        #expect(rows[0].isAccessibilityExpanded())
+        rows[1].setAccessibilitySelected(true)
+        #expect(!rows[0].isAccessibilityExpanded())
+        #expect(root.selection == 1)
+        try await Task.sleep(for: .milliseconds(350))
+        #expect(root.menuView.expandedRow == nil)
+        #expect(root.menuView.isSelectionEmphasized)
+    }
+
+    @Test
     func exposesThePreparedShortcutInTheInitialAccessibilityValue() throws {
         let view = AlternativeMenuView(header: nil)
         let item = AlternativeMenuItem.action("Shortcut", keyEquivalent: "[") { _ in }
