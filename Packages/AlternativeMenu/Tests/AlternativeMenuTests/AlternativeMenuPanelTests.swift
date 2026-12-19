@@ -243,6 +243,34 @@ struct AlternativeMenuPanelTests {
         }
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func keepsTheFirstRowVisibleForAnInitialScrollWithinThePadding(canGrow: Bool, exceedsPadding: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let available = screen.frame.maxY - screen.visibleFrame.minY - style.screenEdgeInset * 2
+        let overflow = style.padding + (exceedsPadding ? 1 : 0)
+        // Reserve one line for the first row and one for the down arrow.
+        let height = available - style.padding - line * 2 + overflow
+        let image = NSImage(size: NSSize(width: 20, height: height - style.rowContentVerticalPadding))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: 20)
+        items[1] = .action("Target", image: image) { _ in }
+        panel.setItems(items, highlightsFirstItem: false)
+        let top = screen.frame.maxY - style.screenEdgeInset
+        panel.open(at: NSPoint(x: screen.frame.midX, y: top - style.padding - (canGrow ? line * 5 : 0)))
+
+        panel.selectRow(1, scroll: true)
+        #expect(panel.frame.maxY == top)
+        let first = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+        #expect(first.maxY == top - style.padding + (exceedsPadding ? overflow : 0))
+        if !exceedsPadding {
+            #expect(panel.rowIndex(at: NSPoint(x: first.midX, y: first.midY)) == 0)
+        }
+    }
+
     @Test(arguments: [CGFloat(0), 1, 4, 5, 6])
     func keepsClippedBottomPaddingThroughScrollingAndUpdatesThenResetsOnReopening(_ topClearance: CGFloat) throws {
         _ = NSApplication.shared
