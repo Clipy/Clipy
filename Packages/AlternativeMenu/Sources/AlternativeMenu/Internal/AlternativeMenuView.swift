@@ -120,8 +120,7 @@ final class AlternativeMenuView: NSView {
         else {
             return nil
         }
-        let rowPosition = state.offset + viewportPosition
-        return state.rows.firstIndex { $0.verticalRange.contains(rowPosition) }
+        return state.rowIndex(atOffset: state.offset + viewportPosition)
     }
 
     /// Tooltips and child panels anchor to the visible part of a row. AppKit
@@ -189,7 +188,7 @@ final class AlternativeMenuView: NSView {
             ? currentTop + pageHeight * 2 - indicatorHeight + initialTopPadding
             : currentTop - pageHeight + indicatorHeight
         if hasAdjacentPage, pageHeight > indicatorHeight,
-            let target = state.rows.firstIndex(where: { $0.verticalRange.contains(targetPosition) }) {
+            let target = state.rowIndex(atOffset: targetPosition) {
             if state.rows[target].rowHeight > pageHeight {
                 // Revealing the whole row would jump to one edge of it.
                 scrollMenuItems(by: pageOffset)

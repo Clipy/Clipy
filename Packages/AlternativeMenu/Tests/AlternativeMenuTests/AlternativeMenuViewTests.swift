@@ -69,6 +69,29 @@ struct AlternativeMenuViewTests {
     }
 
     @Test
+    func locatesRowEdgesAcrossCollapsedSeparatorsAndDifferentHeights() throws {
+        let view = AlternativeMenuView(header: nil)
+        let image = NSImage(size: NSSize(width: 24, height: 77))
+        let state = try #require(Mirror(reflecting: view).descendant("state") as? AlternativeMenuViewState)
+        #expect(state.rowIndex(atOffset: 0) == nil)
+        view.setRows([
+            .separator, .separator, .sectionHeader("Group"),
+            .action("Preview", image: image) { _ in },
+            .separator, .separator, .separator,
+            .action("Next") { _ in }, .separator
+        ], selectedIndex: nil)
+
+        #expect(state.rowIndex(atOffset: -0.25) == nil)
+        for index in [2, 3, 4, 7] {
+            let range = state.rows[index].verticalRange
+            #expect(state.rowIndex(atOffset: range.lowerBound) == index)
+            #expect(state.rowIndex(atOffset: range.upperBound.nextDown) == index)
+        }
+        #expect(state.rowIndex(atOffset: state.rows[7].verticalRange.upperBound) == nil)
+        #expect(state.rowIndex(atOffset: state.contentHeight) == nil)
+    }
+
+    @Test
     func treatsOnlySeparatorsAsEmptyHeaderContents() {
         let header = AlternativeMenuHeader(height: 30, minimumWidth: 0) { EmptyView() }
         let view = AlternativeMenuView(header: header)
