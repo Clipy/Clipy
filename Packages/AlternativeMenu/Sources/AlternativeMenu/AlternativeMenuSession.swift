@@ -562,10 +562,15 @@ extension AlternativeMenuSession {
         default:
             return selectByTyping(event, in: panel)
         }
+        didNavigate(in: panel)
+        return true
+    }
+
+    private func didNavigate(in panel: AlternativeMenuPanel) {
+        // NSMenu keeps the typing sequence when moving within the same menu.
         lastPointer = nil
         updateSubmenuForSelection(in: panel, opensSubmenu: true)
         emphasizeSelection(in: panel)
-        return true
     }
 
     /// Applies native title-prefix selection only when no header control has focus.
