@@ -746,8 +746,8 @@ private extension AlternativeMenuSession {
         let startsAtOpeningPosition = isOpeningMousePress && !trackingRowPress
         switch event.type {
         case .mouseMoved, .leftMouseDragged:
-            // A move event resumes tracking even at the opening position.
-            typingSelections.removeAll()
+            // Moving the pointer resumes tracking even at the opening
+            // position, without ending an active title search.
             isOpeningMousePress = false
             let previous = lastPointer
             lastPointer = point

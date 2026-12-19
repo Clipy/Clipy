@@ -1054,8 +1054,7 @@ extension AlternativeMenuSessionTests {
         // Keep the typing sequence within the system's timeout regardless of test execution speed.
         try sendKey("a", code: 0, at: 10, to: root)
         if !previewsOnPresentation {
-            // An arrow at the first item previews its child without clearing
-            // the typing sequence as a pointer movement would.
+            // An arrow at the first item previews its child without clearing the typing sequence.
             try sendKey(.upArrow, code: 126, to: root)
             try await waitForSubmenu(at: 0, in: root)
         }
@@ -1069,6 +1068,30 @@ extension AlternativeMenuSessionTests {
         try #require(child.selection == 0)
         try sendKey("b", code: 11, at: 10.2, to: root)
         #expect(child.selection == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func pointerMovementPreservesTitleMatchingUntilItTimesOut(expired: Bool) async throws {
+        var performed = false
+        let (session, root) = try presentMenu([
+            .action("Apple") { _ in },
+            .action("A Red") { _ in },
+            .action("Blue") { _ in performed = true }
+        ])
+        defer { session.dismiss() }
+        try hoverRow(2, in: root)
+        try sendKey("a", code: 0, at: 10, to: root)
+        try #require(root.selection == 0)
+        try hoverRow(2, in: root)
+        try #require(root.selection == 2)
+        try sendKey(" ", code: 49, at: expired ? 20 : 10.1, to: root)
+        if expired {
+            try await waitForDismissal(session)
+            #expect(performed)
+        } else {
+            #expect(root.selection == 1)
+            #expect(!performed)
+        }
     }
 
     @Test
