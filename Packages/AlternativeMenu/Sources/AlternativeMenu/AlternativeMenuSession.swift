@@ -41,6 +41,12 @@ public final class AlternativeMenuSession {
         case aim
     }
 
+    private struct PendingSubmenuTransition {
+        let transition: SubmenuTransition
+        let task: Task<Void, Never>
+        var clearsSelection = false
+    }
+
     private var root: AlternativeMenuPanel
     /// Receives menu navigation even when a child is visible as a preview.
     private var activePanel: AlternativeMenuPanel
@@ -67,7 +73,7 @@ public final class AlternativeMenuSession {
     /// Keeps a mouse-down-opened menu visible when that press ends without dragging.
     /// The first stationary click after opening follows the same rule.
     private var isOpeningMousePress = false
-    private var pendingSubmenuTransition: (transition: SubmenuTransition, task: Task<Void, Never>)?
+    private var pendingSubmenuTransition: PendingSubmenuTransition?
     private var edgeScrollTask: Task<Void, Never>?
     /// Blocks menu interaction during a fade and allows reopening to cancel pending actions.
     private var dismissalTask: Task<Void, Never>?
@@ -261,11 +267,17 @@ public final class AlternativeMenuSession {
 private extension AlternativeMenuSession {
     func configureRoot() {
         root.onResignKey = { [weak self] in self?.dismiss() }
-        configureAccessibility(for: root)
+        configureMenuView(for: root)
     }
 
-    /// Routes accessibility selection, activation, and cancellation through the normal interaction paths.
-    func configureAccessibility(for panel: AlternativeMenuPanel) {
+    func configureMenuView(for panel: AlternativeMenuPanel) {
+        // While a preview is pending, NSMenu still routes keys to the parent
+        // that scrolled out of view. Release it when the child opens.
+        panel.menuView.deferDeselectionForPreview = { [weak self, weak panel] row in
+            guard let self, let panel, pendingSubmenuTransition?.transition == .open(panel, row) else { return false }
+            pendingSubmenuTransition?.clearsSelection = true
+            return true
+        }
         panel.menuView.onCancelMenu = { [weak self] in
             self?.animateDismissal()
         }
@@ -357,8 +369,9 @@ private extension AlternativeMenuSession {
     /// Keyboard entry selects the first enabled item in a previewed child.
     /// The root window retains header editing and IME focus throughout navigation.
     func openSubmenu(
-        of panel: AlternativeMenuPanel, row: Int, enteringFrom source: ActivationSource? = nil
+        of panel: AlternativeMenuPanel, row: Int, enteringFrom source: ActivationSource? = nil, previewAnchor: NSRect? = nil
     ) {
+        if source == .keyboard { cancelSubmenuTransition() }
         let highlightsFirstItem = source != nil
         guard panel.items.indices.contains(row), panel.items[row].isEnabled,
             let menu = panel.items[row].submenu
@@ -384,8 +397,12 @@ private extension AlternativeMenuSession {
             let path = submenus.map(\.parentRow) + [row]
             let preselect = highlightsFirstItem && source != .keyboard
             childPanel.setItems(menu.items, highlightsFirstItem: preselect) { keyEquivalentMatcher.display(at: path + [$0]) }
-            configureAccessibility(for: childPanel)
-            let rowFrame = panel.menuView.submenuAnchorFrame(row)
+            configureMenuView(for: childPanel)
+            // A pending preview can scroll offscreen before it opens. NSMenu
+            // uses the same fallback position as for direct keyboard entry.
+            let rowFrame = panel.menuView.submenuAnchorFrame(row).map { current in
+                previewAnchor.map(panel.convertToScreen) ?? current
+            }
             childPanel.openSubmenu(beside: panel, rowFrame: rowFrame, prefersLeft: root.isRightToLeft)
             guard childPanel.isVisible else {
                 return
@@ -559,13 +576,13 @@ extension AlternativeMenuSession {
         // the same character as Return or keypad Enter.
         let character = event.characters
         if character == "\r" || character == "\u{3}" || activatesWithSpace {
-            cancelSubmenuTransition()
             if let selection = panel.selection {
                 lastPointer = nil
                 activateRow(selection, in: panel, modifiers: modifiers, source: .keyboard)
             } else if root.isHeaderControlFocused {
                 // With no selection in the active menu, NSMenu returns to
                 // the editor even from a child with only disabled rows.
+                cancelSubmenuTransition()
                 closeSubmenus(after: root)
                 root.selectRow(nil)
                 return false
@@ -611,7 +628,6 @@ extension AlternativeMenuSession {
             // Entering a child suppresses parent scrolling until the pointer moves,
             // even when the header keeps keyboard focus.
             lastPointer = nil
-            cancelSubmenuTransition()
             openSubmenu(of: panel, row: selection, enteringFrom: .keyboard)
             return true
         case closingArrow:
@@ -629,13 +645,17 @@ extension AlternativeMenuSession {
         case .downArrow, .upArrow:
             let down = key == .downArrow
             if modifiers.contains(.command) {
-                panel.moveToAdjacentGroup(down: down)
+                let start = panel.selection
+                clearDeferredSelection()
+                panel.moveToAdjacentGroup(down: down, from: start)
             } else if modifiers.contains(.option) {
+                clearDeferredSelection()
                 panel.moveToEdge(bottom: down)
             } else {
                 panel.moveSelection(by: down ? 1 : -1)
             }
         case .pageUp, .pageDown:
+            clearDeferredSelection()
             let down = key == .pageDown
             if let target = panel.menuView.scrollPage(down: down) {
                 panel.selectRow(target, keepingSelectionOnScroll: true)
@@ -644,6 +664,7 @@ extension AlternativeMenuSession {
                 panel.moveToEdge(bottom: down)
             }
         case .home, .end:
+            clearDeferredSelection()
             panel.moveToEdge(bottom: key == .end)
         default:
             return false
@@ -655,7 +676,11 @@ extension AlternativeMenuSession {
     private func didNavigate(in panel: AlternativeMenuPanel, with key: NSEvent.SpecialKey?) {
         // NSMenu keeps the typing sequence when moving within the same menu.
         lastPointer = nil
-        updateSubmenuForSelection(in: panel, opensSubmenu: true)
+        // Scrolling through disabled rows with an arrow can clear the highlight
+        // without replacing the open or pending preview. Paging still closes it.
+        if panel.selection != nil || (key != .upArrow && key != .downArrow) {
+            updateSubmenuForSelection(in: panel, opensSubmenu: true)
+        }
         emphasizeSelection(in: panel)
     }
 
@@ -687,6 +712,7 @@ extension AlternativeMenuSession {
             false
         }
         if result.index != nil || (!result.handled && clearsSelection) {
+            clearDeferredSelection()
             panel.selectRow(result.index, scroll: true, keepingSelectionOnScroll: true)
             updateSubmenuForSelection(in: panel, opensSubmenu: false)
             emphasizeSelection(in: panel)
@@ -945,6 +971,13 @@ private extension AlternativeMenuSession {
         }
         cancelSubmenuTransition()
         let scheduledAt = ContinuousClock.now
+        // A delayed preview keeps the original position inside the parent
+        // window, even if its rows scroll or the window grows in the meantime.
+        let previewAnchor: NSRect? = if case let .open(panel, row) = transition {
+            panel.menuView.submenuAnchorFrame(row).map(panel.convertFromScreen)
+        } else {
+            nil
+        }
         let task = Task { [weak self] in
             // Count the time queued on the main actor toward the submenu opening delay.
             let start = transition == .aim ? ContinuousClock.now : scheduledAt
@@ -952,23 +985,37 @@ private extension AlternativeMenuSession {
             guard !Task.isCancelled, let self, isPresented else {
                 return
             }
-            pendingSubmenuTransition = nil
+            finishSubmenuTransition()
             switch transition {
             case let .open(panel, row):
-                if panel === activePanel, panel.selection == row {
-                    openSubmenu(of: panel, row: row)
+                if panel === activePanel, panel.selection == row || panel.selection == nil {
+                    openSubmenu(of: panel, row: row, previewAnchor: previewAnchor)
                 }
             case .aim:
                 guard let lastPointer else { return }
                 updateHover(in: panel(at: lastPointer), at: lastPointer, previous: nil, showsToolTip: !trackingRowPress)
             }
         }
-        pendingSubmenuTransition = (transition, task)
+        pendingSubmenuTransition = PendingSubmenuTransition(transition: transition, task: task)
+    }
+
+    // An explicit jump can reselect the same parent at a new position.
+    // Discard the old preview and its anchor before the new search.
+    func clearDeferredSelection() {
+        if pendingSubmenuTransition?.clearsSelection == true { cancelSubmenuTransition() }
     }
 
     func cancelSubmenuTransition() {
         pendingSubmenuTransition?.task.cancel()
+        finishSubmenuTransition()
+    }
+
+    func finishSubmenuTransition() {
+        guard let pending = pendingSubmenuTransition else { return }
         pendingSubmenuTransition = nil
+        if pending.clearsSelection, case let .open(panel, row) = pending.transition, panel.selection == row {
+            panel.selectRow(nil)
+        }
     }
 
     /// Stops edge scrolling and diagonal navigation grace while preserving a pending submenu opening.

@@ -296,8 +296,8 @@ extension AlternativeMenuPanel {
 
     /// Command-Down reveals the next separator before looking for an enabled
     /// row. Command-Up starts at the first row of the preceding group.
-    func moveToAdjacentGroup(down: Bool) {
-        guard let selection else { return moveSelection(by: down ? 1 : -1) }
+    func moveToAdjacentGroup(down: Bool, from startingRow: Int? = nil) {
+        guard let selection = startingRow ?? selection else { return moveSelection(by: down ? 1 : -1) }
         let following = items[(selection + 1)...]
         let atEdge = down ? following.allSatisfy(\.isSeparator) : selection == 0
         guard !atEdge else { return }

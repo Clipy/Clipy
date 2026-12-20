@@ -20,6 +20,7 @@ final class AlternativeMenuView: NSView {
     var onActivateRow: ((Int) -> Void)?
     var onSelectRow: ((_ index: Int?, _ scroll: Bool) -> Void)?
     var onCancelMenu: (() -> Void)?
+    var deferDeselectionForPreview: ((Int) -> Bool)?
     var growMenuHeightBy: ((CGFloat) -> CGFloat)?
     var selection: Int? { state.selection }
     var isKeyboardSelection: Bool { selection.map(state.keyboardRows.contains) ?? false }
@@ -98,9 +99,7 @@ final class AlternativeMenuView: NSView {
         }
     }
 
-    func setExpandedRow(_ index: Int?) {
-        expandedRow = index
-    }
+    func setExpandedRow(_ index: Int?) { expandedRow = index }
 
     func isInHeader(at windowPoint: NSPoint) -> Bool {
         let point = convert(windowPoint, from: nil)
@@ -370,7 +369,8 @@ extension AlternativeMenuView {
         // NSMenu checks the selection before the last disabled row and
         // bottom padding finish scrolling into view.
         let above = row.upperBound <= top && (!down || row.lowerBound + state.lastRowHeightWithPadding <= top)
-        if !row.overlaps(previousPage) || (moved && (above || row.upperBound >= bottom)) {
+        if !row.overlaps(previousPage) || (moved && (above || row.upperBound >= bottom)),
+            deferDeselectionForPreview?(selection) != true {
             setSelection(nil)
         }
     }
