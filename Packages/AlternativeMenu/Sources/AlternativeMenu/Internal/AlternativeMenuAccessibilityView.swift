@@ -53,8 +53,7 @@ final class AlternativeMenuAccessibilityView: NSView {
     }
 
     override func setAccessibilitySelectedChildren(_ children: [Any]?) {
-        // NSMenu ignores a section header here. A disabled menu item still clears the selection.
-        guard let row = children?.first as? Row, row.accessibilityRole() == .menuItem,
+        guard let row = children?.first as? Row,
             containsRow(at: row.index, identity: ObjectIdentifier(row)) else {
             return
         }

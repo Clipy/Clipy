@@ -251,6 +251,27 @@ final class AlternativeMenuViewState {
         return remaining <= 2 * style.minimumRowHeight + style.padding ? index - 1 : nil
     }
 
+    /// NSMenu tracks only rows that reached the viewport before the window grew.
+    /// A partial last tick briefly scrolls the excess before resizing the list.
+    func rowAfterGrowing(at position: CGFloat, from oldHeight: CGFloat, by growth: CGFloat, firstTick: Bool) -> Int? {
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let excess = line - growth
+        let shift = excess > style.padding ? excess : 0
+        let bottom = oldHeight - line + shift
+        if let row = rowIndex(atOffset: position, before: bottom) {
+            return row
+        }
+        // Later ticks can retain a highlight from the brief appearance of the
+        // up arrow. The first pointer event clears that intermediate highlight.
+        if !firstTick, shift > 0 {
+            let keepsDownArrow = growth - shift > 2 * style.padding
+            let interim = position - line + (keepsDownArrow ? shift : 0)
+            return rowIndex(atOffset: interim, before: bottom) ?? selection
+        }
+        return selection
+    }
+
     func scrollAvailability(viewportHeight: CGFloat, topPadding: CGFloat) -> AlternativeMenuScrollAvailability {
         AlternativeMenuScrollAvailability(
             offset: offset,

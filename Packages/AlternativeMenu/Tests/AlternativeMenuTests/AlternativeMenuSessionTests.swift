@@ -77,6 +77,93 @@ struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
         #expect(root.menuView.expandedRow == nil)
     }
 
+    @Test(arguments: [false, true], [CGFloat(1), 5, 6, 10])
+    func hoveringTheBottomArrowFinishesScrollingThroughTheFooter(fullHeight: Bool, remainder: CGFloat) async throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let height = fullHeight ? screen.availableHeight : 6 * line
+        // After one tick, only the footer or a few points of the last row remain.
+        let rowsHeight = height + line + remainder - 2 * style.padding
+        let last = Int(rowsHeight / line) - 1
+        let imageHeight = rowsHeight - CGFloat(last) * line - style.rowContentVerticalPadding
+        let image = NSImage(size: NSSize(width: 16, height: imageHeight))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: last)
+        items.append(.action("Last", image: image) { _ in })
+        let anchor = NSPoint(x: screen.midX, y: screen.bottom + height - style.padding)
+        let (session, root) = try presentMenu(items, at: anchor)
+        defer { session.dismiss() }
+        let point = NSPoint(x: root.frame.midX, y: screen.bottom + line / 2)
+        try #require(root.edgeScrollDirection(at: point) == 1)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        let deadline = ContinuousClock.now + .seconds(2)
+        while root.selection == nil, .now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(root.selection == last)
+        #expect(root.edgeScrollDirection(at: point) == 0)
+        let row = try #require(root.menuView.rowScreenFrame(last, clippedToViewport: false))
+        #expect(row.minY == screen.bottom + style.padding)
+    }
+
+    @Test(arguments: [(0, CGFloat(8), Int?.none), (1, 0, nil), (1, 8, 9), (1, 10, 10)])
+    func returnAfterHoverGrowthUsesTheTrackedRow(_ sample: (lines: Int, excess: CGFloat, expected: Int?)) async throws { // swiftlint:disable:this large_tuple
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        var performed: Int?
+        let items = (0...10).map { (index: Int) in
+            AlternativeMenuItem.action("Row \(index)") { _ in performed = index }
+        }
+        // End each run with the pointer on row 10. NSMenu can still be tracking
+        // row 9 or no row, depending on how much of the last tick grew the panel.
+        let rows = CGFloat(items.count - sample.lines - 1)
+        let gap = rows * style.minimumRowHeight + style.padding + sample.excess
+        let (session, root) = try presentMenu(items, at: NSPoint(x: screen.midX, y: screen.bottom + gap))
+        defer { session.dismiss() }
+        let point = NSPoint(x: root.frame.midX, y: screen.bottom + 8)
+        try #require(root.edgeScrollDirection(at: point) == 1)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        let deadline = ContinuousClock.now + .seconds(2)
+        while Mirror(reflecting: session).descendant("edgeScrollTask") is Task<Void, Never>, .now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(root.rowIndex(at: point) == 10)
+        #expect(root.selection == sample.expected)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == sample.expected)
+    }
+
+    @Test(arguments: [false, true])
+    func hoveringTheArrowTracksTheRowRevealedUnderThePointer(hasSubmenu: Bool) async throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let anchor = NSPoint(x: screen.midX, y: screen.bottom + 6 * style.minimumRowHeight + 1)
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: 10)
+        let last = items.count
+        items.append(hasSubmenu
+            ? .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+            : .action("Last", toolTip: "Help") { _ in })
+        let (session, root) = try presentMenu(items, at: anchor)
+        defer { session.dismiss() }
+        let point = NSPoint(x: root.frame.midX, y: screen.bottom + 8)
+        try #require(root.edgeScrollDirection(at: point) == 1)
+        try sendMouse(.mouseMoved, at: point, to: root)
+
+        if hasSubmenu {
+            try await waitForSubmenu(at: last, in: root)
+            let child = try #require(visibleSubmenu(of: root))
+            #expect(child.selection == nil)
+        } else {
+            let deadline = ContinuousClock.now + .seconds(2)
+            while root.selection == nil, .now < deadline {
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            #expect(pendingTooltip(in: root) != nil)
+        }
+        #expect(root.selection == last)
+    }
+
     @Test
     func mouseMovementAtTheSamePositionRestoresTheHoveredRow() throws {
         let (session, root) = try presentMenu([.action("Item") { _ in }])
@@ -88,6 +175,242 @@ struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
         root.selectRow(nil)
         try hoverRow(0, in: root)
         #expect(root.selection == 0)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func accessibilityScrollingTracksTheOpeningPointerUntilKeyboardNavigation(navigates: Bool, growsOnly: Bool) async throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let root = AlternativeMenuPanel()
+        let top = growsOnly ? screen.visibleFrame.midY : screen.frame.maxY - style.screenEdgeInset - style.padding
+        let anchor = NSPoint(x: screen.frame.midX, y: top)
+        let pointer = NSPoint(x: anchor.x + (root.isRightToLeft ? -10 : 10), y: top - 3.5 * style.minimumRowHeight)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { pointer })
+        defer { session.dismiss() }
+        var performed: Int?
+        let count = Int(screen.frame.height / style.minimumRowHeight) * 2
+        session.present(at: anchor, menu: .init(items: (0..<count).map { index in
+            .action("Row") { _ in performed = index }
+        }))
+        try #require(root.rowIndex(at: pointer) == 3)
+        try #require(root.selection == nil)
+        if navigates {
+            try sendKey(.downArrow, code: 125, to: root)
+        }
+        let target = growsOnly ? Int(0.75 * screen.visibleFrame.height / style.minimumRowHeight) : count - 1
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        try #require(root.menuView.rowScreenFrame(target) == nil)
+        rows[target].setAccessibilitySelected(true)
+        let hovered = try #require(root.rowIndex(at: pointer))
+        try #require(hovered != 3 && hovered != target)
+        let expected = navigates || growsOnly ? target : hovered
+        #expect(root.selection == expected)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == expected)
+    }
+
+    @Test(arguments: [false, true])
+    func accessibilityRechecksTheSameHoveredRowWhenTheUpArrowAppears(scrolls: Bool) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let overflow = style.padding + (scrolls ? 1 : 0)
+        let height = screen.availableHeight - style.padding - 6 * line + overflow
+        let image = NSImage(size: NSSize(width: 16, height: height - style.rowContentVerticalPadding))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: 12)
+        items[5] = .action("Target", image: image) { _ in }
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        session.present(at: screen.anchor(), menu: .init(items: items))
+        let row = try #require(root.menuView.rowScreenFrame(3))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        try #require(root.selection == 3)
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        rows[5].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(3)?.midY == row.midY + (scrolls ? overflow : 0))
+        #expect(root.rowIndex(at: point) == 3)
+        #expect(root.selection == (scrolls ? 3 : 5))
+    }
+
+    @Test(arguments: [false, true])
+    func accessibilitySelectionBetweenScrollArrowsKeepsTheRequestedAction(startsWithWheel: Bool) async throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let page = screen.rowsPerScreen
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        var performed: Int?
+        session.present(
+            at: screen.anchor(),
+            menu: .init(items: (0..<(3 * page)).map { index in .action("Row") { _ in performed = index } })
+        )
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        let row = try #require(root.menuView.rowScreenFrame(3))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        if startsWithWheel {
+            try sendScroll(-Int64(style.minimumRowHeight), phase: .changed, at: point, to: root)
+            try #require(root.menuView.rowScreenFrame(4) == row)
+            try sendMouse(.mouseMoved, at: point, to: root)
+        } else {
+            try sendMouse(.mouseMoved, at: point, to: root)
+            rows[page + 3].setAccessibilitySelected(true)
+        }
+        let firstHover = try #require(root.rowIndex(at: point))
+        try #require(root.selection == firstHover)
+        let target = 2 * page
+        try #require(root.menuView.rowScreenFrame(target) == nil)
+        rows[target].setAccessibilitySelected(true)
+        let nextHover = try #require(root.rowIndex(at: point))
+        try #require(nextHover != firstHover && nextHover != target)
+        #expect(root.selection == target)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == target)
+    }
+
+    @Test(arguments: [false, true])
+    func accessibilityAfterWheelReversalConfirmsTheRowUnderThePointer(overshoots: Bool) async throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let count = screen.rowsPerScreen * 3
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        var performed: Int?
+        session.present(
+            at: screen.anchor(),
+            menu: .init(items: (0..<count).map { index in .action("Row") { _ in performed = index } })
+        )
+        let point = NSPoint(x: root.frame.midX, y: root.frame.minY + style.padding + 3.5 * line)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        try sendScroll(-Int64(line), phase: .changed, at: point, to: root)
+        try #require(root.menuView.rowScreenFrame(0) == nil)
+        try sendScroll(Int64(line) * (overshoots ? 2 : 1), phase: .changed, at: point, to: root)
+        try #require(root.menuView.rowScreenFrame(0) != nil)
+        let target = count - 10
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        rows[target].setAccessibilitySelected(true)
+        let expected = target - (overshoots ? 2 : 3)
+        #expect(root.rowIndex(at: point) == expected)
+        #expect(root.selection == expected)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == expected)
+    }
+
+    @Test(arguments: [false, true])
+    func revealingTheLastItemTracksOnlyRowsWithinThePreviousHeight(inside: Bool) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let root = AlternativeMenuPanel()
+        let pointer = NSPoint(x: screen.midX + (root.isRightToLeft ? -10 : 10), y: screen.bottom + style.padding + 3.5 * line)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { pointer })
+        defer { session.dismiss() }
+        // Vary the opening height by one point at the top of the fourth row from the end.
+        let gap = style.padding + 4 * line - (inside ? 1 : 0)
+        let anchor = screen.anchor(gap: gap)
+        let count = screen.rowsPerScreen * 2
+        session.present(at: anchor, menu: .init(items: Array(repeating: .action("Row") { _ in }, count: count)))
+        let last = try #require(root.menuView.menuAccessibilityView.accessibilityChildren()?.last as? NSAccessibilityElement)
+        last.setAccessibilitySelected(true)
+        #expect(root.rowIndex(at: pointer) == count - 4)
+        #expect(root.selection == (inside ? count - 4 : count - 1))
+    }
+
+    @Test(arguments: [false, true])
+    func accessibilitySelectionRefreshesTheTooltipWhenRowsMove(selectsThroughMenu: Bool) throws {
+        let screen = try MenuTestScreen()
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        var items = Array(repeating: AlternativeMenuItem.action("Row", toolTip: "New help") { _ in }, count: 500)
+        items[2] = .action("Original", toolTip: "Original help") { _ in }
+        session.present(
+            at: screen.anchor(),
+            menu: .init(items: items)
+        )
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        let last = try #require(rows.last)
+        let frame = try #require(root.menuView.rowScreenFrame(2))
+        let point = NSPoint(x: frame.midX, y: frame.midY)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        let original = try #require(pendingTooltip(in: root))
+        rows[2].setAccessibilitySelected(true)
+        #expect(!original.isCancelled)
+
+        if selectsThroughMenu {
+            menu.setAccessibilitySelectedChildren([last])
+            #expect(last.isAccessibilitySelected())
+            #expect(root.rowIndex(at: point) == 2)
+            #expect(pendingTooltip(in: root) == nil)
+        } else {
+            last.setAccessibilitySelected(true)
+            let hovered = try #require(root.rowIndex(at: point))
+            #expect(hovered != 2)
+            #expect(rows[hovered].isAccessibilitySelected())
+            #expect(pendingTooltip(in: root) != nil)
+        }
+        #expect(original.isCancelled)
+    }
+
+    @Test(arguments: [false, true])
+    func accessibilityRequestsDismissVisibleTooltipsWithoutRestartingTheDelay(sectionHeader: Bool) async throws {
+        let screen = try MenuTestScreen()
+        let middle = screen.rowsPerScreen * 2
+        let hovered = middle - 8
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: 500)
+        let unavailable: AlternativeMenuItem = sectionHeader ? .sectionHeader("Section") : .action("Disabled", isEnabled: false) { _ in }
+        items[middle - 1] = unavailable
+        items[middle + 2] = unavailable
+        let (session, root) = try presentMenu(items, at: screen.anchor())
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        rows[middle].setAccessibilitySelected(true)
+        try hoverRow(hovered, in: root)
+        let before = try #require(root.menuView.rowScreenFrame(hovered))
+        // Keep the physical pointer inside the tooltip target without moving it.
+        let frame = NSScreen.screens.reduce(root.frame) { $0.union($1.frame) }
+        root.toolTip.schedule("Help", beside: root, rowFrame: frame)
+        let pending = try #require(pendingTooltip(in: root))
+        rows[middle - 1].setAccessibilitySelected(true)
+        #expect(!pending.isCancelled)
+        await pending.value
+        // The native tooltip manager is optional on other macOS versions.
+        guard let anchor = Mirror(reflecting: root.toolTip).descendant("nativeToolTip", "some", "anchor") as? NSView else { return }
+        try #require(anchor.window === root)
+        rows[hovered].setAccessibilitySelected(true)
+        #expect(anchor.window === root)
+        if sectionHeader {
+            menu.setAccessibilitySelectedChildren([rows[middle - 1]])
+        } else {
+            rows[middle - 1].setAccessibilitySelected(true)
+        }
+        #expect(root.selection == hovered)
+        #expect(anchor.window == nil)
+        root.toolTip.schedule("Help", beside: root, rowFrame: frame)
+        #expect(anchor.window == nil)
+        root.toolTip.schedule("Next", beside: root, rowFrame: frame)
+        #expect(anchor.window === root)
+        rows[middle + 2].setAccessibilitySelected(true)
+        #expect(root.selection == hovered)
+        #expect(root.menuView.rowScreenFrame(hovered) != before)
+        #expect(anchor.window == nil)
+        // The same frame and text may now belong to a different row.
+        root.toolTip.schedule("Next", beside: root, rowFrame: frame)
+        #expect(anchor.window === root)
+        menu.setAccessibilitySelectedChildren([rows[middle]])
+        #expect(anchor.window == nil)
+        root.toolTip.schedule("Again", beside: root, rowFrame: frame)
+        #expect(anchor.window === root)
     }
 
     @Test(arguments: [false, true])
@@ -2027,6 +2350,10 @@ private extension AlternativeMenuSessionTests {
 
     func visibleSubmenu(of parent: AlternativeMenuPanel) -> AlternativeMenuPanel? {
         parent.childWindows?.compactMap { $0 as? AlternativeMenuPanel }.first(where: \.isVisible)
+    }
+
+    func pendingTooltip(in panel: AlternativeMenuPanel) -> Task<Void, Never>? {
+        Mirror(reflecting: panel.toolTip).descendant("pending") as? Task<Void, Never>
     }
 
     func hoverRow(_ index: Int, in panel: AlternativeMenuPanel) throws {

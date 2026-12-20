@@ -453,6 +453,27 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         }
     }
 
+    @Test(arguments: [(CGFloat(2), Int?(9)), (3, nil), (4, 10)])
+    func tracksImageRowsAcrossTheLastHoverScroll(_ sample: (extra: CGFloat, expected: Int?)) throws {
+        let screen = try MenuTestScreen()
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let height = 11 * line + 2 * style.padding + sample.extra
+        let gap = height - style.padding - 3 * line - (line / 2 + 4)
+        panel.setItems(makeItems(menuHeight: height, imageWidth: 16), highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.midX, y: screen.bottom + gap))
+        let point = NSPoint(x: panel.frame.midX, y: screen.bottom + 8)
+        for tick in 0..<4 {
+            try #require(panel.edgeScrollDirection(at: point) == 1)
+            panel.selectRow(panel.menuView.scrollAtEdge(1, at: point, firstTick: tick == 0))
+        }
+        #expect(panel.frame.height == height)
+        #expect(panel.selection == sample.expected)
+        #expect(panel.rowIndex(at: point) == 10)
+    }
+
     @Test(arguments: [false, true], [CGFloat(0), 5, 6])
     func arrowsUseTheBottomIndicatorSpaceWhenApproachingTheLastRow(skipsRow: Bool, extraHeight: CGFloat) throws {
         let screen = try MenuTestScreen()
@@ -957,28 +978,58 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         #expect(panel.edgeScrollDirection(at: bottom) == (overflow > line + 2 * style.padding ? 1 : 0))
     }
 
-    @Test(arguments: [2, 3], [CGFloat(-5), 0, 1, 10, 11])
-    func multiLineWheelTicksLeaveTheFooterForTheNextTick(lines: Int, extra: CGFloat) throws {
+    enum FooterInput {
+        case wheel, hover, end, pageDown, accessibility
+    }
+
+    @Test(arguments: [(2, false), (3, false), (2, true)], [
+        (CGFloat(-5), FooterInput.wheel), (0, .wheel), (1, .wheel), (10, .wheel), (11, .wheel),
+        (0, .hover), (0, .end), (11, .end), (0, .pageDown), (0, .accessibility)
+    ])
+    func multiLineWheelTicksLeaveTheFooterForTheNextScroll(
+        initial: (lines: Int, grows: Bool), next: (extra: CGFloat, input: FooterInput)
+    ) throws {
         let screen = try MenuTestScreen()
         let style = AlternativeMenuStyle.current
         let line = style.minimumRowHeight
-        let distance = CGFloat(lines) * line
-        let items = makeItems(menuHeight: screen.availableHeight + distance + extra, imageWidth: 20)
-        let panel = screen.openPanel(items)
+        let distance = CGFloat(initial.lines) * line
+        let room = initial.grows ? 1.5 * line : 0
+        let height = screen.availableHeight - room + distance + next.extra
+        let items = makeItems(menuHeight: height, imageWidth: 20)
+        let panel = initial.grows ? screen.openPanel(items, bottomGap: room + distance) : screen.openPanel(items)
         defer { panel.dismiss() }
         let view = panel.menuView
-        let bottom = NSPoint(x: screen.midX, y: screen.bottom + line / 2)
+        let bottom = NSPoint(x: screen.midX, y: screen.bottom + room + line / 2)
         let last = items.count - 1
         #expect(view.scrollWheel(by: distance))
+        #expect(panel.frame.minY == screen.bottom + room)
         let row = try #require(view.rowScreenFrame(last, clippedToViewport: false))
-        #expect(row.minY == screen.bottom + style.padding - max(0, extra))
+        #expect(row.minY == panel.frame.minY + style.padding - max(0, next.extra))
         #expect(panel.edgeScrollDirection(at: bottom) == 1)
         #expect(panel.rowIndex(at: bottom) == nil)
-        // The next tick can remove the arrow without moving the rows.
-        #expect(view.scrollWheel(by: line))
-        #expect(view.rowScreenFrame(last)?.minY == screen.bottom + style.padding)
-        #expect(panel.edgeScrollDirection(at: bottom) == 0)
-        #expect(panel.rowIndex(at: bottom) == last)
+        // Reaching the footer can remove the arrow without moving the rows.
+        switch next.input {
+        case .wheel:
+            #expect(view.scrollWheel(by: line))
+        case .hover:
+            let hovered = try #require(view.scrollAtEdge(1, at: bottom, firstTick: true))
+            #expect(hovered == panel.rowIndex(at: bottom))
+        case .end:
+            panel.moveToEdge(bottom: true)
+            #expect(panel.selection == last)
+        case .pageDown:
+            #expect(view.scrollPage(down: true) == last)
+        case .accessibility:
+            #expect(view.revealAccessibilityRow(last, pointer: bottom).tracksPointer)
+        }
+        // End includes the last row. A wheel tick only includes it within the footer tolerance.
+        let includesRow = next.input == .end || next.extra <= 2 * style.padding
+        let growth = line + (includesRow ? max(0, next.extra) : 0)
+        #expect(panel.frame.minY == screen.bottom + max(0, room - growth))
+        let footer = NSPoint(x: screen.midX, y: panel.frame.minY + line / 2)
+        #expect(view.rowScreenFrame(last)?.minY == panel.frame.minY + style.padding)
+        #expect(panel.edgeScrollDirection(at: footer) == 0)
+        #expect(panel.rowIndex(at: footer) == last)
         #expect(!view.scrollWheel(by: line))
     }
 

@@ -278,22 +278,32 @@ private extension AlternativeMenuSession {
             if let index, panel.selection == index, panel.menuView.rowScreenFrame(index) != nil {
                 return
             }
+            // A menu-level request for a section header only dismisses the tooltip.
+            if !scroll, let index, case .sectionHeader = panel.items[index].kind {
+                panel.toolTip.hideVisible(rowsMoved: false)
+                return
+            }
             stopInteractionTimers()
             closeSubmenus(after: panel)
             if scroll, let index {
                 let previousFrame = panel.selection.flatMap { panel.menuView.rowScreenFrame($0) }
-                let moved = panel.menuView.scrollRowToVisible(index)
+                let result = panel.menuView.revealAccessibilityRow(index, pointer: lastPointer)
+                if result.tracksPointer, let pointer = lastPointer {
+                    updateHover(in: panel, at: pointer, previous: nil, showsToolTip: !trackingRowPress)
+                    return
+                }
                 // NSMenu preserves keyboard navigation when revealing a disabled
                 // item. Other selections must remain visible across the scroll.
                 if !panel.items[index].isEnabled {
-                    guard moved, !panel.keepsSelectionOnScroll, let current = panel.selection,
+                    guard result.moved, !panel.keepsSelectionOnScroll, let current = panel.selection,
                         previousFrame == nil || panel.menuView.rowScreenFrame(current) == nil else {
+                        panel.toolTip.hideVisible(rowsMoved: result.moved)
                         return
                     }
                 }
             }
             if panel.selection != index {
-                panel.toolTip.hide()
+                panel.toolTip.hide(resetDelay: false)
             }
             panel.selectRow(index)
         }
@@ -908,18 +918,22 @@ private extension AlternativeMenuSession {
             return
         }
 
-        selectHoveredRow(index, in: panel)
-        updateSubmenuForSelection(in: panel, opensSubmenu: true)
         let overScrollEdge = panel.edgeScrollDirection(at: point) != 0
-        if showsToolTip && !overScrollEdge {
-            panel.updateToolTip(for: index)
-        } else {
-            panel.toolTip.hide()
-        }
+        applyHover(to: index, in: panel, showsToolTip: showsToolTip && !overScrollEdge)
         if overScrollEdge {
             startEdgeScrolling(in: panel)
         } else {
             stopEdgeScrolling()
+        }
+    }
+
+    func applyHover(to index: Int?, in panel: AlternativeMenuPanel, showsToolTip: Bool) {
+        selectHoveredRow(index, in: panel)
+        updateSubmenuForSelection(in: panel, opensSubmenu: true)
+        if showsToolTip {
+            panel.updateToolTip(for: index)
+        } else {
+            panel.toolTip.hide()
         }
     }
 
@@ -977,15 +991,17 @@ private extension AlternativeMenuSession {
             return
         }
         edgeScrollTask = Task { [weak self, weak panel] in
+            var firstTick = true
             while !Task.isCancelled, let self, let panel, let lastPointer {
                 let direction = panel.edgeScrollDirection(at: lastPointer)
-                guard direction != 0 else {
+                let row = panel.menuView.scrollAtEdge(direction, at: lastPointer, firstTick: firstTick)
+                guard panel.edgeScrollDirection(at: lastPointer) != 0 else {
                     edgeScrollTask = nil
-                    selectHoveredRow(panel.rowIndex(at: lastPointer), in: panel)
+                    applyHover(to: row, in: panel, showsToolTip: !trackingRowPress)
                     return
                 }
-                // NSMenu advances one standard menu line every 60 ms while hovering an arrow.
-                panel.menuView.scrollMenuItems(by: direction * AlternativeMenuStyle.current.minimumRowHeight)
+                selectHoveredRow(row, in: panel)
+                firstTick = false
                 try? await Task.sleep(for: .milliseconds(60))
             }
         }

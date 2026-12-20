@@ -181,6 +181,23 @@ extension AlternativeMenuView {
     @discardableResult
     func scrollMenuItems(by delta: CGFloat) -> Bool { scrollMenuItems(to: state.offset + delta) }
 
+    func scrollAtEdge(_ direction: CGFloat, at pointer: NSPoint, firstTick: Bool) -> Int? {
+        guard let window else { return nil }
+        let style = AlternativeMenuStyle.current
+        let oldHeight = viewportHeight
+        let top = window.frame.maxY
+        let moved = direction != 0 && scrollMenuItems(by: direction * style.minimumRowHeight)
+        // Hover scrolling continues through the footer, even when the last row already fits.
+        if moved, direction > 0 {
+            state.downArrowThreshold = -style.padding
+        }
+        let point = window.convertPoint(fromScreen: pointer)
+        let growth = window.frame.maxY - top
+        guard growth > 0, state.offset == 0 else { return rowIndex(at: point) }
+        let position = convert(point, from: nil).y - viewportTopInset
+        return state.rowAfterGrowing(at: position, from: oldHeight, by: growth, firstTick: firstTick)
+    }
+
     func scrollWheel(by delta: CGFloat) -> Bool {
         scrollMenuItems(to: state.offset + delta, fromWheel: true)
     }
@@ -261,6 +278,32 @@ extension AlternativeMenuView {
             state.downArrowThreshold = style.padding + arrow
         }
         return moved
+    }
+
+    /// A change to the scroll arrows makes NSMenu recheck the stationary
+    /// pointer, even before the first mouse-moved event. With the same
+    /// arrows it keeps the requested accessibility selection instead.
+    func revealAccessibilityRow(_ index: Int, pointer: NSPoint?) -> (moved: Bool, tracksPointer: Bool) {
+        func hoveredRow() -> Int? {
+            guard let pointer, let window else { return nil }
+            return rowIndex(at: window.convertPoint(fromScreen: pointer))
+        }
+        let wasOverRow = hoveredRow() != nil
+        let previousHeight = viewportHeight
+        let previousArrows = scrollAvailability
+        let moved = scrollRowToVisible(index)
+        guard moved, previousArrows != scrollAvailability else {
+            return (moved, false)
+        }
+        let row = hoveredRow()
+        // A short scroll can leave the same item under the pointer.
+        guard wasOverRow || row != nil else { return (true, false) }
+        // When revealing the last item NSMenu hit-tests the scrolled rows
+        // within the previous viewport height, before including any growth.
+        if let row, state.rows[index].verticalRange.upperBound == state.contentHeight - AlternativeMenuStyle.current.padding {
+            return (true, state.rows[row].verticalRange.lowerBound < state.offset + previousHeight)
+        }
+        return (true, true)
     }
 
     private var upwardGrowth: CGFloat { (window?.frame.maxY ?? openingTop) - openingTop }
