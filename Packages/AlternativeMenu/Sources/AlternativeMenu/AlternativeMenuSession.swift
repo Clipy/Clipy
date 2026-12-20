@@ -492,15 +492,30 @@ extension AlternativeMenuSession {
         let handlesMenuKey = shouldHandleMenuKey?(event)
         let panel = activePanel
         let headerIsFocused = panel === root && root.isHeaderControlFocused
-        let opens = root.isRightToLeft ? NSEvent.SpecialKey.leftArrow : .rightArrow
-        let closes = root.isRightToLeft ? NSEvent.SpecialKey.rightArrow : .leftArrow
-        let entersPreview = modifiers.isEmpty && event.specialKey == opens && child(of: panel) != nil
+        let entersPreview = modifiers.isEmpty && event.specialKey == openingArrow && child(of: panel) != nil
         stopPointerTimers()
         guard handlesMenuKey ?? (!headerIsFocused || entersPreview) else {
             return false
         }
         let navigatesRows = modifiers.isEmpty && (event.specialKey == .upArrow || event.specialKey == .downArrow)
         let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
+        if navigatesRows {
+            let direction = event.specialKey == .downArrow ? 1 : -1
+            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled, isARepeat: event.isARepeat)
+            didNavigate(in: panel, with: event.specialKey)
+            return true
+        }
+        if modifiers.contains(.control), let arrow = controlArrow(for: event) {
+            // NSMenu reserves these keys even without a submenu to enter or
+            // leave. In that case a focused editor can still move its caret.
+            let handled = handleNavigationKey(arrow, modifiers: modifiers, in: panel)
+            return handled || !headerIsFocused
+        }
+        // Modified arrows still belong to the editor for text selection
+        // and word movement when the header has focus.
+        if !modifiers.isEmpty, !headerIsFocused, handleNavigationKey(event.specialKey, modifiers: modifiers, in: panel) {
+            return true
+        }
         if !modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
@@ -516,11 +531,33 @@ extension AlternativeMenuSession {
             }
             return true
         }
-        guard modifiers.isEmpty else {
-            return selectByTyping(event, in: panel)
+        if modifiers.isEmpty, handleNavigationKey(event.specialKey, modifiers: modifiers, in: panel) {
+            return true
         }
-        switch event.specialKey {
-        case opens:
+        if modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
+            return true
+        }
+        return handleUnmatchedKey(event, modifiers: modifiers, in: panel)
+    }
+
+    private var openingArrow: NSEvent.SpecialKey { root.isRightToLeft ? .leftArrow : .rightArrow }
+    private var closingArrow: NSEvent.SpecialKey { root.isRightToLeft ? .rightArrow : .leftArrow }
+
+    private func controlArrow(for event: NSEvent) -> NSEvent.SpecialKey? {
+        switch event.characters {
+        case "\u{e}", "\u{16}": .downArrow // Control-N, Control-V
+        case "\u{10}": .upArrow // Control-P
+        case "\u{6}": openingArrow // Control-F
+        case "\u{2}": closingArrow // Control-B
+        default: nil
+        }
+    }
+
+    private func handleNavigationKey(
+        _ key: NSEvent.SpecialKey?, modifiers: NSEvent.ModifierFlags, in panel: AlternativeMenuPanel
+    ) -> Bool {
+        switch key {
+        case openingArrow:
             // A pointer can enter a child without highlighting an enabled row.
             if panel !== root, panel.selection == nil {
                 panel.moveSelection(by: 1)
@@ -534,23 +571,29 @@ extension AlternativeMenuSession {
             cancelSubmenuTransition()
             openSubmenu(of: panel, row: selection, highlightsFirstItem: true)
             return true
-        case closes:
+        case closingArrow:
             if panel.selection != nil, !panel.menuView.isSelectionEmphasized {
                 // Return from an empty or separator-only child without closing its parent.
                 emphasizeSelection(in: panel)
                 return true
             }
             guard let index = submenus.firstIndex(where: { $0.panel === panel }) else {
-                return !headerIsFocused && child(of: panel) != nil
+                return !root.isHeaderControlFocused && child(of: panel) != nil
             }
             cancelSubmenuTransition()
             closeSubmenus(after: index == 0 ? root : submenus[index - 1].panel)
             return true
         case .downArrow, .upArrow:
-            let direction = event.specialKey == .downArrow ? 1 : -1
-            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled, isARepeat: event.isARepeat)
+            let down = key == .downArrow
+            if modifiers.contains(.command) {
+                panel.moveToAdjacentGroup(down: down)
+            } else if modifiers.contains(.option) {
+                panel.moveToEdge(bottom: down)
+            } else {
+                panel.moveSelection(by: down ? 1 : -1)
+            }
         case .pageUp, .pageDown:
-            let down = event.specialKey == .pageDown
+            let down = key == .pageDown
             if let target = panel.menuView.scrollPage(down: down) {
                 panel.selectRow(target, keepingSelectionOnScroll: true)
             } else {
@@ -558,27 +601,30 @@ extension AlternativeMenuSession {
                 panel.moveToEdge(bottom: down)
             }
         case .home, .end:
-            panel.moveToEdge(bottom: event.specialKey == .end)
+            panel.moveToEdge(bottom: key == .end)
         default:
-            if handlesKeyEquivalent, handleKeyEquivalent(event) {
-                return true
-            }
-            return selectByTyping(event, in: panel)
+            return false
         }
-        updateSubmenuForSelection(in: panel, opensSubmenu: navigatesRows)
-        emphasizeSelection(in: panel)
-        typingSelection.reset()
+        didNavigate(in: panel, with: key)
         return true
     }
 
-    /// Applies native title-prefix selection only when no header control has focus.
-    private func selectByTyping(_ event: NSEvent, in panel: AlternativeMenuPanel) -> Bool {
+    private func didNavigate(in panel: AlternativeMenuPanel, with key: NSEvent.SpecialKey?) {
+        updateSubmenuForSelection(in: panel, opensSubmenu: true)
+        emphasizeSelection(in: panel)
+        typingSelection.reset()
+    }
+
+    /// Applies title matching or clears the current highlight without discarding the typed prefix.
+    private func handleUnmatchedKey(
+        _ event: NSEvent, modifiers: NSEvent.ModifierFlags, in panel: AlternativeMenuPanel
+    ) -> Bool {
         guard !root.isHeaderControlFocused else {
             return false
         }
         let result = typingSelection.select(event, in: panel.items)
         if let index = result.index {
-            panel.selectRow(index, scroll: true)
+            panel.selectRow(index, scroll: true, keepingSelectionOnScroll: true)
             updateSubmenuForSelection(in: panel, opensSubmenu: false)
             emphasizeSelection(in: panel)
         }
@@ -589,6 +635,15 @@ extension AlternativeMenuSession {
     /// Matches in open menus use confirmation effects; other matches dismiss and run directly.
     /// A handled native match consumes the event even if it produces no action.
     private func handleKeyEquivalent(_ event: NSEvent) -> Bool {
+        // performKeyEquivalent alone also matches movement keys. NSMenu
+        // reserves those for navigation while the menu is open, but honors
+        // explicit Return and Space shortcuts before confirming a selection.
+        switch event.specialKey {
+        case .upArrow, .downArrow, .leftArrow, .rightArrow, .home, .end, .pageUp, .pageDown:
+            return false
+        default:
+            break
+        }
         let result = keyEquivalentMatcher.match(event)
         guard result.handled else {
             return false

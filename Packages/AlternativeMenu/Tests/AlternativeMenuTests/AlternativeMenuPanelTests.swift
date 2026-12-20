@@ -683,6 +683,66 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         try checkSelection(gap: style.minimumRowHeight + 2 * style.padding + 1, keepsSelection: bottom && leavesPage)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func commandArrowsRespectOffscreenMenuEdges(bottom: Bool, hasSeparator: Bool) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let count = 3 * screen.rowsPerScreen
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        if hasSeparator { items[bottom ? count - 1 : 0] = .separator }
+        let panel = screen.openPanel(items)
+        defer { panel.dismiss() }
+        let inset = hasSeparator ? 1 : 0
+        let edge = bottom ? count - 1 - inset : inset
+        let opposite = bottom ? 0 : count - 1
+        panel.moveToEdge(bottom: !bottom)
+        panel.selectRow(edge)
+        try #require(panel.menuView.rowScreenFrame(edge) == nil)
+
+        panel.moveToAdjacentGroup(down: bottom)
+        #expect(panel.selection == edge)
+        // A trailing separator has no following group. A leading separator
+        // still lets Command-Up search back to the beginning.
+        let staysInPlace = bottom || !hasSeparator
+        #expect((panel.menuView.rowScreenFrame(edge) == nil) == staysInPlace)
+        #expect((panel.menuView.rowScreenFrame(opposite) != nil) == staysInPlace)
+
+        panel.moveToEdge(bottom: bottom)
+        #expect(panel.menuView.rowScreenFrame(edge)?.height == style.minimumRowHeight)
+    }
+
+    @Test(arguments: [false, true])
+    func commandDownScrollsThroughATrailingDisabledGroup(distantSeparator: Bool) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let count = 3 * screen.rowsPerScreen
+        var items = (0..<count).map { AlternativeMenuItem.action("Row", isEnabled: $0 < 3) { _ in } }
+        let separator = distantSeparator ? count - 2 : 5
+        items[separator] = .separator
+        let panel = screen.openPanel(items)
+        defer { panel.dismiss() }
+
+        panel.moveSelection(by: 1)
+        try #require(panel.selection == 0)
+        panel.moveToAdjacentGroup(down: true)
+        #expect(panel.selection == 0)
+        #expect(panel.menuView.rowScreenFrame(count - 1)?.minY == panel.frame.minY + style.padding)
+
+        panel.moveToEdge(bottom: true)
+        try #require(panel.selection == 2)
+        panel.moveToAdjacentGroup(down: true)
+        #expect(panel.selection == (distantSeparator ? 2 : nil))
+        #expect(panel.menuView.rowScreenFrame(count - 1)?.minY == panel.frame.minY + style.padding)
+
+        // A separator without rows after it is hidden and does not start a group.
+        items.swapAt(separator, count - 1)
+        panel.updateItems(items, highlightsFirstItem: false)
+        panel.moveSelection(by: 1)
+        panel.moveToAdjacentGroup(down: true)
+        #expect(panel.selection == 2)
+        #expect(panel.menuView.rowScreenFrame(2) != nil)
+    }
+
     @Test(arguments: [1, 2, 3, 4], [false, true])
     func downArrowCanRevealTheLastDisabledRowInPlaceOfTheIndicator(disabled: Int, revealFirst: Bool) throws {
         let screen = try MenuTestScreen()

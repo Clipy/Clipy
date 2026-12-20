@@ -370,9 +370,151 @@ extension AlternativeMenuSessionTests {
         try press(.upArrow)
         #expect(root.selection == 3)
 
+        for modifiers in [NSEvent.ModifierFlags.shift, .control, [.shift, .control]] {
+            try press(.downArrow, modifiers: modifiers)
+            #expect(root.selection == 3)
+            try press(.upArrow, modifiers: modifiers)
+            #expect(root.selection == 1)
+            try press(.downArrow, modifiers: modifiers)
+            #expect(root.selection == 3)
+        }
+
         session.isVerticalArrowKeyNavigationLoopingEnabled = false
         try press(.downArrow)
         #expect(root.selection == 3)
+    }
+
+    @Test
+    func controlNavigationSkipsDisabledRowsBeforeMatchingShortcuts() throws {
+        let (session, root) = try presentMenu([
+            .action("First", keyEquivalent: "p", keyEquivalentModifierMask: .control) { _ in Issue.record("Unexpected shortcut") },
+            .action("Disabled", isEnabled: false) { _ in },
+            .action("Last", keyEquivalent: "n", keyEquivalentModifierMask: .control) { _ in Issue.record("Unexpected shortcut") }
+        ])
+        defer { session.dismiss() }
+        session.isVerticalArrowKeyNavigationLoopingEnabled = true
+
+        try sendControlKey("\u{e}", letter: "n", code: 45, to: root)
+        #expect(root.selection == 0)
+        try sendControlKey("\u{e}", letter: "n", code: 45, to: root)
+        #expect(root.selection == 2)
+        try sendControlKey("\u{e}", letter: "n", code: 45, to: root)
+        #expect(root.selection == 2)
+        try sendControlKey("\u{10}", letter: "p", code: 35, to: root)
+        #expect(root.selection == 0)
+        try sendControlKey("\u{16}", letter: "v", code: 9, to: root)
+        #expect(root.selection == 2)
+    }
+
+    @Test
+    func controlFAndBEnterAndLeaveTheSelectedSubmenu() throws {
+        let (session, root) = try presentMenu([
+            .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+        ])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendKey("\u{6}", code: 3, modifiers: .control, to: root)
+        let child = try #require(visibleSubmenu(of: root))
+        #expect(child.selection == 0)
+        try sendKey("\u{2}", code: 11, modifiers: .control, to: root)
+        #expect(!child.isVisible)
+        #expect(root.selection == 0)
+    }
+
+    @Test
+    func commandArrowsSkipDisabledGroupsAndTakePriorityOverShortcuts() throws {
+        let (session, root) = try presentMenu([
+            .action("First") { _ in },
+            .sectionHeader("Heading"),
+            .action("Shortcut", keyEquivalent: String(NSEvent.SpecialKey.downArrow.unicodeScalar)) { _ in
+                Issue.record("Navigation must not activate the Command-Down shortcut")
+            },
+            .separator,
+            .action("Disabled", isEnabled: false) { _ in },
+            .separator,
+            .action("Second") { _ in },
+            .action("Last") { _ in }
+        ])
+        defer { session.dismiss() }
+
+        for row in [0, 6, 7] {
+            try sendKey(.downArrow, code: 125, modifiers: .command, to: root)
+            #expect(root.selection == row)
+        }
+        try sendKey(.upArrow, code: 126, modifiers: .command, to: root)
+        #expect(root.selection == 0)
+    }
+
+    @Test
+    func commandArrowsRevealTheGroupBoundaryBeforeSkippingDisabledItems() throws {
+        let screen = try MenuTestScreen()
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let page = screen.rowsPerScreen
+        var items = Array(repeating: AlternativeMenuItem.action("Item") { _ in }, count: page * 3)
+        items[6] = .separator
+        items[7] = .action("Disabled", isEnabled: false) { _ in }
+        items[page * 2] = .separator
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+
+        try sendKey(.end, code: 119, to: root)
+        try sendKey(.upArrow, code: 126, modifiers: .command, to: root)
+        #expect(root.selection == 8)
+        #expect(root.menuView.rowScreenFrame(7)?.maxY == root.frame.maxY - line)
+
+        try sendKey(.end, code: 119, to: root)
+        let menu = root.menuView.menuAccessibilityView
+        let first = try #require(menu.accessibilityChildren()?.first)
+        menu.setAccessibilitySelectedChildren([first])
+        try #require(root.menuView.rowScreenFrame(6) == nil)
+        try sendKey(.downArrow, code: 125, modifiers: .command, to: root)
+        #expect(root.selection == 8)
+        #expect(root.menuView.rowScreenFrame(6)?.maxY == root.frame.maxY - line)
+    }
+
+    @Test(arguments: [false, true])
+    func commandDownRevealsTheNextGroupAtTheBottom(skipsDisabledRow: Bool) throws {
+        let screen = try MenuTestScreen()
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let last = 2 * screen.rowsPerScreen - 1
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: last + 1)
+        items[last - 2] = skipsDisabledRow ? .action("Disabled", isEnabled: false) { _ in } : .separator
+        if skipsDisabledRow { items[last - 3] = .separator }
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendKey(.downArrow, code: 125, modifiers: .command, to: root)
+        #expect(root.selection == last - 1)
+        #expect(root.menuView.rowScreenFrame(last - 1)?.minY == root.frame.minY + (skipsDisabledRow ? 0 : line))
+        #expect(root.edgeScrollDirection(at: NSPoint(x: root.frame.midX, y: root.frame.minY + 8)) == 0)
+    }
+
+    @Test
+    func arrowsRevealTheMenuEdgesAndSkipDisabledItems() throws {
+        let screen = try MenuTestScreen()
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let count = screen.rowsPerScreen + 10
+        let (session, root) = try presentMenu((0..<count).map { index in
+            .action("Item", isEnabled: (3..<(count - 3)).contains(index)) { _ in }
+        })
+        defer { session.dismiss() }
+
+        try sendKey(.upArrow, code: 126, to: root)
+        #expect(root.selection == count - 4)
+        #expect(root.menuView.rowScreenFrame(count - 1)?.height == line)
+
+        session.isVerticalArrowKeyNavigationLoopingEnabled = true
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == 3)
+        #expect(root.menuView.rowScreenFrame(0)?.height == line)
+
+        session.isVerticalArrowKeyNavigationLoopingEnabled = false
+        try sendKey(.downArrow, code: 125, modifiers: .option, to: root)
+        #expect(root.selection == count - 4)
+        #expect(root.menuView.rowScreenFrame(count - 1)?.height == line)
+        try sendKey(.upArrow, code: 126, modifiers: .option, to: root)
+        #expect(root.selection == 3)
+        #expect(root.menuView.rowScreenFrame(0)?.height == line)
     }
 
     @Test(arguments: [false, true], [false, true])
@@ -619,6 +761,33 @@ extension AlternativeMenuSessionTests {
         #expect(root.selection == (down ? page : page + 1))
     }
 
+    @Test
+    func navigationScrollsWithoutSelectingDisabledItems() throws {
+        let screen = try MenuTestScreen()
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let count = screen.rowsPerScreen + 10
+        let item = AlternativeMenuItem.action("Disabled", isEnabled: false) { _ in
+            Issue.record("A disabled action must not run")
+        }
+        let (session, root) = try presentMenu(Array(repeating: item, count: count))
+        defer { session.dismiss() }
+
+        for (key, code, modifiers, edge) in [
+            (NSEvent.SpecialKey.downArrow, UInt16(125), NSEvent.ModifierFlags(), count - 1),
+            (.upArrow, 126, [], 0),
+            (.home, 115, [], count - 1),
+            (.end, 119, [], 0),
+            (.pageUp, 116, [], count - 1),
+            (.pageDown, 121, [], 0),
+            (.upArrow, 126, .option, count - 1),
+            (.downArrow, 125, .option, 0)
+        ] {
+            try sendKey(key, code: code, modifiers: modifiers, to: root)
+            #expect(root.selection == nil)
+            #expect(root.menuView.rowScreenFrame(edge)?.height == line)
+        }
+    }
+
     @Test(arguments: [false, true])
     func pagingToAnAllDisabledEdgeRevealsTheNearestEnabledRow(down: Bool) throws {
         let screen = try MenuTestScreen()
@@ -721,6 +890,56 @@ extension AlternativeMenuSessionTests {
         #expect(root.menuView.expandedRow == nil)
         session.updateItems(items, highlightsFirstItem: true)
         try await waitForSubmenu(at: 0, in: root)
+    }
+
+    @Test(arguments: [NSEvent.ModifierFlags(), .command])
+    func jumpingToASubmenuPreviewsItWithoutEnteringIt(modifiers: NSEvent.ModifierFlags) async throws {
+        let child = AlternativeMenu(items: [.action("Child") { _ in }])
+        let (session, root) = try presentMenu([
+            .submenu("First", menu: child),
+            .action("Middle", keyEquivalent: String(NSEvent.SpecialKey.end.unicodeScalar)) { _ in
+                Issue.record("Navigation must not activate the Command-End shortcut")
+            },
+            .submenu("Last", menu: child)
+        ])
+        defer { session.dismiss() }
+
+        for (key, code, row) in [
+            (NSEvent.SpecialKey.end, UInt16(119), 2),
+            (.home, 115, 0),
+            (.pageDown, 121, 2),
+            (.pageUp, 116, 0)
+        ] {
+            try sendKey(key, code: code, modifiers: modifiers, to: root)
+            #expect(root.selection == row)
+            #expect(root.menuView.expandedRow == nil)
+            try await waitForSubmenu(at: row, in: root)
+            let preview = try #require(visibleSubmenu(of: root))
+            #expect(preview.selection == nil)
+            #expect(root.menuView.isSelectionEmphasized)
+        }
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == 1)
+        #expect(root.menuView.expandedRow == nil)
+    }
+
+    @Test(arguments: [NSEvent.ModifierFlags.shift, .control, .option, .command])
+    func modifiedArrowsEnterAndLeaveSubmenus(modifiers: NSEvent.ModifierFlags) throws {
+        let child = AlternativeMenu(items: [.action("Child") { _ in }])
+        let (session, root) = try presentMenu([
+            .submenu("Parent", menu: child),
+            .action("Shortcut", keyEquivalent: String(NSEvent.SpecialKey.rightArrow.unicodeScalar)) { _ in
+                Issue.record("Navigation must not activate the Command-Right shortcut")
+            }
+        ], highlightsFirstItem: true)
+        defer { session.dismiss() }
+
+        try sendSubmenuArrow(opening: true, modifiers: modifiers, to: root)
+        #expect(visibleSubmenu(of: root)?.selection == 0)
+        try sendSubmenuArrow(opening: false, modifiers: modifiers, to: root)
+        #expect(visibleSubmenu(of: root) == nil)
+        #expect(root.selection == 0)
+        #expect(root.menuView.isSelectionEmphasized)
     }
 
     @Test(arguments: [false, true])
@@ -843,6 +1062,17 @@ extension AlternativeMenuSessionTests {
 
         #expect(editor.selectedRange().location == (root.isRightToLeft ? 3 : 1))
         #expect(root.menuView.expandedRow == 0)
+    }
+
+    @Test(arguments: [false, true])
+    func controlNavigationRespectsTheFocusedHeaderPolicy(routesToMenu: Bool) throws {
+        let editor = NSTextView()
+        let policy: ((NSEvent) -> Bool)? = routesToMenu ? { _ in true } : nil
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: policy)
+        defer { session.dismiss() }
+        try sendKey("\u{e}", code: 45, modifiers: .control, to: root)
+        #expect(root.selection == (routesToMenu ? 0 : nil))
+        #expect(root.firstResponder === editor)
     }
 
     @Test(arguments: [false, true])
@@ -998,15 +1228,19 @@ private extension AlternativeMenuSessionTests {
         NSApp.sendEvent(event)
     }
 
+    func sendControlKey(_ character: String, letter: String, code: UInt16, to panel: AlternativeMenuPanel) throws {
+        try sendKey(character, code: code, modifiers: .control, ignoringModifiers: letter, to: panel)
+    }
+
     func sendVerticalArrow(
         down: Bool, modifiers: NSEvent.ModifierFlags = [], isARepeat: Bool = false, to panel: AlternativeMenuPanel
     ) throws {
         try sendKey(down ? .downArrow : .upArrow, code: down ? 125 : 126, modifiers: modifiers, isARepeat: isARepeat, to: panel)
     }
 
-    func sendSubmenuArrow(opening: Bool, to panel: AlternativeMenuPanel) throws {
+    func sendSubmenuArrow(opening: Bool, modifiers: NSEvent.ModifierFlags = [], to panel: AlternativeMenuPanel) throws {
         let left = opening ? panel.isRightToLeft : !panel.isRightToLeft
-        try sendKey(left ? .leftArrow : .rightArrow, code: left ? 123 : 124, to: panel)
+        try sendKey(left ? .leftArrow : .rightArrow, code: left ? 123 : 124, modifiers: modifiers, to: panel)
     }
 
     func sendKey(
@@ -1017,7 +1251,7 @@ private extension AlternativeMenuSessionTests {
     }
 
     func sendKey(
-        _ characters: String, code: UInt16, modifiers: NSEvent.ModifierFlags = [],
+        _ characters: String, code: UInt16, modifiers: NSEvent.ModifierFlags = [], ignoringModifiers: String? = nil,
         isARepeat: Bool = false, at timestamp: TimeInterval = 0, to panel: AlternativeMenuPanel
     ) throws {
         let event = try #require(NSEvent.keyEvent(
@@ -1025,7 +1259,7 @@ private extension AlternativeMenuSessionTests {
             location: .zero, modifierFlags: modifiers, timestamp: timestamp,
             windowNumber: panel.windowNumber, context: nil,
             characters: characters,
-            charactersIgnoringModifiers: characters,
+            charactersIgnoringModifiers: ignoringModifiers ?? characters,
             isARepeat: isARepeat,
             keyCode: code
         ))

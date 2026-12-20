@@ -61,6 +61,13 @@ the triggering event as `event:` to support dragging into an item to select it.
 
 Use `isVisible` to check whether the menu is open and `dismiss()` to close it.
 
+Option–Up and Option–Down go to the first and last enabled items.
+Command–Up and Command–Down move between groups divided by separators.
+Control–N and Control–V move down and Control–P moves up.
+Control–F enters a submenu and Control–B returns to its parent.
+With a focused header, these bindings require opting in via `shouldHandleMenuKey`.
+While the menu is open, navigation keys take priority over item shortcuts.
+
 Set `session.isVerticalArrowKeyNavigationLoopingEnabled = true` to let Up on the first enabled item
 select the last, and Down on the last select the first. Holding an arrow key
 stops at the edge until the user releases and presses it again.

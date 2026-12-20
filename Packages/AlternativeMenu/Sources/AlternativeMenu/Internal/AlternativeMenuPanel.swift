@@ -291,6 +291,34 @@ extension AlternativeMenuPanel {
         }
     }
 
+    /// Command-Down reveals the next separator before looking for an enabled
+    /// row. Command-Up starts at the first row of the preceding group.
+    func moveToAdjacentGroup(down: Bool) {
+        guard let selection else { return moveSelection(by: down ? 1 : -1) }
+        let following = items[(selection + 1)...]
+        let atEdge = down ? following.allSatisfy(\.isSeparator) : selection == 0
+        guard !atEdge else { return }
+        let start = if down {
+            following.firstIndex(where: \.isSeparator)
+        } else {
+            items.split(whereSeparator: \.isSeparator)
+                .last { $0.endIndex <= selection && $0.contains(where: \.isEnabled) }?.startIndex
+        }
+        guard let start, items[start...].contains(where: { !$0.isSeparator }) else {
+            moveToEdge(bottom: down)
+            return
+        }
+        if !items[start].isEnabled { menuView.scrollRowToVisible(start) }
+        if let target = items[start...].firstIndex(where: \.isEnabled) {
+            _ = menuView.revealArrowTarget(target, startingAt: min(start + 1, target))
+            selectRow(target, keepingSelectionOnScroll: true)
+        } else {
+            // A disabled final group scrolls to the end. Only a selection still on this page can be cleared.
+            let keep = keepsSelectionOnScroll || menuView.rowScreenFrame(selection) == nil
+            menuView.scrollPastDisabledRows(down: true, keepingSelection: keep)
+        }
+    }
+
     func scrollWheelByEvent(_ event: NSEvent) -> Bool {
         toolTip.hide()
         guard event.phase != .began, event.phase != .cancelled, event.momentumPhase != .ended else {
