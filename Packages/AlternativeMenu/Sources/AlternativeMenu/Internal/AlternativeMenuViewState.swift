@@ -21,7 +21,14 @@ final class AlternativeMenuViewState {
     private(set) var trailingColumnWidth: CGFloat = 0
     private(set) var iconWidths: [CGFloat] = []
     private(set) var contentWidth: CGFloat = 0
-    var selection: Int?
+    var selection: Int? {
+        didSet {
+            if selection != nil { unanchoredRow = nil }
+        }
+    }
+    // Scrolling a row behind an arrow can invalidate its submenu anchor
+    // independently of whether the keyboard highlight is retained.
+    @ObservationIgnored var unanchoredRow: Int?
     @ObservationIgnored private(set) var keyboardRows = IndexSet()
     var isSelectionEmphasized = true
     var hidesSelection = false
@@ -120,6 +127,7 @@ final class AlternativeMenuViewState {
 
     func setRows(_ rows: [AlternativeMenuRowData]) {
         keyboardRows.removeAll()
+        unanchoredRow = nil
         wheelArrowAdjustment = 0
         upArrowOverride = nil
         downArrowThreshold = AlternativeMenuStyle.current.padding
@@ -215,6 +223,17 @@ final class AlternativeMenuViewState {
         let visible = edge - rows[index].verticalRange.lowerBound
         let clipped = last.rowHeight - visible
         return visible <= growth || clipped <= 0 || clipped >= style.minimumRowHeight
+    }
+
+    func checkSubmenuAnchor(afterGrowingFrom top: CGFloat, fromEnd: Bool, bottom: CGFloat) {
+        guard let selection, rows[selection].hasSubmenu, let window = scrollView?.window else { return }
+        // During upward growth NSMenu finds the parent in the previous
+        // viewport. Walking down beyond a full screen lays out a new page.
+        let growth = window.frame.maxY - top
+        guard growth > 0, fromEnd || offset == 0 else { return }
+        if rows[selection].verticalRange.lowerBound >= bottom - growth {
+            unanchoredRow = selection
+        }
     }
 
     func nextScrollStep(before index: Int, below bottom: CGFloat) -> Int? {

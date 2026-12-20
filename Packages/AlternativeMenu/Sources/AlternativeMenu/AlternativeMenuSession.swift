@@ -346,7 +346,7 @@ private extension AlternativeMenuSession {
     ) {
         let highlightsFirstItem = source != nil
         guard panel.items.indices.contains(row), panel.items[row].isEnabled,
-            let menu = panel.items[row].submenu, let rowFrame = panel.menuView.rowScreenFrame(row)
+            let menu = panel.items[row].submenu
         else {
             return
         }
@@ -373,6 +373,7 @@ private extension AlternativeMenuSession {
             let preselect = highlightsFirstItem && source != .keyboard
             childPanel.setItems(menu.items, highlightsFirstItem: preselect) { keyEquivalentMatcher.display(at: path + [$0]) }
             configureAccessibility(for: childPanel)
+            let rowFrame = panel.menuView.submenuAnchorFrame(row)
             childPanel.openSubmenu(beside: panel, rowFrame: rowFrame, prefersLeft: root.isRightToLeft)
             guard childPanel.isVisible else {
                 return

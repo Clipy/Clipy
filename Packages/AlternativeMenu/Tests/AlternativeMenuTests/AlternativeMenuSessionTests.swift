@@ -15,7 +15,7 @@ import Testing
 
 @MainActor
 @Suite(.serialized)
-struct AlternativeMenuSessionTests {
+struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
     @Test(arguments: [0, 1, 2])
     func retainsEnteredSubmenusWhenThePointerLeaves(enteredDepth: Int) throws {
         let (session, root) = try presentMenu([
@@ -149,6 +149,46 @@ struct AlternativeMenuSessionTests {
         #expect(!child.isVisible)
         try sendVerticalArrow(down: down, to: root)
         #expect(root.selection == parent + (down ? 1 : -1))
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func reselectingAnAccessibleParentKeepsTheChildActiveOnlyWhileAnchored(throughMenu: Bool, offscreen: Bool) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let index = Int(screen.availableHeight / style.minimumRowHeight) + (offscreen ? 5 : -5)
+        let image = NSImage(size: NSSize(width: 16, height: style.minimumRowHeight * 10))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: index + 15)
+        items[index] = .submenu("Parent", menu: .init(items: [.action("One") { _ in }, .action("Two") { _ in }]), image: image)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        session.present(at: NSPoint(x: screen.midX, y: screen.top), menu: .init(items: items))
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        let parent = rows[index]
+        menu.setAccessibilitySelectedChildren([parent])
+        try sendSubmenuArrow(opening: true, to: root)
+        let child = try #require(visibleSubmenu(of: root))
+        try #require(child.selection == 0)
+        let visible = root.menuView.rowScreenFrame(index)
+        try #require((visible == nil) == offscreen)
+
+        if throughMenu {
+            menu.setAccessibilitySelectedChildren([parent])
+        } else {
+            parent.setAccessibilitySelected(true)
+        }
+        #expect(root.selection == index)
+        if offscreen {
+            #expect(!child.isVisible)
+            #expect(root.menuView.isSelectionEmphasized)
+            #expect((root.menuView.rowScreenFrame(index) == nil) == throughMenu)
+        } else {
+            #expect(root.menuView.rowScreenFrame(index) == visible)
+            try sendKey(.downArrow, code: 125, to: root)
+            #expect(child.isVisible)
+            #expect(child.selection == 1)
+        }
     }
 
     @Test(arguments: [false, true], [false, true])
@@ -835,6 +875,98 @@ extension AlternativeMenuSessionTests {
         #expect(root.selection == target + (down ? -1 : 1))
     }
 
+    @Test(arguments: [false, true], [CGFloat(-1), 0, 1])
+    func submenuAfterGrowingUpUsesThePreviousViewport(down: Bool, overlap: CGFloat) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let height = screen.availableHeight
+        let count = Int(height / line) + 10
+        let parent = count / 2
+        let edge = down ? CGFloat(parent + 1) * line : height - 2 * style.padding - CGFloat(count - parent) * line
+        var items = Array(repeating: AlternativeMenuItem.action("Row", isEnabled: false) { _ in }, count: count)
+        items[parent] = .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+        let (session, root) = try presentMenu(items, at: NSPoint(x: screen.midX, y: screen.bottom + edge + overlap))
+        defer { session.dismiss() }
+        let originalHeight = root.frame.height
+        try sendVerticalArrow(down: down, to: root)
+        try #require(root.selection == parent)
+        try #require(root.frame.height > originalHeight)
+        let row = try #require(root.menuView.rowScreenFrame(parent))
+        #expect(root.frame.maxY - row.maxY == originalHeight - overlap - (down ? line : 0))
+        try sendSubmenuArrow(opening: true, to: root)
+        let child = try #require(visibleSubmenu(of: root))
+        #expect((child.frame.minX == -style.padding) == (overlap <= 0))
+    }
+
+    @Test(arguments: [false, true], [CGFloat(-1), 0, 1])
+    func scrollingPastDisabledRowsCanHideTheSubmenuAnchor(down: Bool, clearance: CGFloat) async throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let length = screen.availableHeight - style.padding - (down ? line : 2 * line) - clearance
+        let count = Int(length / line) - 1
+        let image = NSImage(size: NSSize(width: 16, height: length - CGFloat(count) * line - style.rowContentVerticalPadding))
+        let disabled = AlternativeMenuItem.action("Row", isEnabled: false) { _ in }
+        var longSide = Array(repeating: disabled, count: count)
+        longSide.append(.action("Tall", isEnabled: false, image: image) { _ in })
+        let shortSide = Array(repeating: disabled, count: 10)
+        var items = down ? shortSide : longSide
+        let parent = items.count
+        items.append(.submenu("Parent", menu: .init(items: [.action("Child") { _ in }])))
+        items += down ? longSide : shortSide
+        let (session, root) = try presentMenu(items, at: screen.anchor())
+        defer { session.dismiss() }
+        try sendVerticalArrow(down: down, to: root)
+        try sendVerticalArrow(down: down, to: root)
+        let row = try #require(root.menuView.rowScreenFrame(parent, clippedToViewport: false))
+        let edge = down ? root.frame.maxY - line : root.frame.minY + line
+        try #require(row.minY == edge + (down ? -clearance : clearance))
+        try await waitForSubmenu(at: parent, in: root)
+        let child = try #require(visibleSubmenu(of: root))
+        #expect((child.frame.minX == -style.padding) == (clearance <= 0))
+    }
+
+    @Test(arguments: [CGFloat(0), 1, 23, 24, 25, 36, 47, 48])
+    func submenuUsesTheParentRowBehindTheUpArrow(distanceFromTop: CGFloat) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let height = screen.availableHeight
+        let parent = Int(height / line) + 2
+        let tail = height - style.padding - distanceFromTop
+        let count = Int(tail / line) - 1
+        let imageHeight = tail - CGFloat(count) * line - style.rowContentVerticalPadding
+        let image = NSImage(size: NSSize(width: 16, height: imageHeight))
+        let item = AlternativeMenuItem.action("Row") { _ in }
+        var items = Array(repeating: item, count: parent)
+        items.append(.submenu("Parent", menu: .init(items: [item])))
+        items += Array(repeating: item, count: count)
+        items.append(.action("Last", image: image) { _ in })
+        let (session, root) = try presentMenu(items, at: screen.anchor())
+        defer { session.dismiss() }
+        try sendKey(.end, code: 119, to: root)
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        menu.setAccessibilitySelectedChildren([rows[parent]])
+        let frame = rows[parent].accessibilityFrame()
+        try #require(frame.minY == screen.top - distanceFromTop)
+        try sendSubmenuArrow(opening: true, to: root)
+        let child = try #require(visibleSubmenu(of: root))
+        if distanceFromTop == 0 {
+            let primary = try #require(NSScreen.screens.first)
+            #expect(child.frame.minX == -style.padding)
+            #expect(child.frame.minY == primary.visibleFrame.minY + style.screenEdgeInset)
+            return
+        }
+        #expect(child.frame.maxY == min(screen.top, frame.maxY + style.padding))
+        if root.isRightToLeft {
+            #expect(child.frame.maxX == root.frame.minX + style.padding)
+        } else {
+            #expect(child.frame.minX == root.frame.maxX - style.padding)
+        }
+    }
+
     @Test(arguments: [1, 2], [false, true])
     func enteringASubmenuSkipsDisabledRowsBeforeRevealingTheFirstItem(trailing: Int, waitsForPreview: Bool) async throws {
         let screen = try MenuTestScreen()
@@ -1009,6 +1141,39 @@ extension AlternativeMenuSessionTests {
         }
         try await waitForDismissal(session)
         #expect(performed)
+    }
+
+    @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49), nil], [false, true])
+    func confirmingAnOffscreenSelectionOnlyRevealsItForAnAccessibilityPress(key: (String, UInt16)?, submenu: Bool) async throws {
+        let index = try MenuTestScreen().rowsPerScreen + 1
+        var performed = false
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: index)
+        items.append(submenu
+            ? .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+            : .action("Action") { _ in performed = true })
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let target = try #require(menu.accessibilityChildren()?.last as? NSAccessibilityElement)
+        menu.setAccessibilitySelectedChildren([target])
+        try #require(root.selection == index)
+        try #require(root.menuView.rowScreenFrame(index) == nil)
+        let initialFrame = target.accessibilityFrame()
+
+        if let (character, code) = key {
+            try sendKey(character, code: code, to: root)
+            #expect(target.accessibilityFrame() == initialFrame)
+            #expect(root.menuView.rowScreenFrame(index) == nil)
+        } else {
+            #expect(target.accessibilityPerformPress())
+            #expect(root.menuView.rowScreenFrame(index) != nil)
+        }
+        if submenu {
+            #expect(visibleSubmenu(of: root)?.selection == 0)
+        } else {
+            try await waitForDismissal(session)
+            #expect(performed)
+        }
     }
 
     @Test(arguments: [NSEvent.ModifierFlags(), .command])

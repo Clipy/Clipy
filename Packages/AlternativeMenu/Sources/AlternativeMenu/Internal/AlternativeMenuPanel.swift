@@ -119,8 +119,8 @@ final class AlternativeMenuPanel: NSPanel {
         menuView.layoutAndRevealSelection(opensAbove: opensAbove)
     }
 
-    func openSubmenu(beside parent: AlternativeMenuPanel, rowFrame: NSRect, prefersLeft: Bool) {
-        guard let screen = parent.screen else {
+    func openSubmenu(beside parent: AlternativeMenuPanel, rowFrame: NSRect?, prefersLeft: Bool) {
+        guard let screen = rowFrame == nil ? NSScreen.screens.first : parent.screen else {
             return
         }
         let bounds = menuBounds(on: screen)
@@ -248,7 +248,9 @@ extension AlternativeMenuPanel {
             ? items.indices.dropFirst(current + 1).first(where: isEnabled)
             : items.indices.prefix(current).last(where: isEnabled)
         if let next {
+            let top = frame.maxY
             selectWithArrow(next, startingAt: min(current + 1, next))
+            menuView.checkSubmenuAnchor(afterGrowingFrom: top, fromEnd: false)
         } else if wrapping && !isARepeat {
             moveToEdge(bottom: direction < 0)
         } else if current != (direction > 0 ? items.count - 1 : 0) {
@@ -264,6 +266,7 @@ extension AlternativeMenuPanel {
 
     func moveToEdge(bottom: Bool) {
         let top = frame.maxY
+        defer { menuView.checkSubmenuAnchor(afterGrowingFrom: top, fromEnd: bottom) }
         let target = bottom ? items.lastIndex(where: \.isEnabled) : items.firstIndex(where: \.isEnabled)
         // Repeated Home or End reveals the other side of an oversized row.
         if let target, target == (bottom ? items.indices.last : items.indices.first) {

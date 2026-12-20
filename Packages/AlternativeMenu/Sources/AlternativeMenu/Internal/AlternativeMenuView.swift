@@ -135,6 +135,19 @@ final class AlternativeMenuView: NSView {
         return state.rowIndex(atOffset: offset.nextDown)
     }
 
+    func checkSubmenuAnchor(afterGrowingFrom top: CGFloat, fromEnd: Bool) {
+        state.checkSubmenuAnchor(afterGrowingFrom: top, fromEnd: fromEnd, bottom: visibleRowBounds(for: scrollAvailability).bottom)
+    }
+
+    /// NSMenu anchors to the full row behind the up arrow. A row entirely
+    /// behind the down arrow has no anchor.
+    func submenuAnchorFrame(_ index: Int) -> NSRect? {
+        guard state.unanchoredRow != index, let window, let row = rowScreenFrame(index, clippedToViewport: false) else { return nil }
+        let top = window.frame.maxY - (hasHeader ? viewportTopInset : 0)
+        let bottom = window.frame.minY + scrollAvailability.bottomInset
+        return row.minY < top && row.maxY > bottom ? row : nil
+    }
+
     /// Tooltips anchor to the visible part of a row. AppKit
     /// reports its entire frame to accessibility, including offscreen portions.
     func rowScreenFrame(_ index: Int, clippedToViewport: Bool = true) -> NSRect? {
@@ -305,6 +318,7 @@ extension AlternativeMenuView {
         let moved = previousPage != currentPage
         let row = state.rows[selection].verticalRange
         let (top, bottom) = visibleRowBounds(for: scrollAvailability)
+        if moved, row.upperBound <= top || row.upperBound >= bottom { state.unanchoredRow = selection }
         guard !keepingSelection else { return }
         // Down on an unchanged last page can keep an accessibility selection
         // just above the menu, even though the row is outside the viewport.
