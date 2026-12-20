@@ -294,7 +294,7 @@ private extension AlternativeMenuSession {
                 return
             }
             stopInteractionTimers()
-            activateRow(index, in: panel, modifiers: NSEvent.modifierFlags, fromKeyboard: true)
+            activateRow(index, in: panel, modifiers: NSEvent.modifierFlags, source: .accessibility)
         }
     }
 
@@ -341,18 +341,19 @@ private extension AlternativeMenuSession {
     ///
     /// Keyboard entry selects the first enabled item in a previewed child.
     /// The root window retains header editing and IME focus throughout navigation.
-    func openSubmenu(of panel: AlternativeMenuPanel, row: Int, highlightsFirstItem: Bool) {
+    func openSubmenu(
+        of panel: AlternativeMenuPanel, row: Int, enteringFrom source: ActivationSource? = nil
+    ) {
+        let highlightsFirstItem = source != nil
         guard panel.items.indices.contains(row), panel.items[row].isEnabled,
             let menu = panel.items[row].submenu, let rowFrame = panel.menuView.rowScreenFrame(row)
         else {
             return
         }
         let childPanel: AlternativeMenuPanel
-        if let child = child(of: panel), child.parentRow == row {
+        let preview = child(of: panel)
+        if let child = preview, child.parentRow == row {
             childPanel = child.panel
-            if highlightsFirstItem, childPanel.selection == nil {
-                childPanel.moveSelection(by: 1)
-            }
         } else {
             closeSubmenus(after: panel)
             guard menu.items.contains(where: { !$0.isSeparator }) else {
@@ -369,7 +370,8 @@ private extension AlternativeMenuSession {
             )
             reusableSubmenuPanel = nil
             let path = submenus.map(\.parentRow) + [row]
-            childPanel.setItems(menu.items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: path + [$0]) }
+            let preselect = highlightsFirstItem && source != .keyboard
+            childPanel.setItems(menu.items, highlightsFirstItem: preselect) { keyEquivalentMatcher.display(at: path + [$0]) }
             configureAccessibility(for: childPanel)
             childPanel.openSubmenu(beside: panel, rowFrame: rowFrame, prefersLeft: root.isRightToLeft)
             guard childPanel.isVisible else {
@@ -379,47 +381,56 @@ private extension AlternativeMenuSession {
             panel.menuView.setExpandedRow(row)
             submenus.append(Submenu(panel: childPanel, parentRow: row))
         }
+        if let source {
+            // Entering directly follows the same scroll steps past disabled
+            // rows as entering a preview that is already on screen.
+            let selectsFirst = childPanel.selection == nil && (source == .keyboard || preview?.parentRow == row)
+            if selectsFirst { childPanel.moveSelection(by: 1) }
+            // A keyboard move already knows whether the first enabled row
+            // belonged to the opening page. Keep that decision for the child.
+            panel.keepsSelectionOnScroll = source == .keyboard
+            if !selectsFirst || source != .keyboard {
+                childPanel.keepsSelectionOnScroll = source == .keyboard
+            }
+        }
         emphasizeSelection(in: highlightsFirstItem ? childPanel : panel)
-        if highlightsFirstItem {
+        // Entering a visible preview starts the next preview delay. Opening
+        // a child directly with the keyboard only reveals that one level.
+        if highlightsFirstItem, preview?.parentRow == row {
             updateSubmenuForSelection(in: childPanel, opensSubmenu: true)
         }
     }
 
+    enum ActivationSource {
+        case pointer, keyboard, shortcut, accessibility
+    }
+
     /// Confirms an action or enters a submenu for pointer, keyboard, and accessibility input.
     /// Activating an empty parent dismisses by pointer but leaves the menu open from the keyboard.
-    func activateRow(_ index: Int, in panel: AlternativeMenuPanel, modifiers: NSEvent.ModifierFlags, fromKeyboard: Bool) {
+    func activateRow(_ index: Int, in panel: AlternativeMenuPanel, modifiers: NSEvent.ModifierFlags, source: ActivationSource) {
         guard isPresented, dismissalTask == nil, panel.items.indices.contains(index), panel.items[index].isEnabled else {
             return
         }
+        // Confirming the current selection keeps its position, even offscreen.
+        // A shortcut or accessibility press targets an item directly and reveals it.
+        let revealsItem = source == .shortcut || source == .accessibility
+        let shouldScroll = revealsItem && (panel.selection != index || panel.menuView.rowScreenFrame(index) == nil)
+        panel.selectRow(index, scroll: shouldScroll)
         switch panel.items[index].kind {
         case .submenu(let menu, _):
             // Unlike an empty submenu, a separator-only submenu keeps its parent open on click.
-            if menu.items.isEmpty, !fromKeyboard {
+            if menu.items.isEmpty, source == .pointer {
                 dismiss()
-            } else {
-                panel.selectRow(index, scroll: fromKeyboard)
+            } else if source != .pointer || pendingSubmenuTransition?.transition != .open(panel, index) {
                 // A click on the same parent keeps the original opening deadline.
-                if fromKeyboard || pendingSubmenuTransition?.transition != .open(panel, index) {
-                    openSubmenu(of: panel, row: index, highlightsFirstItem: fromKeyboard)
-                }
+                openSubmenu(of: panel, row: index, enteringFrom: source == .pointer ? nil : source)
             }
         case .action(_, let perform):
-            confirm(index, in: panel, modifiers: modifiers, perform: perform)
+            emphasizeSelection(in: panel)
+            animateDismissal(confirming: panel) { perform(modifiers) }
         case .sectionHeader, .separator:
             break
         }
-    }
-
-    /// Reveals the chosen row and captures its action and modifiers until confirmation finishes.
-    func confirm(
-        _ index: Int,
-        in panel: AlternativeMenuPanel,
-        modifiers: NSEvent.ModifierFlags,
-        perform: @escaping @MainActor (NSEvent.ModifierFlags) -> Void
-    ) {
-        panel.selectRow(index, scroll: true)
-        emphasizeSelection(in: panel)
-        animateDismissal(confirming: panel) { perform(modifiers) }
     }
 
     /// Fades the whole chain, blinking the selection first only for action confirmation.
@@ -523,7 +534,7 @@ extension AlternativeMenuSession {
         if key == "\r" || key == "\u{3}" || activatesWithSpace {
             cancelSubmenuTransition()
             if let selection = panel.selection {
-                activateRow(selection, in: panel, modifiers: modifiers, fromKeyboard: true)
+                activateRow(selection, in: panel, modifiers: modifiers, source: .keyboard)
             } else if panel !== root {
                 dismiss()
             } else {
@@ -569,7 +580,7 @@ extension AlternativeMenuSession {
                 return false
             }
             cancelSubmenuTransition()
-            openSubmenu(of: panel, row: selection, highlightsFirstItem: true)
+            openSubmenu(of: panel, row: selection, enteringFrom: .keyboard)
             return true
         case closingArrow:
             if panel.selection != nil, !panel.menuView.isSelectionEmphasized {
@@ -651,7 +662,8 @@ extension AlternativeMenuSession {
         if let item = result.item, let path = result.path, case .action(_, let perform) = item.kind {
             let depth = path.count - 1
             if depth <= submenus.count, path.dropLast().elementsEqual(submenus.prefix(depth).map(\.parentRow)) {
-                confirm(path[depth], in: depth == 0 ? root : submenus[depth - 1].panel, modifiers: event.modifierFlags, perform: perform)
+                let panel = depth == 0 ? root : submenus[depth - 1].panel
+                activateRow(path[depth], in: panel, modifiers: event.modifierFlags, source: .shortcut)
                 return true
             }
             // Native shortcuts to unopened submenus dismiss without confirmation effects.
@@ -783,7 +795,7 @@ private extension AlternativeMenuSession {
                 return true
             }
             if let panel, let index = panel.rowIndex(at: point) {
-                activateRow(index, in: panel, modifiers: event.modifierFlags, fromKeyboard: false)
+                activateRow(index, in: panel, modifiers: event.modifierFlags, source: .pointer)
             } else if panel == nil {
                 dismiss()
             }
@@ -876,7 +888,7 @@ private extension AlternativeMenuSession {
             switch transition {
             case let .open(panel, row):
                 if panel === activePanel, panel.selection == row {
-                    openSubmenu(of: panel, row: row, highlightsFirstItem: false)
+                    openSubmenu(of: panel, row: row)
                 }
             case .aim:
                 updateHover(in: panel(at: lastPointer), at: lastPointer, previous: nil, showsToolTip: !trackingRowPress)
