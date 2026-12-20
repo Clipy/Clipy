@@ -532,7 +532,7 @@ extension AlternativeMenuSession {
             let selection = panel.items.lastIndex(where: \.isEnabled)
             panel.selectRow(selection)
             if let selection {
-                panel.menuView.scrollRowToVisible(selection, alignsTallRowAtBottom: true)
+                panel.menuView.scrollRowToVisible(selection)
             }
         default:
             if handlesKeyEquivalent, handleKeyEquivalent(event) {

@@ -163,26 +163,25 @@ struct AlternativeMenuViewTests {
 
         #expect(fixture.view.scrollPage(down: true) == 0)
         let firstPage = fixture.offset
-        #expect(firstPage > 0 && firstPage < fixture.maximumOffset)
+        #expect(firstPage == fixture.maximumOffset)
 
         #expect(fixture.view.scrollPage(down: true) == 1)
         #expect(fixture.offset == fixture.maximumOffset)
 
         #expect(fixture.view.scrollPage(down: false) == 0)
-        #expect(fixture.offset > 0 && fixture.offset < firstPage)
-        #expect(fixture.view.scrollPage(down: false) == 0)
         #expect(fixture.offset == 0)
+        #expect(fixture.view.scrollPage(down: false) == 0)
+        #expect(fixture.offset == firstPage)
     }
 
     @Test
     func homeAndEndCanRevealOppositeEdgesOfATallRow() throws {
         let fixture = try ScrollFixture(items: [tallItem])
 
-        fixture.view.scrollRowToVisible(0, alignsTallRowAtBottom: true)
+        fixture.view.scrollRowToVisible(0)
         #expect(fixture.offset > 0)
         #expect(fixture.maximumOffset - fixture.offset <= AlternativeMenuStyle.current.padding)
 
-        fixture.view.resetScrollPosition()
         fixture.view.scrollRowToVisible(0)
         #expect(fixture.offset == 0)
     }
@@ -216,6 +215,25 @@ struct AlternativeMenuViewTests {
         #expect(view.edgeScrollDirection(at: bottom) == 1)
         #expect(view.rowIndex(at: bottom) == nil)
 
+        // Once the arrow is visible, keyboard navigation can reveal the footer too.
+        #expect(view.scrollRowToVisible(9))
+        #expect(fixture.offset == clipped)
+        #expect(view.scrollRowToVisible(0))
+        #expect(view.edgeScrollDirection(at: bottom) == 0)
+    }
+
+    @Test(arguments: [false, true])
+    func revealingARowOnlyAddsTheFooterWhenTheMoveReachesTheRemainingHeight(atBoundary: Bool) throws {
+        let style = AlternativeMenuStyle.current
+        let height = style.minimumRowHeight
+        let items = Array(repeating: AlternativeMenuItem.action("Item") { _ in }, count: 10)
+        let fixture = try ScrollFixture(items: items, viewportHeight: height * 5 + (atBoundary ? 0 : 1))
+
+        // Showing row 6 above the down arrow requires three lines of
+        // movement at the boundary, with three more lines after that row.
+        fixture.view.scrollRowToVisible(6)
+        let expected = height * 3 + (atBoundary ? style.padding : -1)
+        #expect(fixture.offset == expected)
     }
 
     @Test

@@ -177,15 +177,10 @@ extension AlternativeMenuView {
             : currentTop - pageHeight + indicatorHeight
         if hasAdjacentPage, pageHeight > indicatorHeight,
             let target = state.rowIndex(atOffset: targetPosition) {
-            if state.rows[target].rowHeight > pageHeight {
-                // Revealing the whole row would jump to one edge of it.
-                scrollMenuItems(by: pageOffset)
-            } else {
-                scrollRowToVisible(target)
-            }
+            scrollRowToVisible(target)
             return target
         }
-        scrollMenuItems(by: pageOffset)
+        let pageMoved = scrollMenuItems(by: pageOffset)
         let availability = scrollAvailability
         let (top, bottom) = visibleRowBounds(for: availability)
         guard top < bottom else {
@@ -196,30 +191,52 @@ extension AlternativeMenuView {
             $0.kind == .item && $0.verticalRange.overlaps(visible)
         }
         let target = down ? state.rows.lastIndex(where: isVisible) : state.rows.firstIndex(where: isVisible)
-        if let target {
+        // A page that already reached an edge of an oversized row must
+        // not immediately reveal the opposite edge in the same key press.
+        if let target, !pageMoved || state.rows[target].rowHeight <= pageHeight {
             scrollRowToVisible(target)
         }
         return target
     }
 
-    func scrollRowToVisible(_ index: Int, alignsTallRowAtBottom: Bool = false) {
-        guard state.rows.indices.contains(index) else {
-            return
-        }
+    @discardableResult
+    func scrollRowToVisible(_ index: Int, skippingDisabledRows: Bool = false) -> Bool {
+        guard state.rows.indices.contains(index) else { return false }
         let availability = scrollAvailability
         let verticalRange = state.rows[index].verticalRange
         let (top, bottom) = visibleRowBounds(for: availability)
-        if state.rows[index].rowHeight > bottom - top {
-            if alignsTallRowAtBottom || verticalRange.upperBound <= top {
-                scrollMenuItems(to: verticalRange.upperBound - viewportHeight + availability.bottomInset)
-            } else if verticalRange.lowerBound >= bottom {
-                scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
-            }
-        } else if verticalRange.lowerBound < top {
-            scrollMenuItems(to: verticalRange.lowerBound - availability.topInset)
+        let style = AlternativeMenuStyle.current
+        let adjustment = state.wheelArrowAdjustment
+        var hadUpArrow = availability.canScrollUp
+        let moved: Bool
+        // With the footer fully visible, NSMenu lets the up arrow overlap
+        // the row by up to the height of the footer.
+        let tolerance = state.offset == maximumScrollOffset ? style.padding : 0
+        // An oversized row reveals its clipped leading edge first.
+        if verticalRange.lowerBound < top - tolerance {
+            let inset = max(availability.topInset, adjustment - (hasHeader ? 0 : viewportTopInset))
+            moved = scrollMenuItems(to: verticalRange.lowerBound - inset)
         } else if verticalRange.upperBound > bottom {
-            scrollMenuItems(to: verticalRange.upperBound - viewportHeight + availability.bottomInset)
+            let distance = verticalRange.upperBound - bottom
+            // NSMenu evaluates the footer one step at a time when navigating
+            // past disabled rows. Only the final step can include the footer.
+            let remaining = state.contentHeight - style.padding - verticalRange.upperBound
+            let finalStep = skippingDisabledRows ? min(distance, state.rows[index].rowHeight) : distance
+            let footer = finalStep >= remaining ? style.padding : 0
+            moved = scrollMenuItems(by: distance + footer)
+            if skippingDisabledRows, state.offset - finalStep - footer > style.padding {
+                hadUpArrow = true
+            }
+        } else {
+            return false
         }
+        if moved {
+            // At the top NSMenu tolerates one inset of clipped row content.
+            // When both positions have an up arrow it also counts that space.
+            let arrow = hadUpArrow && state.offset > 0 ? style.minimumRowHeight : adjustment
+            state.downArrowThreshold = style.padding + arrow
+        }
+        return moved
     }
 
     func resetScrollPosition() {

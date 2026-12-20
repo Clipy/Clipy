@@ -180,6 +180,35 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         #expect(panel.menuView.accessibilityRowIndex(at: point) == 0)
     }
 
+    @Test
+    func growingDownwardRevealsTheRestOfATallFirstItem() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        let style = AlternativeMenuStyle.current
+        let available = screen.frame.maxY - screen.visibleFrame.minY - style.screenEdgeInset * 2
+        let rowHeight = floor(available / 2) + style.minimumRowHeight * 4
+        let image = NSImage(size: NSSize(width: 20, height: rowHeight - style.rowContentVerticalPadding))
+        let first = AlternativeMenuItem.action("Large image", image: image) { _ in }
+        let items = [first] + Array(repeating: .action("Row") { _ in }, count: 4)
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: screen.visibleFrame.minY + style.minimumRowHeight * 5))
+        let initial = panel.frame
+        #expect(initial.maxY == screen.frame.maxY - style.screenEdgeInset)
+
+        panel.moveSelection(by: 1)
+        #expect(panel.frame.maxY == initial.maxY)
+        #expect(panel.frame.minY < initial.minY)
+        #expect(panel.menuView.rowScreenFrame(4)?.height == style.minimumRowHeight)
+        let fullFrame = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+        #expect(fullFrame.maxY > panel.frame.maxY)
+
+        panel.moveSelection(by: 1)
+        panel.moveSelection(by: -1)
+        #expect(panel.menuView.rowScreenFrame(0)?.height == rowHeight)
+    }
+
     @Test(arguments: [false, true], [CGFloat(0), 1, 3])
     func wheelCanRevealClippedFooterWithoutScrollingRows(opensAbove: Bool, visiblePadding: CGFloat) throws {
         let screen = try MenuTestScreen()
@@ -577,6 +606,36 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         _ = view.scrollWheel(by: line)
         let atEnd = try offset()
         #expect(atEnd == overflow)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func keepsTheFirstRowVisibleForAnInitialScrollWithinThePadding(canGrow: Bool, exceedsPadding: Bool) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let overflow = style.padding + (exceedsPadding ? 1 : 0)
+        // Reserve one line for the first row and one for the down arrow.
+        let height = screen.availableHeight - style.padding - line * 2 + overflow
+        let image = NSImage(size: NSSize(width: 20, height: height - style.rowContentVerticalPadding))
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: 20)
+        items[1] = .action("Target", image: image) { _ in }
+        let panel = screen.openPanel(items, gap: canGrow ? line * 5 : 0)
+        defer { panel.dismiss() }
+
+        panel.selectRow(1, scroll: true)
+        #expect(panel.frame.maxY == screen.top)
+        let first = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+        #expect(first.maxY == screen.top - style.padding + (exceedsPadding ? overflow : 0))
+        if !exceedsPadding {
+            let point = NSPoint(x: first.midX, y: first.midY)
+            #expect(panel.rowIndex(at: point) == 0)
+            // Returning to the top with the wheel does not make the same
+            // reveal request consume enough space to show the up arrow.
+            try #require(panel.menuView.scrollWheel(by: line))
+            try #require(panel.menuView.scrollWheel(by: -line))
+            #expect(!panel.menuView.scrollRowToVisible(1))
+            #expect(panel.rowIndex(at: point) == 0)
+        }
     }
 
     @Test(arguments: [CGFloat(0), 1, 4, 5, 6])
