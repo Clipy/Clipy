@@ -520,20 +520,17 @@ extension AlternativeMenuSession {
             return true
         case .downArrow, .upArrow:
             let direction = event.specialKey == .downArrow ? 1 : -1
-            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled && !event.isARepeat)
-        case .pageUp:
-            panel.selectRow(panel.menuView.scrollPage(down: false))
-        case .pageDown:
-            panel.selectRow(panel.menuView.scrollPage(down: true))
-        case .home:
-            panel.menuView.resetScrollPosition()
-            panel.selectRow(panel.items.firstIndex(where: \.isEnabled), scroll: true)
-        case .end:
-            let selection = panel.items.lastIndex(where: \.isEnabled)
-            panel.selectRow(selection)
-            if let selection {
-                panel.menuView.scrollRowToVisible(selection)
+            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled, isARepeat: event.isARepeat)
+        case .pageUp, .pageDown:
+            let down = event.specialKey == .pageDown
+            if let target = panel.menuView.scrollPage(down: down) {
+                panel.selectRow(target, keepingSelectionOnScroll: true)
+            } else {
+                // NSMenu continues looking for an enabled row beyond the final page.
+                panel.moveToEdge(bottom: down)
             }
+        case .home, .end:
+            panel.moveToEdge(bottom: event.specialKey == .end)
         default:
             if handlesKeyEquivalent, handleKeyEquivalent(event) {
                 return true

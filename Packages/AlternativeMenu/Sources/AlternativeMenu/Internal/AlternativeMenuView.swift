@@ -12,6 +12,7 @@ import SwiftUI
 final class AlternativeMenuView: NSView {
     private let state: AlternativeMenuViewState
     private let minimumWidth: CGFloat
+    private var openingTop: CGFloat = 0
     let menuAccessibilityView = AlternativeMenuAccessibilityView()
     let hasHeader: Bool
     let viewportTopInset: CGFloat
@@ -20,6 +21,7 @@ final class AlternativeMenuView: NSView {
     var onCancelMenu: (() -> Void)?
     var growMenuHeightBy: ((CGFloat) -> CGFloat)?
     var selection: Int? { state.selection }
+    var isKeyboardSelection: Bool { selection.map(state.keyboardRows.contains) ?? false }
     var hidesSelection: Bool {
         get { state.hidesSelection }
         set { state.hidesSelection = newValue }
@@ -75,10 +77,15 @@ final class AlternativeMenuView: NSView {
         }
     }
 
-    func setSelection(_ index: Int?) {
-        guard state.selection != index else {
-            return
-        }
+    func layoutAndRevealSelection() {
+        layoutSubtreeIfNeeded()
+        openingTop = window?.frame.maxY ?? 0
+        if let selection { scrollRowToVisible(selection) }
+    }
+
+    func setSelection(_ index: Int?, fromKeyboard: Bool = false) {
+        if fromKeyboard, let index { state.rememberKeyboardMove(to: index) }
+        guard state.selection != index else { return }
         state.selection = index
         if window?.isVisible == true {
             NSAccessibility.post(element: menuAccessibilityView, notification: .selectedChildrenChanged)
@@ -153,9 +160,7 @@ final class AlternativeMenuView: NSView {
 
 extension AlternativeMenuView {
     @discardableResult
-    func scrollMenuItems(by delta: CGFloat) -> Bool {
-        scrollMenuItems(to: state.offset + delta)
-    }
+    func scrollMenuItems(by delta: CGFloat) -> Bool { scrollMenuItems(to: state.offset + delta) }
 
     func scrollWheel(by delta: CGFloat) -> Bool {
         scrollMenuItems(to: state.offset + delta, fromWheel: true)
@@ -239,16 +244,86 @@ extension AlternativeMenuView {
         return moved
     }
 
-    func resetScrollPosition() {
-        // Discard the previous offset without growing a newly fitted menu.
-        scrollMenuItems(to: 0, allowingGrowth: false)
+    private var upwardGrowth: CGFloat { (window?.frame.maxY ?? openingTop) - openingTop }
+
+    // On the last page AppKit counts the up arrow only after the top
+    // edge has moved up by more than one padded row.
+    var countsUpArrowOnLastPage: Bool {
+        let style = AlternativeMenuStyle.current
+        return upwardGrowth > style.minimumRowHeight + 2 * style.padding
     }
+
+    var clearsLastRowOnUp: Bool {
+        state.clearsLastRowOnUp(viewportHeight: viewportHeight, growth: upwardGrowth, countsArrow: countsUpArrowOnLastPage)
+    }
+
+    /// Reveal the row and return whether it belongs to the page where the key
+    /// was pressed. NSMenu can retain such selections even after they scroll out.
+    func revealArrowTarget(_ index: Int, startingAt first: Int) -> Bool {
+        let row = state.rows[index].verticalRange
+        let style = AlternativeMenuStyle.current
+        let offset = state.offset
+        let (top, bottom) = visibleRowBounds(for: scrollAvailability)
+        let ignoresArrow = offset == maximumScrollOffset && !countsUpArrowOnLastPage
+        let start = ignoresArrow ? offset - style.padding : top
+        // A search can start below the viewport after an accessibility
+        // selection. Reveal the first skipped row before measuring growth.
+        let skippingDisabledRows = first != index
+        var edge = bottom
+        if first < index, state.rows[first].verticalRange.lowerBound >= bottom {
+            scrollRowToVisible(first)
+            edge = visibleRowBounds(for: scrollAvailability).bottom
+        }
+        while skippingDisabledRows, let step = state.nextScrollStep(before: index, below: edge) {
+            guard scrollRowToVisible(step, skippingDisabledRows: true), step < index - 1 else { break }
+            let next = visibleRowBounds(for: scrollAvailability).bottom
+            guard next > edge else { break }
+            edge = next
+        }
+        let moved = scrollRowToVisible(index, skippingDisabledRows: skippingDisabledRows)
+        if !moved, row.upperBound == state.offset + viewportHeight, index != state.lastRowIndex {
+            return true
+        }
+        // Growing the panel without moving its rows extends the same page.
+        return state.offset == offset || (row.lowerBound < bottom && row.upperBound > start)
+    }
+
+    func scrollPastDisabledRows(down: Bool, keepingSelection: Bool) {
+        guard let selection else { return }
+        let previousPage = currentPage
+        if down, let last = state.lastRowIndex, last > selection {
+            _ = revealArrowTarget(last, startingAt: selection + 1)
+        } else {
+            scrollToEdge(bottom: down)
+        }
+        let moved = previousPage != currentPage
+        let row = state.rows[selection].verticalRange
+        let (top, bottom) = visibleRowBounds(for: scrollAvailability)
+        guard !keepingSelection else { return }
+        // NSMenu checks the selection before the last disabled row and
+        // bottom padding finish scrolling into view.
+        let above = row.upperBound <= top && (!down || row.lowerBound + state.lastRowHeightWithPadding <= top)
+        if !row.overlaps(previousPage) || (moved && (above || row.upperBound >= bottom)) {
+            setSelection(nil)
+        }
+    }
+
+    // Discard the previous offset without growing a newly fitted menu.
+    func resetScrollPosition() { scrollMenuItems(to: 0, allowingGrowth: false) }
+
+    @discardableResult
+    func scrollToEdge(bottom: Bool) -> Bool { scrollMenuItems(to: bottom ? maximumScrollOffset : 0) }
 
     private var scrollAvailability: AlternativeMenuScrollAvailability {
         state.scrollAvailability(viewportHeight: viewportHeight, topPadding: hasHeader ? 0 : viewportTopInset)
     }
 
     private var viewportHeight: CGFloat { max(0, bounds.height - viewportTopInset) }
+
+    private var currentPage: Range<CGFloat> {
+        let offset = state.offset
+        return (offset - viewportTopInset)..<(offset + viewportHeight)
+    }
 
     private var maximumScrollOffset: CGFloat { max(0, state.contentHeight - viewportHeight) }
 
@@ -341,6 +416,7 @@ extension AlternativeMenuView {
         } else if !fromWheel {
             state.downArrowThreshold = nil
         }
+        state.retainKeyboardRows(scrollingTo: documentOffset, viewportHeight: viewportHeight, topPadding: hasHeader ? 0 : viewportTopInset)
         clip.scroll(to: targetOrigin)
         scrollView.reflectScrolledClipView(clip)
         return true

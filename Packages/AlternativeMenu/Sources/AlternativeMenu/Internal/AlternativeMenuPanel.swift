@@ -34,6 +34,8 @@ final class AlternativeMenuPanel: NSPanel {
     }
 
     var selection: Int? { menuView.selection }
+    var keepsSelectionOnScroll = false
+    private var rowToClearOnUp: Int?
     var hasMarkedText: Bool { (firstResponder as? NSTextView)?.hasMarkedText() == true }
     var isHeaderControlFocused: Bool {
         menuView.hasHeader && (firstResponder is NSTextView || firstResponder is NSControl)
@@ -114,7 +116,7 @@ final class AlternativeMenuPanel: NSPanel {
         menuView.resetScrollPosition()
         alphaValue = 1
         makeKeyAndOrderFront(nil)
-        layoutAndRevealSelection()
+        menuView.layoutAndRevealSelection()
     }
 
     func openSubmenu(beside parent: AlternativeMenuPanel, rowFrame: NSRect, prefersLeft: Bool) {
@@ -141,7 +143,7 @@ final class AlternativeMenuPanel: NSPanel {
         alphaValue = 1
         // Keep the submenu in front even when a click raises its parent.
         parent.addChildWindow(self, ordered: .above)
-        layoutAndRevealSelection()
+        menuView.layoutAndRevealSelection()
     }
 
     func dismiss() {
@@ -203,6 +205,8 @@ final class AlternativeMenuPanel: NSPanel {
         toolTip.hide()
         wheelScrollRemainder = 0
         self.items = items
+        keepsSelectionOnScroll = false
+        rowToClearOnUp = nil
         let selectedIndex = highlightsFirstItem ? items.firstIndex(where: \.isEnabled) : nil
         menuView.setRows(items, selectedIndex: selectedIndex, keyEquivalent: keyEquivalent)
     }
@@ -217,35 +221,73 @@ final class AlternativeMenuPanel: NSPanel {
             fitMenu(on: screen)
         }
         menuView.resetScrollPosition()
-        layoutAndRevealSelection()
+        menuView.layoutAndRevealSelection()
     }
 
     func rowIndex(at point: NSPoint) -> Int? { menuView.rowIndex(at: convertPoint(fromScreen: point)) }
 
-    func edgeScrollDirection(at point: NSPoint) -> CGFloat {
-        menuView.edgeScrollDirection(at: convertPoint(fromScreen: point))
-    }
+    func edgeScrollDirection(at point: NSPoint) -> CGFloat { menuView.edgeScrollDirection(at: convertPoint(fromScreen: point)) }
+}
 
-    func selectRow(_ index: Int?, scroll: Bool = false) {
+extension AlternativeMenuPanel {
+    func selectRow(_ index: Int?, scroll: Bool = false, keepingSelectionOnScroll: Bool = false) {
         let index = index.flatMap { items.indices.contains($0) && items[$0].isEnabled ? $0 : nil }
-        menuView.setSelection(index)
-        if scroll, let index {
-            menuView.scrollRowToVisible(index)
+        if index != rowToClearOnUp { rowToClearOnUp = nil }
+        menuView.setSelection(index, fromKeyboard: keepingSelectionOnScroll)
+        keepsSelectionOnScroll = menuView.isKeyboardSelection
+        if scroll, let index { menuView.scrollRowToVisible(index) }
+    }
+
+    func moveSelection(by direction: Int, wrapping: Bool = false, isARepeat: Bool = false) {
+        guard let current = selection else {
+            moveToEdge(bottom: direction < 0)
+            return
+        }
+        let isEnabled: (Int) -> Bool = { self.items[$0].isEnabled }
+        let next = direction > 0
+            ? items.indices.dropFirst(current + 1).first(where: isEnabled)
+            : items.indices.prefix(current).last(where: isEnabled)
+        if let next {
+            selectWithArrow(next, startingAt: min(current + 1, next))
+        } else if wrapping && !isARepeat {
+            moveToEdge(bottom: direction < 0)
+        } else if current != (direction > 0 ? items.count - 1 : 0) {
+            // A repeat must not restart at the opposite edge when wrapping.
+            let keep = keepsSelectionOnScroll && (direction > 0 || current != rowToClearOnUp)
+            menuView.scrollPastDisabledRows(down: direction > 0, keepingSelection: wrapping || keep)
+            // On the next Up, NSMenu rechecks the last row against the new page.
+            if current == items.count - 1, !menuView.countsUpArrowOnLastPage, !menuView.isKeyboardSelection {
+                rowToClearOnUp = current
+            }
         }
     }
 
-    func moveSelection(by direction: Int, wrapping: Bool = false) {
-        let current = selection
-        let isEnabled: (Int) -> Bool = { self.items[$0].isEnabled }
-        var next =
-            direction > 0
-            ? items.indices.dropFirst((current ?? -1) + 1).first(where: isEnabled)
-            : items.indices.prefix(current ?? items.count).last(where: isEnabled)
-        if next == nil, wrapping, current != nil {
-            next = direction > 0 ? items.indices.first(where: isEnabled) : items.indices.last(where: isEnabled)
+    func moveToEdge(bottom: Bool) {
+        let top = frame.maxY
+        let target = bottom ? items.lastIndex(where: \.isEnabled) : items.firstIndex(where: \.isEnabled)
+        // Repeated Home or End reveals the other side of an oversized row.
+        if let target, target == (bottom ? items.indices.last : items.indices.first) {
+            if selection != target {
+                selectRow(target, scroll: true, keepingSelectionOnScroll: true)
+                if bottom, menuView.clearsLastRowOnUp { rowToClearOnUp = target }
+            } else if menuView.scrollRowToVisible(target), !bottom || !menuView.countsUpArrowOnLastPage {
+                // Revealing the same row again does not start a new keyboard selection.
+                keepsSelectionOnScroll = false
+            }
+            return
         }
-        if let next = next ?? current {
-            selectRow(next, scroll: true)
+        // An upward search can reveal a new row while visiting the disabled
+        // tail. NSMenu checks both positions using the viewport before growth.
+        let offscreen = bottom && selection != target && target.flatMap { menuView.rowScreenFrame($0) } == nil
+        menuView.scrollToEdge(bottom: bottom)
+        if let target {
+            selectWithArrow(target, startingAt: bottom ? items.count - 1 : 0)
+            if offscreen, let row = menuView.rowScreenFrame(target) {
+                rowToClearOnUp = row.maxY - frame.minY > frame.maxY - top ? target : nil
+            }
+        } else {
+            // With no enabled rows the native search runs all the way to the opposite edge.
+            menuView.scrollToEdge(bottom: !bottom)
         }
     }
 
@@ -292,6 +334,11 @@ final class AlternativeMenuPanel: NSPanel {
 }
 
 private extension AlternativeMenuPanel {
+    func selectWithArrow(_ index: Int, startingAt first: Int) {
+        let onPage = menuView.revealArrowTarget(index, startingAt: first)
+        selectRow(index, keepingSelectionOnScroll: onPage)
+    }
+
     func clippedBottomPadding(in bounds: NSRect) -> CGFloat {
         guard acceptsKeyboard, !menuView.hasHeader, items.first?.isSeparator != true else { return 0 }
         let padding = AlternativeMenuStyle.current.padding
@@ -307,13 +354,6 @@ private extension AlternativeMenuPanel {
         // 0.125 pt away (e.g. 613.95 becomes 614); otherwise round the limit down.
         let maximumWidth = abs(limit - nearestPoint) < 0.125 ? nearestPoint : floor(limit)
         return min(ceil(preferredWidth), maximumWidth, availableWidth)
-    }
-
-    func layoutAndRevealSelection() {
-        menuView.layoutSubtreeIfNeeded()
-        if let selection {
-            menuView.scrollRowToVisible(selection)
-        }
     }
 
     func fitMenu(on screen: NSScreen, openingAt point: NSPoint? = nil, anchorsToFirstItem: Bool = false) {

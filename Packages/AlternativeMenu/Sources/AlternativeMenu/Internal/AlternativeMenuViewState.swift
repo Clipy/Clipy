@@ -22,6 +22,7 @@ final class AlternativeMenuViewState {
     private(set) var iconWidths: [CGFloat] = []
     private(set) var contentWidth: CGFloat = 0
     var selection: Int?
+    @ObservationIgnored private(set) var keyboardRows = IndexSet()
     var isSelectionEmphasized = true
     var hidesSelection = false
     // A wheel adjustment can change the up arrow without moving the rows.
@@ -46,6 +47,12 @@ final class AlternativeMenuViewState {
     var contentHeight: CGFloat {
         (rows.last?.verticalRange.upperBound ?? 0) + AlternativeMenuStyle.current.padding
     }
+    var lastRowIndex: Int? {
+        rows.lastIndex { $0.rowHeight > 0 }
+    }
+    var lastRowHeightWithPadding: CGFloat {
+        (lastRowIndex.map { rows[$0].rowHeight } ?? 0) + AlternativeMenuStyle.current.padding
+    }
     var offset: CGFloat {
         guard let scrollView, let document = scrollView.documentView else {
             return 0
@@ -61,6 +68,28 @@ final class AlternativeMenuViewState {
             "The symbol column minimum width must be finite and nonnegative."
         )
         self.minimumSymbolColumnWidth = minimumSymbolColumnWidth
+    }
+
+    func rememberKeyboardMove(to index: Int) {
+        // On the same page NSMenu remembers both ends of a keyboard move,
+        // even if accessibility later selects a different row and comes back.
+        if let selection { keyboardRows.insert(selection) }
+        keyboardRows.insert(index)
+    }
+
+    func retainKeyboardRows(scrollingTo destination: CGFloat, viewportHeight: CGFloat, topPadding: CGFloat) {
+        guard !keyboardRows.isEmpty else { return }
+        // A row must intersect the window both before and after the scroll.
+        // NSMenu counts the parts underneath the scroll arrows as well.
+        let origin = offset
+        let top = max(origin, destination) - topPadding
+        let bottom = min(origin, destination) + viewportHeight
+        for index in keyboardRows {
+            let row = rows[index].verticalRange
+            if row.upperBound <= top || row.lowerBound >= bottom {
+                keyboardRows.remove(index)
+            }
+        }
     }
 
     func setItems(
@@ -90,6 +119,7 @@ final class AlternativeMenuViewState {
     }
 
     func setRows(_ rows: [AlternativeMenuRowData]) {
+        keyboardRows.removeAll()
         wheelArrowAdjustment = 0
         upArrowOverride = nil
         downArrowThreshold = AlternativeMenuStyle.current.padding
@@ -171,6 +201,35 @@ final class AlternativeMenuViewState {
             return nil
         }
         return lower
+    }
+
+    /// When Up scans back through disabled rows, NSMenu checks where the
+    /// last item would fit at the first page's lower scroll arrow.
+    func clearsLastRowOnUp(viewportHeight: CGFloat, growth: CGFloat, countsArrow: Bool) -> Bool {
+        let style = AlternativeMenuStyle.current
+        guard let last = rows.last, last.verticalRange.lowerBound >= viewportHeight else { return false }
+        if countsArrow, growth >= last.rowHeight + style.padding { return false }
+        let edge = viewportHeight - style.minimumRowHeight
+        guard let index = rowIndex(atOffset: edge) else { return false }
+        // The row must start on the opening page and end inside the arrow.
+        let visible = edge - rows[index].verticalRange.lowerBound
+        let clipped = last.rowHeight - visible
+        return visible <= growth || clipped <= 0 || clipped >= style.minimumRowHeight
+    }
+
+    func nextScrollStep(before index: Int, below bottom: CGFloat) -> Int? {
+        guard index > 0, rows[index].verticalRange.lowerBound > bottom else { return nil }
+        let style = AlternativeMenuStyle.current
+        // When the window grows downward, each step can reveal another
+        // disabled row. Recheck the edge until the screen is full.
+        if let window = scrollView?.window, let screen = window.screen,
+            window.frame.minY > screen.visibleFrame.minY + style.screenEdgeInset {
+            return rowIndex(atOffset: bottom)
+        }
+        // The last disabled row can remove the down arrow and expose the
+        // target in its place. The intervening rows can be skipped together.
+        let remaining = contentHeight - style.padding - rows[index].verticalRange.lowerBound
+        return remaining <= 2 * style.minimumRowHeight + style.padding ? index - 1 : nil
     }
 
     func scrollAvailability(viewportHeight: CGFloat, topPadding: CGFloat) -> AlternativeMenuScrollAvailability {
