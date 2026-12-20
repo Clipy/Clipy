@@ -67,6 +67,17 @@ running an action.
 
 Use `isVisible` to check whether the menu is open and `dismiss()` to close it.
 
+When a header control doesn't have focus, type part of a title to select an
+item. Space continues the title while the system's typing sequence is active.
+Shift–Escape ends the sequence without moving the highlight. Space activates
+the selection once the sequence ends or times out. Return activates it
+immediately. With no selection, a confirmation key closes the menu unless
+a header control has focus, in which case the control receives the key.
+Control–M and Control–C also confirm when they generate the Return and
+keypad Enter characters, respectively. Control–Return and Control–Shift–Return
+dismiss the menu without activating the selection. Explicit shortcuts take
+precedence over these confirmation defaults.
+
 Option–Up and Option–Down go to the first and last enabled items.
 Command–Up and Command–Down move between groups divided by separators.
 Control–N and Control–V move down and Control–P moves up.

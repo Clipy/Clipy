@@ -649,6 +649,37 @@ extension AlternativeMenuSessionTests {
     }
 
     @Test(arguments: [false, true], [false, true])
+    func confirmingAfterMovingUpPastTheHiddenLastRow(growsUpward: Bool, isRepeat: Bool) async throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let last = 3 * screen.rowsPerScreen
+        var performed = false
+        var items = Array(repeating: AlternativeMenuItem.action("Disabled", isEnabled: false) { _ in }, count: last)
+        // Place the first page's lower edge inside a row on any display.
+        let extra = (screen.availableHeight - style.padding - 1).truncatingRemainder(dividingBy: style.minimumRowHeight)
+        let image = NSImage(size: NSSize(width: 16, height: style.minimumRowHeight + extra - style.rowContentVerticalPadding))
+        items[0] = .action("Disabled", isEnabled: false, image: image) { _ in }
+        items.append(.action("Last") { _ in performed = true })
+        let gap = growsUpward ? style.minimumRowHeight + 2 * style.padding + 1 : 0
+        let (session, root) = try presentMenu(items, at: screen.anchor(gap: gap))
+        defer { session.dismiss() }
+        try #require(root.frame.maxY == screen.top - gap)
+        try sendKey(.upArrow, code: 126, to: root)
+        try #require(root.selection == last)
+        try #require(root.menuView.rowScreenFrame(last) != nil)
+        try sendKey(.upArrow, code: 126, isARepeat: isRepeat, to: root)
+        try #require(root.selection == last)
+        try #require(root.menuView.rowScreenFrame(last) == nil)
+        try #require(root.menuView.rowScreenFrame(0) != nil)
+        try sendKey(.upArrow, code: 126, isARepeat: isRepeat, to: root)
+        #expect(root.selection == (growsUpward ? last : nil))
+        #expect(root.menuView.rowScreenFrame(last) == nil)
+        try sendKey("\r", code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == growsUpward)
+    }
+
+    @Test(arguments: [false, true], [false, true])
     func arrowsPreserveOffscreenSelectionsFromTheOpeningPage(down: Bool, startsOnPage: Bool) throws {
         let screen = try MenuTestScreen()
         let style = AlternativeMenuStyle.current
@@ -1229,8 +1260,20 @@ extension AlternativeMenuSessionTests {
         #expect(performed)
     }
 
-    @Test(arguments: [("\r", UInt16(36)), ("\u{3}", 76), (" ", 49), nil], [false, true])
-    func confirmingAnOffscreenSelectionOnlyRevealsItForAnAccessibilityPress(key: (String, UInt16)?, submenu: Bool) async throws {
+    struct ConfirmationKey {
+        let character: String
+        let code: UInt16
+        var controlLetter: String?
+
+        static let plain: [Self] = [
+            .init(character: "\r", code: 36),
+            .init(character: "\u{3}", code: 76),
+            .init(character: " ", code: 49)
+        ]
+    }
+
+    @Test(arguments: ConfirmationKey.plain + [nil], [false, true])
+    func confirmingAnOffscreenSelectionOnlyRevealsItForAnAccessibilityPress(key: ConfirmationKey?, submenu: Bool) async throws {
         let index = try MenuTestScreen().rowsPerScreen + 1
         var performed = false
         var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: index)
@@ -1246,8 +1289,8 @@ extension AlternativeMenuSessionTests {
         try #require(root.menuView.rowScreenFrame(index) == nil)
         let initialFrame = target.accessibilityFrame()
 
-        if let (character, code) = key {
-            try sendKey(character, code: code, to: root)
+        if let key {
+            try sendKey(key.character, code: key.code, to: root)
             #expect(target.accessibilityFrame() == initialFrame)
             #expect(root.menuView.rowScreenFrame(index) == nil)
         } else {
@@ -1260,6 +1303,90 @@ extension AlternativeMenuSessionTests {
             try await waitForDismissal(session)
             #expect(performed)
         }
+    }
+
+    @Test(arguments: ConfirmationKey.plain + [
+        .init(character: "\u{3}", code: 8, controlLetter: "c"),
+        .init(character: "\r", code: 46, controlLetter: "m")
+    ], [false, true])
+    func explicitShortcutWinsOverConfirmingTheSelection(key: ConfirmationKey, hasShortcut: Bool) async throws {
+        let equivalent = key.controlLetter ?? key.character
+        let modifiers: NSEvent.ModifierFlags = key.controlLetter == nil ? [] : .control
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("Selected") { _ in actions.append("Selected") },
+            .action("Shortcut", keyEquivalent: hasShortcut ? equivalent : "", keyEquivalentModifierMask: modifiers) { _ in
+                actions.append("Shortcut")
+            }
+        ])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 0)
+        try sendKey(key.character, code: key.code, modifiers: modifiers, ignoringModifiers: equivalent, to: root)
+        try await waitForDismissal(session)
+        #expect(actions == [hasShortcut ? "Shortcut" : "Selected"])
+    }
+
+    @Test(arguments: ConfirmationKey.plain)
+    func confirmingWithoutASelectionDismissesTheMenu(key: ConfirmationKey) async throws {
+        var performed = false
+        let (session, root) = try presentMenu([.action("Item") { _ in performed = true }])
+        defer { session.dismiss() }
+        try #require(root.selection == nil)
+        try sendKey(key.character, code: key.code, to: root)
+        try await waitForDismissal(session)
+        #expect(!performed)
+    }
+
+    @Test(arguments: [false, true])
+    func returnWithoutASelectionGoesToTheFocusedHeader(inSubmenu: Bool) throws {
+        let editor = NSTextView()
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: { _ in true })
+        defer { session.dismiss() }
+        if inSubmenu {
+            let child = AlternativeMenu(items: [.action("Disabled", isEnabled: false) { _ in }])
+            session.updateItems([.submenu("Parent", menu: child)])
+            let menu = root.menuView.menuAccessibilityView
+            let parent = try #require(menu.accessibilityChildren()?.first as? NSAccessibilityElement)
+            try #require(parent.accessibilityPerformPress())
+            let panel = try #require(visibleSubmenu(of: root))
+            try #require(panel.selection == nil)
+        }
+        try sendKey("\r", code: 36, to: root)
+        #expect(visibleSubmenu(of: root) == nil)
+        #expect(root.selection == nil)
+        #expect(editor.string == "\n")
+        #expect(root.firstResponder === editor)
+        #expect(session.isVisible)
+    }
+
+    @Test(arguments: ConfirmationKey.plain, [false, true])
+    func disabledConfirmationShortcutDoesNotRunALaterDuplicate(key: ConfirmationKey, entersChild: Bool) async throws {
+        var actions: [String] = []
+        let duplicate = AlternativeMenuItem.action("Duplicate", keyEquivalent: key.character, keyEquivalentModifierMask: []) { _ in
+            actions.append("Duplicate")
+        }
+        let child = AlternativeMenu(items: [.action("Child") { _ in actions.append("Child") }, duplicate])
+        let (session, root) = try presentMenu([
+            .action("Selected") { _ in actions.append("Selected") },
+            .action("Disabled", isEnabled: false, keyEquivalent: key.character, keyEquivalentModifierMask: []) { _ in
+                actions.append("Disabled")
+            },
+            entersChild ? .submenu("Parent", menu: child) : duplicate
+        ], highlightsFirstItem: true)
+        defer { session.dismiss() }
+        if entersChild {
+            try sendKey(.downArrow, code: 125, to: root)
+            try sendSubmenuArrow(opening: true, to: root)
+            try #require(visibleSubmenu(of: root)?.selection == 0)
+        }
+
+        // AppKit resolves disabled duplicates differently for a constructed NSEvent.
+        let event = try #require(CGEvent(keyboardEventSource: nil, virtualKey: key.code, keyDown: true))
+        event.flags = []
+        NSApp.sendEvent(try #require(NSEvent(cgEvent: event)))
+        try await waitForDismissal(session)
+        #expect(actions == [entersChild ? "Child" : "Selected"])
     }
 
     @Test(arguments: [UInt16(117), 122], [false, true])
@@ -1400,6 +1527,27 @@ extension AlternativeMenuSessionTests {
         try sendKey(.downArrow, code: 125, to: root)
         #expect(root.selection == (modifiers == .shift ? 1 : 0))
         #expect(session.isVisible)
+    }
+
+    @Test(arguments: [NSEvent.ModifierFlags.control, [.control, .shift]], [false, true])
+    func controlReturnDismissesUnlessBoundToAShortcut(modifiers: NSEvent.ModifierFlags, hasShortcut: Bool) async throws {
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("Selected") { _ in actions.append("Selected") },
+            .action("Shortcut", keyEquivalent: hasShortcut ? "\r" : "", keyEquivalentModifierMask: modifiers) { _ in
+                actions.append("Shortcut")
+            }
+        ])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 0)
+        try sendKey("\r", code: 36, modifiers: modifiers, to: root)
+        if hasShortcut {
+            try await waitForDismissal(session)
+        } else {
+            #expect(!session.isVisible)
+        }
+        #expect(actions == (hasShortcut ? ["Shortcut"] : []))
     }
 
     @Test(arguments: [NSEvent.ModifierFlags(), .command])

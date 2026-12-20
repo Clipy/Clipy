@@ -73,6 +73,22 @@ struct AlternativeMenuKeyEquivalentMatcherTests {
         #expect(result.item?.title != "Disabled")
     }
 
+    @Test(arguments: [("\t", kVK_Tab), ("\u{1b}", kVK_Escape), ("\u{f704}", kVK_F1)], [false, true])
+    func disabledSpecialShortcutBlocksOnlyAnIdenticalDuplicate(key: (String, Int), sameModifiers: Bool) throws {
+        let matcher = AlternativeMenuKeyEquivalentMatcher()
+        let disabled = AlternativeMenuItem.action(
+            "Disabled", isEnabled: false, keyEquivalent: key.0, keyEquivalentModifierMask: sameModifiers ? .shift : .option
+        ) { _ in }
+        matcher.updateItems([
+            .submenu("Parent", menu: .init(items: [disabled])),
+            .action("Duplicate", keyEquivalent: key.0, keyEquivalentModifierMask: .shift) { _ in }
+        ])
+
+        let result = matcher.match(try cgKeyEvent(key.1, modifiers: .shift))
+        #expect(result.handled == !sameModifiers)
+        #expect(result.path == (sameModifiers ? nil : [1]))
+    }
+
     @Test(arguments: [false, true])
     func handlesImplicitAndExplicitShiftLikeNSMenu(usesImplicitShift: Bool) throws {
         let matcher = AlternativeMenuKeyEquivalentMatcher()

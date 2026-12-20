@@ -534,27 +534,37 @@ extension AlternativeMenuSession {
         if !modifiers.isEmpty, !headerIsFocused, handleNavigationKey(event.specialKey, modifiers: modifiers, in: panel) {
             return true
         }
-        if !modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
+        if handlesKeyEquivalent, handleKeyEquivalent(event) {
+            return true
+        }
+        // Without a matching shortcut NSMenu ends tracking immediately for
+        // Control-Return, including with Shift. Keypad Enter still confirms.
+        if key == "\r", modifiers.subtracting(.shift) == .control {
+            dismiss()
             return true
         }
         let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
             && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
-        if key == "\r" || key == "\u{3}" || activatesWithSpace {
+        // NSMenu also confirms when Control-M or Control-C generates
+        // the same character as Return or keypad Enter.
+        let character = event.characters
+        if character == "\r" || character == "\u{3}" || activatesWithSpace {
             cancelSubmenuTransition()
             if let selection = panel.selection {
                 lastPointer = nil
                 activateRow(selection, in: panel, modifiers: modifiers, source: .keyboard)
-            } else if panel !== root {
-                dismiss()
+            } else if root.isHeaderControlFocused {
+                // With no selection in the active menu, NSMenu returns to
+                // the editor even from a child with only disabled rows.
+                closeSubmenus(after: root)
+                root.selectRow(nil)
+                return false
             } else {
-                NSSound.beep()
+                animateDismissal()
             }
             return true
         }
         if modifiers.isEmpty, handleNavigationKey(event.specialKey, modifiers: modifiers, in: panel) {
-            return true
-        }
-        if modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
         return handleUnmatchedKey(event, modifiers: modifiers, in: panel)
