@@ -81,6 +81,31 @@ struct AlternativeMenuViewTests {
         #expect(view.menuAccessibilityView.accessibilityChildren()?.isEmpty == true)
     }
 
+    @Test(arguments: [false, true])
+    func reservesOneHeaderHeightRegardlessOfViewCount(empty: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let header = empty
+            ? AlternativeMenuHeader(height: 40, minimumWidth: 220) { EmptyView() }
+            : AlternativeMenuHeader(height: 40, minimumWidth: 220) {
+                Text("Title")
+                Text("Subtitle")
+            }
+        let panel = AlternativeMenuPanel(header: header)
+        defer { panel.dismiss() }
+        panel.setItems([.action("First") { _ in }, .action("Last") { _ in }], highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY))
+
+        let view = panel.menuView
+        let rows = view.menuAccessibilityView
+        let viewport = view.convert(rows.bounds, from: rows)
+        #expect(viewport.minY == header.height)
+        #expect(viewport.maxY == view.bounds.maxY)
+        let point = view.convert(NSPoint(x: viewport.midX, y: viewport.minY + 1), to: nil)
+        #expect(!view.isInHeader(at: point))
+        #expect(view.rowIndex(at: point) == 0)
+    }
+
     @Test
     func sharesSelectionEmphasisAndResetsItWhenRowsAreReplaced() throws {
         let view = AlternativeMenuView(header: nil)
