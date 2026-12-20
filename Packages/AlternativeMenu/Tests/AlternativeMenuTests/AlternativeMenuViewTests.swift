@@ -197,6 +197,27 @@ struct AlternativeMenuViewTests {
         #expect(fixture.offset == (rowOverflow > 0 ? rowOverflow + AlternativeMenuStyle.current.padding : 0))
     }
 
+    @Test(arguments: [CGFloat(1), 3, 5, 6])
+    func wheelRevealsTheFooterAndRestoresTheDownArrow(clipped: CGFloat) throws {
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: 10)
+        let fixture = try ScrollFixture(items: items, viewportHeight: line * 10 + style.padding - clipped)
+        let view = fixture.view
+        let top = view.convert(NSPoint(x: 150, y: line / 2), to: nil)
+        let bottom = view.convert(NSPoint(x: 150, y: view.bounds.height - line / 2), to: nil)
+        #expect(view.edgeScrollDirection(at: bottom) == 0)
+
+        #expect(view.scrollWheel(by: line))
+        #expect(fixture.offset == clipped)
+        #expect(view.edgeScrollDirection(at: top) == -1)
+        #expect(view.scrollWheel(by: -line))
+        #expect(fixture.offset == 0)
+        #expect(view.edgeScrollDirection(at: bottom) == 1)
+        #expect(view.rowIndex(at: bottom) == nil)
+
+    }
+
     @Test
     func retainsPageTargetsForStandardRows() throws {
         let items: [AlternativeMenuItem] = (0..<80).map { index in .action("Row \(index)") { _ in } }

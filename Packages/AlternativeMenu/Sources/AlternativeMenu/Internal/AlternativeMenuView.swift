@@ -64,25 +64,7 @@ final class AlternativeMenuView: NSView {
         keyEquivalent: (Int) -> AlternativeMenuKeyEquivalent.Display? = { _ in nil }
     ) {
         expandedRow = nil
-        var accumulatedHeight: CGFloat = 0
-        let lastVisibleItemIndex = items.lastIndex { !$0.isSeparator } ?? -1
-        let rows = items.enumerated().map { index, item in
-            // Keep original indices for selection, shortcuts, and accessibility while
-            // omitting edge separators and all but the first separator in each run.
-            let hidesSeparator = item.isSeparator && (index == 0 || items[index - 1].isSeparator || index > lastVisibleItemIndex)
-            let row = AlternativeMenuRowData(
-                item: item,
-                verticalOffset: accumulatedHeight,
-                keyEquivalent: keyEquivalent(index),
-                hidesSeparator: hidesSeparator
-            )
-            accumulatedHeight = row.verticalRange.upperBound
-            return row
-        }
-        state.setRows(rows)
-        state.selection = selectedIndex
-        state.hidesSelection = false
-        state.isSelectionEmphasized = true
+        state.setItems(items, selectedIndex: selectedIndex, keyEquivalent: keyEquivalent)
         menuAccessibilityView.setRows(state.rows)
         if window?.isVisible == true {
             NSAccessibility.post(
@@ -165,10 +147,18 @@ final class AlternativeMenuView: NSView {
         guard bounds.contains(point), !hasHeader || point.y >= viewportTopInset else { return 0 }
         return scrollAvailability.edgeScrollDirection(at: point.y - viewportTopInset, viewportHeight: viewportHeight)
     }
+}
 
+// MARK: - Scrolling
+
+extension AlternativeMenuView {
     @discardableResult
     func scrollMenuItems(by delta: CGFloat) -> Bool {
         scrollMenuItems(to: state.offset + delta)
+    }
+
+    func scrollWheel(by delta: CGFloat) -> Bool {
+        scrollMenuItems(to: state.offset + delta, fromWheel: true)
     }
 
     func scrollPage(down: Bool) -> Int? {
@@ -233,22 +223,17 @@ final class AlternativeMenuView: NSView {
     }
 
     func resetScrollPosition() {
-        scrollMenuItems(to: 0)
+        // Discard the previous offset without growing a newly fitted menu.
+        scrollMenuItems(to: 0, allowingGrowth: false)
     }
 
     private var scrollAvailability: AlternativeMenuScrollAvailability {
         state.scrollAvailability(viewportHeight: viewportHeight, topPadding: hasHeader ? 0 : viewportTopInset)
     }
 
-    private var viewportHeight: CGFloat {
-        max(0, bounds.height - viewportTopInset)
-    }
+    private var viewportHeight: CGFloat { max(0, bounds.height - viewportTopInset) }
 
-    private var maximumScrollOffset: CGFloat {
-        let overflow = state.contentHeight - viewportHeight
-        // A clipped footer alone must not scroll the first row beneath an up arrow.
-        return overflow <= AlternativeMenuStyle.current.padding ? 0 : overflow
-    }
+    private var maximumScrollOffset: CGFloat { max(0, state.contentHeight - viewportHeight) }
 
     private func visibleRowBounds(for availability: AlternativeMenuScrollAvailability) -> (top: CGFloat, bottom: CGFloat) {
         let offset = state.offset
@@ -256,25 +241,88 @@ final class AlternativeMenuView: NSView {
     }
 
     @discardableResult
-    private func scrollMenuItems(to offset: CGFloat) -> Bool {
-        guard let scrollView = state.scrollView, let document = scrollView.documentView else {
+    private func scrollMenuItems(to offset: CGFloat, fromWheel: Bool = false, allowingGrowth: Bool = true) -> Bool {
+        guard let scrollView = state.scrollView, let document = scrollView.documentView else { return false }
+        let clip = scrollView.contentView
+        let availability = scrollAvailability
+        let start = state.offset
+        // Page Up and wheel ticks at the top leave the next adjustment
+        // intact. A visible arrow or a negative offset still needs resetting.
+        if offset < 0, start == 0, !availability.canScrollUp {
             return false
         }
-        let clip = scrollView.contentView
-        let target = max(0, min(offset, maximumScrollOffset))
-        let distance = target - state.offset
-        // A native popup reveals more rows by growing the window before
-        // scrolling its document. Growth consumes part of this scroll.
-        let growth = distance > 0 ? growMenuHeightBy?(distance) ?? 0 : 0
-        let delta = max(0, min(target - growth, maximumScrollOffset)) - state.offset
+        // A wheel tick or a visible arrow can reveal the footer even when
+        // all rows fit. Check before growing the panel so a scroll already
+        // in progress can still use the remaining footer space.
+        let padding = AlternativeMenuStyle.current.padding
+        let onlyFooterClipped = maximumScrollOffset <= padding
+        if !fromWheel, onlyFooterClipped, !availability.canScrollDown, start == 0, offset > 0 {
+            return false
+        }
+        // When reversing past the first row, only the wheel counts a full
+        // arrow. Keyboard navigation excludes the menu padding even with a header.
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let arrow = fromWheel ? line : min(availability.topInset, line - padding)
+        // When only the two padding insets overflow, reversing from the footer
+        // moves the panel by the full arrow after growing to fit the last row.
+        let reversesAtFooter = fromWheel && offset < 0 && start == maximumScrollOffset && start <= 2 * padding
+        let target = reversesAtFooter ? -line : max(-arrow, min(offset, maximumScrollOffset))
+        let finishesScroll = offset > start && availability.canScrollDown
+        let needsGrowth = allowingGrowth && (max(0, target) != start || finishesScroll)
+        // Only upward growth moves rows past the pointer. Growing into
+        // space below the window leaves the document's top edge fixed.
+        let top = window?.frame.maxY ?? 0
+        let distance = state.growthDistance(
+            by: offset - start, clamped: target - start, maximum: maximumScrollOffset, fromWheel: fromWheel
+        )
+        let growth = needsGrowth ? growMenuHeightBy?(distance) ?? 0 : 0
+        let growthAbove = growth > 0 ? max(0, (window?.frame.maxY ?? top) - top) : 0
+        var documentOffset = max(0, target) - growthAbove
+        let adjustment = state.wheelArrowAdjustment
+        let addsUpArrow = adjustment > 0 && offset > start && maximumScrollOffset > 0 && (fromWheel || documentOffset > padding)
+        if fromWheel {
+            documentOffset = state.wheelOffset(
+                documentOffset, from: start, requested: offset, maximum: maximumScrollOffset,
+                growth: (above: growthAbove, below: growth - growthAbove)
+            )
+        } else {
+            state.wheelArrowAdjustment = 0
+            // NSMenu keeps the first row in place when the initial scroll
+            // would only consume the menu's top padding.
+            if !onlyFooterClipped, state.offset == 0, documentOffset <= padding {
+                documentOffset = 0
+            }
+            documentOffset = max(0, min(documentOffset, maximumScrollOffset))
+            if addsUpArrow, documentOffset > 0 {
+                documentOffset -= adjustment
+            }
+        }
+        // NSMenu can hide the up arrow while growing, then show it on the
+        // next scroll even when the rows stay put or move into the padding.
+        if state.wheelArrowAdjustment > 0 {
+            state.upArrowOverride = false
+        } else {
+            state.upArrowOverride = addsUpArrow ? true : nil
+        }
+        let delta = documentOffset - state.offset
         guard delta != 0 else {
-            return growth > 0
+            // A wheel event can leave the arrow covering a fully scrolled
+            // last row. Hover and keyboard scrolling still consume it.
+            if !fromWheel, documentOffset == maximumScrollOffset { state.downArrowThreshold = nil }
+            return growth > 0 || availability != scrollAvailability
         }
         var origin = clip.bounds.origin
         origin.y += document.isFlipped ? delta : -delta
-        let targetOrigin = clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin
-        guard targetOrigin != clip.bounds.origin else {
-            return growth > 0
+        // Constraining the origin a second time would truncate the arrow adjustment.
+        let targetOrigin = fromWheel || addsUpArrow ? origin : clip.constrainBoundsRect(NSRect(origin: origin, size: clip.bounds.size)).origin
+        guard targetOrigin != clip.bounds.origin else { return growth > 0 }
+        if documentOffset == 0 {
+            // Wheeling back across a visible up arrow exposes the footer.
+            // A snap within the top padding only counts actual rows.
+            let wheelThreshold: CGFloat = availability.canScrollUp && offset <= 0 ? -padding : 0
+            state.downArrowThreshold = fromWheel ? wheelThreshold : padding
+        } else if !fromWheel {
+            state.downArrowThreshold = nil
         }
         clip.scroll(to: targetOrigin)
         scrollView.reflectScrolledClipView(clip)

@@ -251,24 +251,29 @@ final class AlternativeMenuPanel: NSPanel {
 
     func scrollWheelByEvent(_ event: NSEvent) -> Bool {
         toolTip.hide()
+        guard event.phase != .began, event.phase != .cancelled, event.momentumPhase != .ended else {
+            return false
+        }
         let lineHeight = AlternativeMenuStyle.current.minimumRowHeight
         let distance = -event.scrollingDeltaY
         let movement: CGFloat
         if event.phase.isEmpty && event.momentumPhase.isEmpty {
             wheelScrollRemainder = 0
-            movement = distance * lineHeight
+            // A fractional wheel tick still moves one full menu line.
+            movement = distance.rounded(.awayFromZero) * lineHeight
         } else {
-            // NSMenu accumulates a trackpad gesture and moves in whole menu lines.
-            if event.phase == .began || event.phase == .cancelled {
-                wheelScrollRemainder = 0
-            }
+            // NSMenu consumes the accumulated motion once it exceeds 10 points.
             wheelScrollRemainder += distance
-            movement = (wheelScrollRemainder / lineHeight).rounded(.towardZero) * lineHeight
-            wheelScrollRemainder -= movement
+            guard abs(wheelScrollRemainder) > 10 else {
+                return false
+            }
+            let count = (abs(wheelScrollRemainder) / lineHeight).rounded(.down)
+            movement = copysign(max(1, count) * lineHeight, wheelScrollRemainder)
+            wheelScrollRemainder = 0
         }
 
         let pointer = convertPoint(toScreen: event.locationInWindow)
-        guard movement != 0, menuView.scrollMenuItems(by: movement) else {
+        guard movement != 0, menuView.scrollWheel(by: movement) else {
             return false
         }
         selectRow(rowIndex(at: pointer))
@@ -391,32 +396,24 @@ private extension AlternativeMenuPanel {
     }
 
     func growMenuHeight(by distance: CGFloat) -> CGFloat {
-        guard distance > 0, let screen else {
-            return 0
-        }
+        guard distance != 0, let screen else { return 0 }
         let oldFrame = frame
         let bounds = menuBounds(on: screen)
-        let needed = min(distance, ceil(menuView.preferredHeight) - clippedBottomPadding(in: bounds) - oldFrame.height)
-        guard needed > 0 else {
-            return 0
-        }
-        // The bottom stays in place while the popup can grow upward. A
-        // bottom-anchored popup can reclaim the gap below once it hits the top.
-        let above = min(needed, max(0, bounds.maxY - oldFrame.maxY))
-        let below = min(needed - above, max(0, oldFrame.minY - bounds.minY))
-        guard above + below > 0 else {
+        let needed = ceil(menuView.preferredHeight) - clippedBottomPadding(in: bounds) - oldFrame.height
+        guard needed > 0 else { return 0 }
+        // Grow upward first. At the top of the screen, a bottom-anchored
+        // popup can use the gap below it in either scroll direction.
+        let above = min(max(0, distance), max(0, bounds.maxY - oldFrame.maxY))
+        let below = min(abs(distance) - above, max(0, oldFrame.minY - bounds.minY))
+        let growth = min(needed, above + below)
+        guard growth > 0 else {
             return 0
         }
         toolTip.hide()
-        setFrame(
-            NSRect(
-                x: oldFrame.minX,
-                y: oldFrame.minY - below,
-                width: oldFrame.width,
-                height: oldFrame.height + above + below
-            ),
-            display: true
-        )
+        var newFrame = oldFrame
+        newFrame.origin.y -= below
+        newFrame.size.height += growth
+        setFrame(newFrame, display: true)
         menuView.layoutSubtreeIfNeeded()
         return frame.height - oldFrame.height
     }

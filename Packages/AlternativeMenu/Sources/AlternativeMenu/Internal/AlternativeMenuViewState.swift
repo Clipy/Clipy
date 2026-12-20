@@ -24,6 +24,10 @@ final class AlternativeMenuViewState {
     var selection: Int?
     var isSelectionEmphasized = true
     var hidesSelection = false
+    // A wheel adjustment can change the up arrow without moving the rows.
+    @ObservationIgnored var wheelArrowAdjustment: CGFloat = 0
+    var upArrowOverride: Bool?
+    var downArrowThreshold: CGFloat?
     var scrollAvailability = AlternativeMenuScrollAvailability(offset: 0, contentHeight: 0, viewportHeight: 0, topPadding: 0)
     @ObservationIgnored
     weak var scrollView: NSScrollView?
@@ -47,7 +51,8 @@ final class AlternativeMenuViewState {
             return 0
         }
         let visible = scrollView.documentVisibleRect
-        return max(0, document.isFlipped ? visible.minY - document.bounds.minY : document.bounds.maxY - visible.maxY)
+        // Wheel adjustments can temporarily move the first row into the top padding.
+        return document.isFlipped ? visible.minY - document.bounds.minY : document.bounds.maxY - visible.maxY
     }
 
     init(minimumSymbolColumnWidth: CGFloat = 0) {
@@ -58,7 +63,36 @@ final class AlternativeMenuViewState {
         self.minimumSymbolColumnWidth = minimumSymbolColumnWidth
     }
 
+    func setItems(
+        _ items: [AlternativeMenuItem],
+        selectedIndex: Int?,
+        keyEquivalent: (Int) -> AlternativeMenuKeyEquivalent.Display?
+    ) {
+        var accumulatedHeight: CGFloat = 0
+        let lastVisibleItemIndex = items.lastIndex { !$0.isSeparator } ?? -1
+        let rows = items.enumerated().map { index, item in
+            // Keep original indices for selection, shortcuts, and accessibility while
+            // omitting edge separators and all but the first separator in each run.
+            let hidesSeparator = item.isSeparator && (index == 0 || items[index - 1].isSeparator || index > lastVisibleItemIndex)
+            let row = AlternativeMenuRowData(
+                item: item,
+                verticalOffset: accumulatedHeight,
+                keyEquivalent: keyEquivalent(index),
+                hidesSeparator: hidesSeparator
+            )
+            accumulatedHeight = row.verticalRange.upperBound
+            return row
+        }
+        setRows(rows)
+        selection = selectedIndex
+        hidesSelection = false
+        isSelectionEmphasized = true
+    }
+
     func setRows(_ rows: [AlternativeMenuRowData]) {
+        wheelArrowAdjustment = 0
+        upArrowOverride = nil
+        downArrowThreshold = AlternativeMenuStyle.current.padding
         let keyColumnWidth = rows.lazy.map(\.keyEquivalent).filter(\.usesSharedKeyColumn).map(\.keyWidth).max() ?? 0
         let modifierColumnWidth = rows.lazy.map(\.keyEquivalent.modifierColumnWidth).max() ?? 0
         let trailingColumnWidth = rows.lazy.map(\.trailingWidth).max() ?? 0
@@ -144,7 +178,87 @@ final class AlternativeMenuViewState {
             offset: offset,
             contentHeight: contentHeight,
             viewportHeight: viewportHeight,
-            topPadding: topPadding
+            topPadding: topPadding,
+            upArrowOverride: upArrowOverride,
+            downArrowThreshold: downArrowThreshold
         )
+    }
+}
+
+extension AlternativeMenuViewState {
+    func growthDistance(by delta: CGFloat, clamped: CGFloat, maximum: CGFloat, fromWheel: Bool) -> CGFloat {
+        guard delta > 0 else { return clamped }
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        // A deferred down arrow still occupies a full line. End reveals
+        // the entire footer. A single tick can also include both insets.
+        if downArrowThreshold == -line {
+            let remaining = maximum - offset
+            let footer = min(maximum, remaining + line)
+            if remaining <= 2 * style.padding { return footer }
+            if !fromWheel { return min(delta, footer) }
+        }
+        // A wheel tick can grow the panel by more than the remaining
+        // scroll distance, but never past the content height.
+        return fromWheel ? min(delta, maximum) : clamped
+    }
+
+    /// NSMenu counts the up arrow once when growing and scrolling together.
+    /// The next scroll consumes that line, even if initiated by the keyboard.
+    func wheelOffset(
+        _ proposed: CGFloat, from start: CGFloat, requested: CGFloat, maximum: CGFloat, growth: (above: CGFloat, below: CGFloat)
+    ) -> CGFloat {
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let padding = style.padding
+        let adjustment = wheelArrowAdjustment
+        wheelArrowAdjustment = 0
+        let addsArrow = growth.above >= line + padding
+        let multipleLines = requested - start > line && adjustment == 0 && !addsArrow
+        let previousMaximum = maximum + growth.above + growth.below
+        // A multi-line event leaves the down arrow in place until the next
+        // tick, even when that tick only removes the arrow without scrolling.
+        let keepsDownArrow = multipleLines && maximum > 0 && (previousMaximum - start > 2 * padding || previousMaximum > maximum)
+        defer {
+            downArrowThreshold = keepsDownArrow || wheelArrowAdjustment > 0 ? -line : nil
+        }
+        if multipleLines {
+            if previousMaximum > maximum, maximum > 0 {
+                if previousMaximum <= 2 * padding { return 0 }
+                // If the menu reaches the footer before the final line,
+                // leave that line for the up arrow after growth.
+                let beforeLastLine = requested - line
+                if previousMaximum <= beforeLastLine + 2 * padding || maximum + padding <= beforeLastLine {
+                    wheelArrowAdjustment = line
+                }
+            }
+            return min(proposed, maximum)
+        }
+
+        // When the arrow returns at the top, NSMenu checks for the footer
+        // against the old bottom edge, then clamps to the expanded viewport.
+        let returningFromTop = adjustment > 0 && start == 0
+        let remaining = maximum - proposed + (returningFromTop ? growth.below : 0)
+        let reachesEnd = requested > start && remaining <= 2 * padding
+        if reachesEnd, maximum <= (returningFromTop ? requested : line) - padding {
+            // A correction beyond the top padding would clip the first row.
+            // Keep the arrow pending while the footer is in view instead.
+            if maximum > 0, adjustment > 0 || addsArrow { wheelArrowAdjustment = line }
+            return maximum
+        }
+        let position = proposed - adjustment
+        // NSMenu counts each extra line of an upward tick toward reaching the top.
+        let topTolerance = padding + max(0, start - requested - line)
+        if !reachesEnd, position <= topTolerance {
+            if requested < start, maximum > padding, requested - adjustment + line > 2 * padding {
+                wheelArrowAdjustment = line
+            }
+            return 0
+        }
+        if addsArrow { wheelArrowAdjustment = line }
+        if reachesEnd {
+            return adjustment > 0 ? min(proposed, maximum) - adjustment : maximum
+        }
+        return position + wheelArrowAdjustment
     }
 }
