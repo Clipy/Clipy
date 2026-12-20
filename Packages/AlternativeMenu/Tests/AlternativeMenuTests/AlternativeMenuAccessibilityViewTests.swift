@@ -87,6 +87,50 @@ struct AlternativeMenuAccessibilityViewTests {
     }
 
     @Test
+    func exposesFullFramesAndRevealsOffscreenRowsWithoutPerformingActions() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
+        defer { session.dismiss() }
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let count = Int(screen.frame.height / line) + 30
+        var performed = false
+        session.present(
+            at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY),
+            menu: .init(items: (0..<count).map { index in
+                .action("Row \(index)", isEnabled: index != 1) { _ in performed = true }
+            })
+        )
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityVisibleChildren() as? [NSAccessibilityElement])
+        try #require(rows.count == count)
+        let first = rows[0]
+        let last = rows[count - 1]
+        #expect(menu.accessibilityFrame() == root.frame)
+        #expect(root.menuView.rowScreenFrame(count - 1) == nil)
+        let offscreen = last.accessibilityFrame()
+        #expect(offscreen.height == line)
+        #expect(offscreen.width == root.frame.width)
+        #expect(offscreen.maxY < root.frame.minY)
+        for verticalPosition in [offscreen.minY, offscreen.midY] {
+            let point = NSPoint(x: offscreen.midX, y: verticalPosition)
+            #expect(menu.accessibilityHitTest(point) as? NSAccessibilityElement === last)
+            #expect(root.rowIndex(at: point) == nil)
+        }
+        let outside = NSPoint(x: offscreen.maxX, y: offscreen.midY)
+        #expect(menu.accessibilityHitTest(outside) as? NSAccessibilityElement == nil)
+        #expect(session.isVisible)
+        #expect(!performed)
+
+        session.updateItems([.action("New") { _ in performed = true }])
+        #expect(first.accessibilityFrame().isEmpty)
+        #expect(!first.accessibilityPerformPress())
+        #expect(menu.accessibilityVisibleChildren()?.count == 1)
+        #expect(!performed)
+    }
+
+    @Test
     func exposesThePreparedShortcutInTheInitialAccessibilityValue() throws {
         let view = AlternativeMenuView(header: nil)
         let item = AlternativeMenuItem.action("Shortcut", keyEquivalent: "[") { _ in }

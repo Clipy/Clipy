@@ -32,8 +32,17 @@ final class AlternativeMenuAccessibilityView: NSView {
     override func accessibilityTitle() -> String? { NSAccessibility.Role.menu.description(with: nil) }
     override func accessibilityChildren() -> [Any]? { elements.compactMap { $0 } }
 
+    override func accessibilityFrame() -> NSRect {
+        guard let menuView, !menuView.hasHeader, let window = menuView.window else {
+            return super.accessibilityFrame()
+        }
+        return window.convertToScreen(menuView.convert(menuView.bounds, to: nil))
+    }
+
+    // NSMenu includes scrolled-out items so assistive technologies can
+    // select them and have the menu reveal them without activating them.
     override func accessibilityVisibleChildren() -> [Any]? {
-        elements.compactMap { $0 }.filter { !$0.accessibilityFrame().isEmpty }
+        accessibilityChildren()
     }
 
     override func accessibilitySelectedChildren() -> [Any]? {
@@ -49,7 +58,7 @@ final class AlternativeMenuAccessibilityView: NSView {
         }
         let row = MainActor.assumeIsolated { () -> Row? in
             guard let menuView, let window = menuView.window,
-                let index = menuView.rowIndex(at: window.convertPoint(fromScreen: point)),
+                let index = menuView.accessibilityRowIndex(at: window.convertPoint(fromScreen: point)),
                 elements.indices.contains(index)
             else {
                 return nil
@@ -100,7 +109,7 @@ final class AlternativeMenuAccessibilityView: NSView {
         }
 
         override func accessibilityFrame() -> NSRect {
-            withCurrentMenu(.zero) { $0.menuView?.rowScreenFrame($1) ?? .zero }
+            withCurrentMenu(.zero) { $0.menuView?.rowScreenFrame($1, clippedToViewport: false) ?? .zero }
         }
 
         override func isAccessibilitySelected() -> Bool {

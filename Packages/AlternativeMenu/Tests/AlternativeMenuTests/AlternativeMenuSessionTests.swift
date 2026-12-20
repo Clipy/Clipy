@@ -497,7 +497,7 @@ private extension AlternativeMenuSessionTests {
         _ = NSApplication.shared
         let screen = try #require(NSScreen.main)
         let root = AlternativeMenuPanel()
-        let session = AlternativeMenuSession(root: root)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
         session.present(
             at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY),
             highlightsFirstItem: highlightsFirstItem,

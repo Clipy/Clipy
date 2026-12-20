@@ -121,23 +121,40 @@ final class AlternativeMenuView: NSView {
         return state.rowIndex(atOffset: offset + position, before: offset + viewportHeight - availability.bottomInset)
     }
 
-    func rowScreenFrame(_ index: Int) -> NSRect? {
-        guard let window, state.rows.indices.contains(index) else {
+    // When the down arrow fills the entire panel, NSMenu still reports
+    // the clipped row relative to the full height of the arrow.
+    private var accessibilityRowOffset: CGFloat {
+        state.offset + max(0, scrollAvailability.bottomInset - bounds.height)
+    }
+
+    /// NSMenu hit-tests full accessibility frames, including scrolled-out rows.
+    func accessibilityRowIndex(at windowPoint: NSPoint) -> Int? {
+        let point = convert(windowPoint, from: nil)
+        guard (bounds.minX..<bounds.maxX).contains(point.x), !isInHeader(at: windowPoint) else {
             return nil
         }
+        // Screen rectangles include their bottom edge, which ends a row in this flipped view.
+        let offset = accessibilityRowOffset + point.y - viewportTopInset
+        return state.rowIndex(atOffset: offset.nextDown)
+    }
+
+    /// Tooltips anchor to the visible part of a row. AppKit
+    /// reports its entire frame to accessibility, including offscreen portions.
+    func rowScreenFrame(_ index: Int, clippedToViewport: Bool = true) -> NSRect? {
+        guard let window, state.rows.indices.contains(index) else { return nil }
         let verticalRange = state.rows[index].verticalRange
-        let availability = scrollAvailability
-        let top = max(verticalRange.lowerBound - state.offset, availability.topInset)
-        let bottom = min(verticalRange.upperBound - state.offset, viewportHeight - availability.bottomInset)
-        guard bottom > top else {
-            return nil
+        let offset = clippedToViewport ? state.offset : accessibilityRowOffset
+        var top = verticalRange.lowerBound - offset
+        var bottom = verticalRange.upperBound - offset
+        if clippedToViewport {
+            let availability = scrollAvailability
+            top = max(top, availability.topInset)
+            bottom = min(bottom, viewportHeight - availability.bottomInset)
         }
-        let rect = NSRect(
-            x: AlternativeMenuStyle.current.padding,
-            y: viewportTopInset + top,
-            width: bounds.width - AlternativeMenuStyle.current.padding * 2,
-            height: bottom - top
-        )
+        guard bottom > top else { return nil }
+        // NSMenu insets the highlight, but the row and its accessibility
+        // frame extend all the way to the window's left and right edges.
+        let rect = NSRect(x: bounds.minX, y: viewportTopInset + top, width: bounds.width, height: bottom - top)
         return window.convertToScreen(convert(rect, to: nil))
     }
 

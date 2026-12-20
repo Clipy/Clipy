@@ -48,6 +48,7 @@ public final class AlternativeMenuSession {
     private let typingSelection = AlternativeMenuTypingSelection()
     private let passesScrollWheelToHeader: Bool
     private let shouldHandleMenuKey: ((NSEvent) -> Bool)?
+    private let mouseLocation: () -> NSPoint
     private let onDismiss: (() -> Void)?
     private var submenus: [Submenu] = []
     /// Keep one hidden submenu window for the next sibling while this presentation is open.
@@ -102,12 +103,14 @@ public final class AlternativeMenuSession {
         root: AlternativeMenuPanel,
         passesScrollWheelToHeader: Bool = true,
         shouldHandleMenuKey: ((NSEvent) -> Bool)? = nil,
+        mouseLocation: @escaping () -> NSPoint = { NSEvent.mouseLocation },
         onDismiss: (() -> Void)? = nil
     ) {
         self.root = root
         self.activePanel = root
         self.passesScrollWheelToHeader = passesScrollWheelToHeader
         self.shouldHandleMenuKey = shouldHandleMenuKey
+        self.mouseLocation = mouseLocation
         self.onDismiss = onDismiss
         configureRoot()
     }
@@ -164,7 +167,7 @@ public final class AlternativeMenuSession {
             configureRoot()
         }
         isPresented = true
-        lastPointer = NSEvent.mouseLocation
+        lastPointer = mouseLocation()
         keyEquivalentMatcher.updateItems(menu.items)
         root.setItems(menu.items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: [$0]) }
         root.open(at: point, anchorsToFirstItem: anchorsToFirstItem)
