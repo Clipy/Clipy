@@ -32,8 +32,10 @@ final class AlternativeMenuView: NSView {
     var preferredWidth: CGFloat {
         max(minimumWidth, state.contentWidth + AlternativeMenuStyle.current.padding * 2)
     }
-    var preferredHeight: CGFloat {
-        viewportTopInset + state.contentHeight
+    var preferredHeight: CGFloat { viewportTopInset + state.contentHeight }
+    var firstRowHeight: CGFloat {
+        // NSMenu uses the standard row height for a hidden leading separator.
+        max(state.rows.first?.rowHeight ?? 0, AlternativeMenuStyle.current.minimumRowHeight)
     }
 
     nonisolated override var isFlipped: Bool { true }

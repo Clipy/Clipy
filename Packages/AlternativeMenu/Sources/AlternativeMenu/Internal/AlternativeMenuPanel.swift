@@ -288,9 +288,7 @@ final class AlternativeMenuPanel: NSPanel {
 
 private extension AlternativeMenuPanel {
     func clippedBottomPadding(in bounds: NSRect) -> CGFloat {
-        guard acceptsKeyboard, !menuView.hasHeader, items.first?.isSeparator != true else {
-            return 0
-        }
+        guard acceptsKeyboard, !menuView.hasHeader, items.first?.isSeparator != true else { return 0 }
         let padding = AlternativeMenuStyle.current.padding
         // Constraining the proposed top edge clips trailing padding, not the menu's rows.
         return min(padding, max(0, anchorY + padding - bounds.maxY))
@@ -318,9 +316,10 @@ private extension AlternativeMenuPanel {
         let previousFrame = frame
         let minimumBottom = bounds.minY + (anchorY <= screen.visibleFrame.minY ? AlternativeMenuStyle.current.padding : 0)
         let anchorBottom = min(max(anchorY, minimumBottom), bounds.maxY)
+        let leadingSeparator = items.first?.isSeparator == true
         let leadingEdge: CGFloat
         let preferredWidth: CGFloat
-        let top: CGFloat
+        var top: CGFloat
         var bottom: CGFloat
         if let point {
             opensAbove = false
@@ -331,7 +330,7 @@ private extension AlternativeMenuPanel {
                 topPadding = menuView.viewportTopInset
             } else {
                 // NSMenu anchors its outer top edge at the point when the first item is a hidden separator.
-                topPadding = !menuView.hasHeader && items.first?.isSeparator == true ? 0 : AlternativeMenuStyle.current.padding
+                topPadding = !menuView.hasHeader && leadingSeparator ? 0 : AlternativeMenuStyle.current.padding
             }
             top = min(max(point.y + topPadding, bounds.minY), bounds.maxY)
             bottom = anchorBottom
@@ -344,24 +343,45 @@ private extension AlternativeMenuPanel {
 
         let preferredHeight = ceil(menuView.preferredHeight)
         let spaceBelow = top - bounds.minY
-        // Prefer below when the content fits or at least four rows can be seen.
-        if !opensAbove, spaceBelow < min(preferredHeight, menuView.viewportTopInset + AlternativeMenuStyle.current.minimumRowHeight * 4),
-            bounds.maxY - anchorBottom > spaceBelow {
+        let spaceAbove = bounds.maxY - anchorBottom
+        let style = AlternativeMenuStyle.current
+        let first = menuView.firstRowHeight
+        // NSMenu uses the first row as its unit, even with mixed image heights.
+        let fourRows = menuView.hasHeader ? menuView.viewportTopInset + style.minimumRowHeight * 4 : first * 4
+        if !opensAbove, spaceBelow < min(preferredHeight, fourRows), spaceAbove > spaceBelow {
             opensAbove = true
             bottom = anchorBottom
         }
+        if let point, !menuView.hasHeader, point.y - bounds.minY < first + style.padding {
+            // NSMenu places short menus two rows above the lower inset,
+            // omitting the top padding for a hidden leading separator.
+            let twoRows = first * 2 + style.padding * (leadingSeparator ? 1 : 2)
+            if preferredHeight <= twoRows {
+                let proposedBottom = bounds.minY + twoRows - preferredHeight
+                // A screen-sized preview can be clipped on either side.
+                // Choose the side that leaves more of the menu visible.
+                if bounds.maxY - proposedBottom >= point.y - bounds.minY {
+                    opensAbove = true
+                    bottom = proposedBottom
+                } else if point.y >= bounds.minY {
+                    opensAbove = false
+                    top = min(point.y, bounds.maxY)
+                }
+            } else if twoRows > bounds.height {
+                opensAbove = true
+                bottom = bounds.minY
+            }
+        }
         // Keep the edge nearest the pointer fixed as the menu items change.
-        let availableHeight = opensAbove ? bounds.maxY - bottom : spaceBelow
-        let height = min(preferredHeight - clippedBottomPadding(in: bounds), availableHeight)
-        let width = fittedWidth(
-            preferredWidth,
-            screenWidth: screen.frame.width,
-            availableWidth: bounds.width
-        )
+        let availableHeight = opensAbove ? bounds.maxY - bottom : top - bounds.minY
+        // Even a clipped preview retains both menu insets. NSMenu keeps
+        // the top edge fixed when less than that much space is available.
+        let height = min(preferredHeight - clippedBottomPadding(in: bounds), max(availableHeight, 2 * style.padding))
+        let width = fittedWidth(preferredWidth, screenWidth: screen.frame.width, availableWidth: bounds.width)
         let originX = isRightToLeft ? leadingEdge - width : leadingEdge
         let newFrame = NSRect(
             x: min(max(originX, bounds.minX), bounds.maxX - width),
-            y: opensAbove ? bottom : top - height,
+            y: opensAbove ? min(bottom, bounds.maxY - height) : top - height,
             width: width,
             height: height
         )

@@ -87,18 +87,95 @@ struct AlternativeMenuPanelTests {
         let inset = AlternativeMenuStyle.current.screenEdgeInset
         let padding = offset <= 0 ? AlternativeMenuStyle.current.padding : 0
         let expectedBottom = screen.visibleFrame.minY + max(offset, inset + padding)
-        panel.setItems([.action("First") { _ in }], highlightsFirstItem: false)
+        let items = Array(repeating: AlternativeMenuItem.action("First") { _ in }, count: hasHeader ? 1 : 3)
+        panel.setItems(items, highlightsFirstItem: false)
 
         panel.open(at: NSPoint(x: screen.frame.midX, y: screen.visibleFrame.minY + offset))
 
         #expect(panel.frame.minY == expectedBottom)
-        panel.updateItems([.action("First") { _ in }, .action("Last") { _ in }], highlightsFirstItem: false)
+        panel.updateItems(items + [.action("Last") { _ in }], highlightsFirstItem: false)
         #expect(panel.frame.minY == expectedBottom)
 
         panel.dismiss()
-        panel.setItems([.action("First") { _ in }], highlightsFirstItem: false)
+        panel.setItems(items, highlightsFirstItem: false)
         panel.open(at: NSPoint(x: screen.frame.midX, y: screen.visibleFrame.minY + inset))
         #expect(panel.frame.minY == screen.visibleFrame.minY + inset)
+    }
+
+    @Test(arguments: [1, 2, 3], [false, true])
+    func shortMenusReserveTwoRowsWhenTheFirstCannotFitBelowTheAnchor(count: Int, leadingSeparator: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let bottom = screen.visibleFrame.minY + style.screenEdgeInset
+        let anchor = NSPoint(x: screen.frame.midX, y: bottom + 8)
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        if leadingSeparator {
+            items.insert(.separator, at: 0)
+        }
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: anchor)
+
+        if count == 1 || (count == 2 && !leadingSeparator) {
+            let topPadding = leadingSeparator ? 0 : style.padding
+            #expect(panel.frame.maxY == bottom + style.minimumRowHeight * 2 + style.padding + topPadding)
+        } else {
+            #expect(panel.frame.minY == anchor.y)
+        }
+        #expect(panel.frame.height == panel.menuView.preferredHeight)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func openingDirectionUsesFourTimesTheFirstRowHeight(belowThreshold: Bool, leadingSeparator: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let image = NSImage(size: NSSize(width: 32, height: 46))
+        let first = AlternativeMenuItem.action("Preview", image: image) { _ in }
+        var items = [first] + Array(repeating: .action("Row") { _ in }, count: 10)
+        if leadingSeparator {
+            items.insert(.separator, at: 0)
+        }
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems(items, highlightsFirstItem: false)
+        let rowHeight = leadingSeparator ? style.minimumRowHeight : AlternativeMenuRowData(item: first, verticalOffset: 0).rowHeight
+        let topPadding = leadingSeparator ? 0 : style.padding
+        let boundary = screen.visibleFrame.minY + style.screenEdgeInset + rowHeight * 4 - topPadding
+        let anchor = NSPoint(x: screen.frame.midX, y: boundary - (belowThreshold ? 1 : 0))
+        panel.open(at: anchor)
+        if belowThreshold {
+            #expect(panel.frame.minY == anchor.y)
+        } else {
+            #expect(panel.frame.maxY == anchor.y + topPadding)
+        }
+    }
+
+    @Test(arguments: [CGFloat(0), 3, 6, 7, 10, 15, 24], [false, true])
+    func screenSizedPreviewRetainsBothInsetsNearTheBottom(gap: CGFloat, oversized: Bool) throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let style = AlternativeMenuStyle.current
+        let top = screen.frame.maxY - style.screenEdgeInset
+        let bottom = screen.visibleFrame.minY + style.screenEdgeInset
+        let rowHeight = top - bottom + (oversized ? style.minimumRowHeight : -6)
+        let image = NSImage(size: NSSize(width: 28, height: rowHeight - style.rowContentVerticalPadding))
+        let panel = AlternativeMenuPanel()
+        defer { panel.dismiss() }
+        panel.setItems([.action("Preview", image: image) { _ in }], highlightsFirstItem: false)
+        panel.open(at: NSPoint(x: screen.frame.midX, y: bottom + gap))
+
+        let opensAbove = !oversized && gap <= 6
+        let expectedHeight = max(2 * style.padding, opensAbove ? 6 : gap)
+        #expect(panel.frame.maxY == (opensAbove ? top : bottom + gap))
+        #expect(panel.frame.height == expectedHeight)
+        let row = try #require(panel.menuView.rowScreenFrame(0, clippedToViewport: false))
+        #expect(row.maxY == panel.frame.minY + max(expectedHeight, style.minimumRowHeight) - style.padding)
+        #expect(panel.menuView.rowScreenFrame(0) == nil)
+        let point = panel.convertPoint(fromScreen: NSPoint(x: row.midX, y: row.maxY - 1))
+        #expect(panel.menuView.accessibilityRowIndex(at: point) == 0)
     }
 
     @Test(arguments: [false, true], [false, true])
