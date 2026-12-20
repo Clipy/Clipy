@@ -41,14 +41,22 @@ struct AlternativeMenuRoot: View {
             // Keep exact positions for every row, including large images.
             // Lazy height estimates can select a different row than the one hit.
             VStack(spacing: 0) {
-                ForEach(Array(state.rows.enumerated()), id: \.offset) { index, row in
+                // Capture the rows and their columns together so an item
+                // replacement cannot mix indices from different layouts.
+                let rows = state.rows
+                let iconWidths = state.iconWidths
+                let trailingColumnWidth = state.trailingColumnWidth
+                let keyColumnWidth = state.keyColumnWidth
+                let modifierColumnWidth = state.modifierColumnWidth
+                let emphasizedIndex = state.isSelectionEmphasized ? state.highlightedRowIndex : nil
+                ForEach(rows.indices, id: \.self) { index in
                     AlternativeMenuRow(
-                        row: row,
-                        isEmphasized: state.highlightedRowIndex == index && state.isSelectionEmphasized,
-                        iconWidth: state.iconWidths[index],
-                        trailingColumnWidth: state.trailingColumnWidth,
-                        keyColumnWidth: state.keyColumnWidth,
-                        modifierColumnWidth: state.modifierColumnWidth
+                        row: rows[index],
+                        isEmphasized: emphasizedIndex == index,
+                        iconWidth: iconWidths[index],
+                        trailingColumnWidth: trailingColumnWidth,
+                        keyColumnWidth: keyColumnWidth,
+                        modifierColumnWidth: modifierColumnWidth
                     )
                 }
             }
