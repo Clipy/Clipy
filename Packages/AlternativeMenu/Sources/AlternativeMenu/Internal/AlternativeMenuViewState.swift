@@ -34,8 +34,8 @@ final class AlternativeMenuViewState {
     var hidesSelection = false
     // A wheel adjustment can change the up arrow without moving the rows.
     @ObservationIgnored var wheelArrowAdjustment: CGFloat = 0
-    var upArrowOverride: Bool?
-    var downArrowThreshold: CGFloat?
+    @ObservationIgnored var upArrowOverride: Bool?
+    @ObservationIgnored var downArrowThreshold: CGFloat?
     var scrollAvailability = AlternativeMenuScrollAvailability(offset: 0, contentHeight: 0, viewportHeight: 0, topPadding: 0)
     @ObservationIgnored
     weak var scrollView: NSScrollView?

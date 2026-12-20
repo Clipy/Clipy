@@ -16,8 +16,6 @@ struct AlternativeMenuRoot: View {
     @Environment(\.colorScheme)
     private var colorScheme
 
-    private let menuItemsCoordinateSpace = "AlternativeMenuRoot.menuItems"
-
     var body: some View {
         VStack(spacing: 0) {
             if let header {
@@ -33,19 +31,13 @@ struct AlternativeMenuRoot: View {
             } else {
                 Color.clear.frame(height: AlternativeMenuStyle.current.padding)
             }
-            GeometryReader { geometry in
-                menuItems(viewportHeight: geometry.size.height)
-            }
+            menuItems
         }
         .alternativeMenuBackground(cornerRadius: AlternativeMenuStyle.current.cornerRadius)
     }
 
-    private func menuItems(viewportHeight: CGFloat) -> some View {
-        let contentHeight = state.contentHeight
-        let topPadding = header == nil ? AlternativeMenuStyle.current.padding : 0
-        let upArrowOverride = state.upArrowOverride
-        let downArrowThreshold = state.downArrowThreshold
-        return ScrollView(showsIndicators: false) {
+    private var menuItems: some View {
+        ScrollView(showsIndicators: false) {
             // Keep exact positions for every row, including large images.
             // Lazy height estimates can select a different row than the one hit.
             VStack(spacing: 0) {
@@ -87,22 +79,7 @@ struct AlternativeMenuRoot: View {
                 scrollView?.setAccessibilityElement(false)
                 state.scrollView = scrollView
             }
-            .onGeometryChange(for: AlternativeMenuScrollAvailability.self) { geometry in
-                // The wheel correction can move rows into the top padding.
-                // Use the same signed offset as row hit testing.
-                AlternativeMenuScrollAvailability(
-                    offset: -geometry.frame(in: .named(menuItemsCoordinateSpace)).minY,
-                    contentHeight: contentHeight,
-                    viewportHeight: viewportHeight,
-                    topPadding: topPadding,
-                    upArrowOverride: upArrowOverride,
-                    downArrowThreshold: downArrowThreshold
-                )
-            } action: {
-                state.scrollAvailability = $0
-            }
         }
-        .coordinateSpace(name: menuItemsCoordinateSpace)
         .mask {
             Rectangle()
                 .padding(.top, state.scrollAvailability.topInset)

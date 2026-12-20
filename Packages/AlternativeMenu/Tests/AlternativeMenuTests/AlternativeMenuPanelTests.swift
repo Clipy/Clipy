@@ -1129,6 +1129,32 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         }
     }
 
+    @Test(arguments: [false, true])
+    func jumpingBetweenEdgesInOneEventKeepsTheLastRowVisible(hasHeader: Bool) throws {
+        let screen = try MenuTestScreen()
+        let header = hasHeader ? AlternativeMenuHeader(height: 36, minimumWidth: 240) { EmptyView() } : nil
+        let panel = AlternativeMenuPanel(header: header)
+        defer { panel.dismiss() }
+        let last = 2 * screen.rowsPerScreen
+        let items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: last + 1)
+        panel.setItems(items, highlightsFirstItem: false)
+        panel.open(at: screen.anchor())
+        let state = try viewState(of: panel)
+
+        // End, Home and End can all arrive before SwiftUI draws the next frame.
+        for bottom in [true, false, true] {
+            panel.moveToEdge(bottom: bottom)
+        }
+        panel.menuView.layoutSubtreeIfNeeded()
+
+        let point = NSPoint(x: panel.frame.midX, y: panel.frame.minY + AlternativeMenuStyle.current.minimumRowHeight / 2)
+        #expect(panel.selection == last)
+        #expect(panel.rowIndex(at: point) == last)
+        #expect(state.scrollAvailability.canScrollUp)
+        #expect(!state.scrollAvailability.canScrollDown)
+        #expect(state.scrollAvailability.bottomInset == 0)
+    }
+
     @Test
     func downArrowMatchesHitTestingAtANegativeScrollOffset() throws {
         let screen = try MenuTestScreen()
@@ -1142,7 +1168,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         let panel = screen.openPanel(items)
         defer { panel.dismiss() }
         let view = panel.menuView
-        let state = try #require(Mirror(reflecting: view).descendant("state") as? AlternativeMenuViewState)
+        let state = try viewState(of: panel)
         try #require(view.scrollWheel(by: line))
         view.layoutSubtreeIfNeeded()
         try #require(view.scrollWheel(by: -line))
@@ -1260,7 +1286,7 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
         panel.setItems(items, highlightsFirstItem: false)
         panel.open(at: point)
         let initialFrame = panel.frame
-        let state = try #require(Mirror(reflecting: panel.menuView).descendant("state") as? AlternativeMenuViewState)
+        let state = try viewState(of: panel)
         _ = try #require(state.scrollView)
         let grow = try #require(panel.menuView.growMenuHeightBy)
 
@@ -1307,6 +1333,11 @@ struct AlternativeMenuPanelTests { // swiftlint:disable:this type_body_length
             #expect(!panel.menuView.hidesSelection)
             #expect(panel.selection == 0)
         }
+    }
+
+    private func viewState(of panel: AlternativeMenuPanel) throws -> AlternativeMenuViewState {
+        let hostingView = panel.menuView.subviews.compactMap { $0 as? NSHostingView<AlternativeMenuRoot> }.first
+        return try #require(hostingView).rootView.state
     }
 
     private func makeItems(menuHeight: CGFloat, imageWidth: CGFloat) -> [AlternativeMenuItem] {

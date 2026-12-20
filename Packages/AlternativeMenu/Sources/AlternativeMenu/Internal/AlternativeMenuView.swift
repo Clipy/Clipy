@@ -81,6 +81,7 @@ final class AlternativeMenuView: NSView {
 
     func layoutAndRevealSelection(opensAbove: Bool = false) {
         layoutSubtreeIfNeeded()
+        state.scrollAvailability = scrollAvailability
         openingTop = window?.frame.maxY ?? 0
         // Above the anchor, NSMenu shows the last row in full if its
         // clipped portion is too small to trigger a down arrow.
@@ -189,6 +190,7 @@ extension AlternativeMenuView {
         // Hover scrolling continues through the footer, even when the last row already fits.
         if moved, direction > 0 {
             state.downArrowThreshold = -style.padding
+            state.scrollAvailability = scrollAvailability
         }
         let point = window.convertPoint(fromScreen: pointer)
         let growth = window.frame.maxY - top
@@ -275,6 +277,7 @@ extension AlternativeMenuView {
             // When both positions have an up arrow it also counts that space.
             let arrow = hadUpArrow && state.offset > 0 ? style.minimumRowHeight : adjustment
             state.downArrowThreshold = style.padding + arrow
+            state.scrollAvailability = scrollAvailability
         }
         return moved
     }
@@ -405,6 +408,9 @@ extension AlternativeMenuView {
     @discardableResult
     private func scrollMenuItems(to offset: CGFloat, fromWheel: Bool = false, allowingGrowth: Bool = true) -> Bool {
         guard let scrollView = state.scrollView, let document = scrollView.documentView else { return false }
+        // SwiftUI can discard a repeated geometry value during End–Home–End.
+        // Draw the arrows and mask from the same final bounds used for hit testing.
+        defer { state.scrollAvailability = scrollAvailability }
         let clip = scrollView.contentView
         let availability = scrollAvailability
         let start = state.offset
