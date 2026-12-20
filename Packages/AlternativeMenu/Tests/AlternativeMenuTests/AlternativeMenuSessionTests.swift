@@ -77,6 +77,149 @@ struct AlternativeMenuSessionTests {
         #expect(root.menuView.expandedRow == nil)
     }
 
+    @Test(arguments: [false, true])
+    func pressingUnavailableRowsRevealsThemAndDismissesOnlyForLeaves(header: Bool) async throws {
+        let count = try MenuTestScreen().rowsPerScreen * 2
+        var performed = false
+        let action = AlternativeMenuItem.action("Row") { _ in performed = true }
+        let leaf: AlternativeMenuItem = header ? .sectionHeader("Results") : .action("Disabled", isEnabled: false) { _ in performed = true }
+        let parent = AlternativeMenuItem.submenu("Parent", menu: .init(items: [action]), isEnabled: false)
+        let (session, root) = try presentMenu([leaf] + Array(repeating: action, count: count) + [parent])
+        defer { session.dismiss() }
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        let press = #selector(NSAccessibilityElement.accessibilityPerformPress)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.menuView.rowScreenFrame(count + 1) == nil)
+        let last = try #require(rows.last)
+        #expect(last.isAccessibilitySelectorAllowed(press))
+        #expect(!last.accessibilityPerformPress())
+        #expect(root.menuView.rowScreenFrame(count + 1) != nil)
+        #expect(root.selection == 1)
+        #expect(visibleSubmenu(of: root) == nil)
+        #expect(session.isVisible)
+
+        #expect(rows[0].isAccessibilitySelectorAllowed(press))
+        #expect(!rows[0].accessibilityPerformPress())
+        #expect(root.menuView.rowScreenFrame(0) != nil)
+        try await waitForDismissal(session)
+        #expect(!performed)
+    }
+
+    @Test
+    func selectingASectionHeaderThroughTheMenuKeepsTheActiveSubmenu() throws {
+        let childItems: [AlternativeMenuItem] = [.action("One") { _ in }, .action("Two") { _ in }]
+        let (session, root) = try presentMenu([
+            .submenu("Parent", menu: .init(items: childItems)),
+            .action("Next") { _ in },
+            .sectionHeader("Results"),
+            .action("Result") { _ in }
+        ])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendSubmenuArrow(opening: true, to: root)
+        let child = try #require(visibleSubmenu(of: root))
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        menu.setAccessibilitySelectedChildren([rows[2]])
+        #expect(root.selection == 0)
+        #expect(child.isVisible)
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(child.selection == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func selectingASectionHeaderDirectlyRevealsItAndClosesTheChild(down: Bool) throws {
+        let count = try MenuTestScreen().rowsPerScreen * 2
+        let parent = down ? 0 : count - 1
+        let header = down ? count - 1 : 0
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        items[parent] = .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+        items[header] = .sectionHeader("Results")
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        try sendVerticalArrow(down: down, to: root)
+        try sendSubmenuArrow(opening: true, to: root)
+        let child = try #require(visibleSubmenu(of: root))
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        try #require(root.menuView.rowScreenFrame(header) == nil)
+
+        rows[header].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(header) == rows[header].accessibilityFrame())
+        #expect(root.selection == parent)
+        #expect(!child.isVisible)
+        try sendVerticalArrow(down: down, to: root)
+        #expect(root.selection == parent + (down ? 1 : -1))
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func revealingADisabledRowPreservesKeyboardNavigation(down: Bool, replacesSelection: Bool) throws {
+        let count = try MenuTestScreen().rowsPerScreen * 3
+        let disabled = down ? count - 1 : 0
+        let (session, root) = try presentMenu((0..<count).map { index in
+            .action("Row", isEnabled: index != disabled) { _ in }
+        })
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        let first = down ? 0 : count - 1
+        let next = down ? 1 : count - 2
+        try sendVerticalArrow(down: down, to: root)
+        try #require(root.selection == first)
+        if replacesSelection {
+            menu.setAccessibilitySelectedChildren([rows[next]])
+        }
+        rows[disabled].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(disabled) != nil)
+        #expect(root.selection == (replacesSelection ? nil : first))
+        try sendVerticalArrow(down: down, to: root)
+        #expect(root.selection == (replacesSelection ? first : next))
+    }
+
+    enum ReselectionScroll: CaseIterable {
+        case none, partial, awayAndBack
+    }
+
+    @Test(arguments: [0, 2, 3], ReselectionScroll.allCases)
+    func accessibilityReselectionRemembersKeyboardRowsOnTheCurrentPage(index: Int, scroll: ReselectionScroll) throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let count = 2 * screen.rowsPerScreen
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        items.append(.action("Disabled", isEnabled: false) { _ in })
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+
+        menu.setAccessibilitySelectedChildren([rows[0]])
+        root.moveSelection(by: 1)
+        root.moveSelection(by: 1)
+        try #require(root.selection == 2)
+        let keepsSelection: Bool
+        switch scroll {
+        case .none:
+            keepsSelection = index <= 2
+        case .partial:
+            // The first row scrolls away but the third stays in the window.
+            rows[Int(screen.availableHeight / style.minimumRowHeight)].setAccessibilitySelected(true)
+            try #require(root.menuView.rowScreenFrame(0) == nil)
+            keepsSelection = index == 2
+        case .awayAndBack:
+            root.moveToEdge(bottom: true)
+            try #require(root.menuView.rowScreenFrame(0) == nil)
+            root.moveToEdge(bottom: false)
+            keepsSelection = false
+        }
+        menu.setAccessibilitySelectedChildren([rows[4]])
+        menu.setAccessibilitySelectedChildren([rows[index]])
+        try #require(root.selection == index)
+        rows[count].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(count) != nil)
+        #expect(root.selection == (keepsSelection ? index : nil))
+        root.moveSelection(by: 1)
+        #expect(root.selection == (keepsSelection ? index + 1 : 0))
+    }
+
     @Test
     func quickClicksOpenOnlyTheLastHoveredSubmenu() async throws {
         let items: [AlternativeMenuItem] = ["First", "Second", "Third"].map { title in
@@ -369,6 +512,90 @@ extension AlternativeMenuSessionTests {
         #expect(root.selection == target)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func scrollingPastDisabledItemsRequiresAnInitiallyVisibleAccessibilitySelection(down: Bool, revealsRow: Bool) throws {
+        let screen = try MenuTestScreen()
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let enabledCount = screen.rowsPerScreen + 20
+        let disabledCount = 10
+        let count = enabledCount + disabledCount
+        let target = down ? enabledCount - 1 : disabledCount
+        let (session, root) = try presentMenu((0..<count).map { index in
+            .action("Row", isEnabled: down ? index <= target : index >= target) { _ in }
+        })
+        defer { session.dismiss() }
+        if !down { root.moveToEdge(bottom: true) }
+        let menu = root.menuView.menuAccessibilityView
+        let row = try #require(menu.accessibilityChildren()?[target] as? NSAccessibilityElement)
+        if revealsRow {
+            row.setAccessibilitySelected(true)
+        } else {
+            menu.setAccessibilitySelectedChildren([row])
+        }
+        try #require(root.selection == target)
+        try #require((root.menuView.rowScreenFrame(target) != nil) == revealsRow)
+
+        root.moveSelection(by: down ? 1 : -1)
+        #expect(root.menuView.rowScreenFrame(down ? count - 1 : 0)?.height == line)
+        #expect(root.menuView.rowScreenFrame(target)?.height == line)
+        #expect(root.selection == (revealsRow ? target : nil))
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func downAtTheLastPageKeepsOnlyANearbyAccessibilitySelection(hasHeader: Bool, nearby: Bool) async throws {
+        let screen = try MenuTestScreen()
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        let height = hasHeader ? 7 * line : 0
+        let header = hasHeader ? AlternativeMenuHeader(height: height, minimumWidth: 240) { EmptyView() } : nil
+        let root = AlternativeMenuPanel(header: header)
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
+        defer { session.dismiss() }
+        let target = screen.rowsPerScreen + 20
+        let trailing = Int((screen.availableHeight - height - style.padding) / line) + (nearby ? 1 : 6)
+        var performed: Int?
+        let items = (0...target + trailing).map { index in
+            AlternativeMenuItem.action("Row", isEnabled: index <= target) { _ in performed = index }
+        }
+        let anchor = NSPoint(x: screen.midX, y: screen.top - (hasHeader ? 0 : style.padding))
+        session.present(at: anchor, menu: .init(items: items))
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        rows[target + trailing].setAccessibilitySelected(true)
+        menu.setAccessibilitySelectedChildren([rows[target]])
+        try #require(root.selection == target)
+        let frame = try #require(root.menuView.rowScreenFrame(target, clippedToViewport: false))
+        let distance = frame.minY - (root.frame.maxY - height)
+        try #require(distance >= 0 && (distance <= line) == nearby)
+
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == (nearby ? target : nil))
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == (nearby ? target : 0))
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == (nearby ? target : 0))
+    }
+
+    @Test
+    func movingPastAnOffscreenAccessibilitySelectionAtTheTopClearsIt() throws {
+        let first = try MenuTestScreen().rowsPerScreen + 1
+        let (session, root) = try presentMenu((0..<(first + 2)).map { index in
+            .action("Row", isEnabled: index >= first) { _ in }
+        })
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let row = try #require(menu.accessibilityChildren()?[first] as? NSAccessibilityElement)
+        menu.setAccessibilitySelectedChildren([row])
+        try #require(root.selection == first)
+        try #require(root.menuView.rowScreenFrame(first) == nil)
+
+        try sendKey(.upArrow, code: 126, to: root)
+        #expect(root.selection == nil)
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == first)
+    }
+
     @Test(arguments: [false, true])
     func loopingRequiresAFreshPressAfterScrollingPastDisabledRows(down: Bool) throws {
         let page = try MenuTestScreen().rowsPerScreen + 1
@@ -650,6 +877,39 @@ extension AlternativeMenuSessionTests {
         #expect(root.firstResponder === editor)
     }
 
+    @Test
+    func updatesWhileScrolledKeepTheEditorAndReplaceTheAccessibilityRows() throws {
+        let editor = NSTextView()
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: nil)
+        defer { session.dismiss() }
+        editor.string = "Search"
+        let selection = NSRange(location: 2, length: 3)
+        editor.setSelectedRange(selection)
+        let items = (0..<500).map { index in AlternativeMenuItem.action("Row \(index)") { _ in } }
+        session.updateItems(items)
+        root.moveToEdge(bottom: true)
+        let accessibility = root.menuView.menuAccessibilityView
+        let oldRow = try #require(accessibility.accessibilitySelectedChildren()?.first as? NSAccessibilityElement)
+        try #require(oldRow.accessibilityTitle() == "Row 499")
+        try #require(!oldRow.accessibilityFrame().isEmpty)
+
+        for count in [0, 1, items.count, 0] {
+            session.updateItems(Array(items.prefix(count)), highlightsFirstItem: true)
+            #expect(session.isVisible)
+            #expect(root.firstResponder === editor)
+            #expect(editor.selectedRange() == selection)
+            #expect(root.selection == (count == 0 ? nil : 0))
+            #expect(accessibility.accessibilityChildren()?.count == count)
+            #expect(oldRow.accessibilityFrame().isEmpty)
+            #expect(!oldRow.accessibilityPerformPress())
+            if count > 0 {
+                let frame = try #require(root.menuView.rowScreenFrame(0))
+                #expect(frame.maxY == root.frame.maxY - root.menuView.viewportTopInset)
+                #expect(root.rowIndex(at: NSPoint(x: frame.midX, y: frame.midY)) == 0)
+            }
+        }
+    }
+
     private func presentWithFocusedHeader(
         _ editor: NSTextView,
         highlightsFirstItem: Bool,
@@ -770,6 +1030,14 @@ private extension AlternativeMenuSessionTests {
             keyCode: code
         ))
         NSApp.sendEvent(event)
+    }
+
+    func waitForDismissal(_ session: AlternativeMenuSession) async throws {
+        let deadline = ContinuousClock.now + .seconds(2)
+        while session.isVisible, .now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(!session.isVisible)
     }
 
     func waitForSubmenu(at row: Int, in panel: AlternativeMenuPanel) async throws {

@@ -18,6 +18,7 @@ final class AlternativeMenuView: NSView {
     let viewportTopInset: CGFloat
 
     var onActivateRow: ((Int) -> Void)?
+    var onSelectRow: ((_ index: Int?, _ scroll: Bool) -> Void)?
     var onCancelMenu: (() -> Void)?
     var growMenuHeightBy: ((CGFloat) -> CGFloat)?
     var selection: Int? { state.selection }
@@ -224,7 +225,7 @@ extension AlternativeMenuView {
         let tolerance = state.offset == maximumScrollOffset ? style.padding : 0
         // An oversized row reveals its clipped leading edge first.
         if verticalRange.lowerBound < top - tolerance {
-            let inset = max(availability.topInset, adjustment - (hasHeader ? 0 : viewportTopInset))
+            let inset = max(availability.topInset, adjustment - topPadding)
             moved = scrollMenuItems(to: verticalRange.lowerBound - inset)
         } else if verticalRange.upperBound > bottom {
             let distance = verticalRange.upperBound - bottom
@@ -305,6 +306,10 @@ extension AlternativeMenuView {
         let row = state.rows[selection].verticalRange
         let (top, bottom) = visibleRowBounds(for: scrollAvailability)
         guard !keepingSelection else { return }
+        // Down on an unchanged last page can keep an accessibility selection
+        // just above the menu, even though the row is outside the viewport.
+        let distanceAbove = previousPage.lowerBound - row.upperBound
+        if down, !moved, (0...AlternativeMenuStyle.current.minimumRowHeight).contains(distanceAbove) { return }
         // NSMenu checks the selection before the last disabled row and
         // bottom padding finish scrolling into view.
         let above = row.upperBound <= top && (!down || row.lowerBound + state.lastRowHeightWithPadding <= top)
@@ -320,14 +325,17 @@ extension AlternativeMenuView {
     func scrollToEdge(bottom: Bool) -> Bool { scrollMenuItems(to: bottom ? maximumScrollOffset : 0) }
 
     private var scrollAvailability: AlternativeMenuScrollAvailability {
-        state.scrollAvailability(viewportHeight: viewportHeight, topPadding: hasHeader ? 0 : viewportTopInset)
+        state.scrollAvailability(viewportHeight: viewportHeight, topPadding: topPadding)
     }
+
+    // Only the top padding belongs to the page. A fixed header hides rows.
+    private var topPadding: CGFloat { hasHeader ? 0 : viewportTopInset }
 
     private var viewportHeight: CGFloat { max(0, bounds.height - viewportTopInset) }
 
     private var currentPage: Range<CGFloat> {
         let offset = state.offset
-        return (offset - viewportTopInset)..<(offset + viewportHeight)
+        return (offset - topPadding)..<(offset + viewportHeight)
     }
 
     private var maximumScrollOffset: CGFloat { max(0, state.contentHeight - viewportHeight) }
@@ -421,7 +429,7 @@ extension AlternativeMenuView {
         } else if !fromWheel {
             state.downArrowThreshold = nil
         }
-        state.retainKeyboardRows(scrollingTo: documentOffset, viewportHeight: viewportHeight, topPadding: hasHeader ? 0 : viewportTopInset)
+        state.retainKeyboardRows(scrollingTo: documentOffset, viewportHeight: viewportHeight, topPadding: topPadding)
         clip.scroll(to: targetOrigin)
         scrollView.reflectScrolledClipView(clip)
         return true

@@ -52,6 +52,16 @@ final class AlternativeMenuAccessibilityView: NSView {
         return [element]
     }
 
+    override func setAccessibilitySelectedChildren(_ children: [Any]?) {
+        // NSMenu ignores a section header here. A disabled menu item still clears the selection.
+        guard let row = children?.first as? Row, row.accessibilityRole() == .menuItem,
+            containsRow(at: row.index, identity: ObjectIdentifier(row)) else {
+            return
+        }
+        // NSMenu changes the selection without scrolling when the request targets the menu.
+        menuView?.onSelectRow?(row.index, false)
+    }
+
     nonisolated override func accessibilityHitTest(_ point: NSPoint) -> Any? {
         guard Thread.isMainThread else {
             return self
@@ -84,7 +94,7 @@ final class AlternativeMenuAccessibilityView: NSView {
     }
 
     private final class Row: NSAccessibilityElement, @unchecked Sendable {
-        private let index: Int
+        let index: Int
         private let owner: @MainActor @Sendable () -> AlternativeMenuAccessibilityView?
         private let hasSubmenu: Bool
 
@@ -116,14 +126,23 @@ final class AlternativeMenuAccessibilityView: NSView {
             withCurrentMenu(false) { $0.menuView?.selection == $1 }
         }
 
+        override func setAccessibilitySelected(_ selected: Bool) {
+            // Direct requests reveal even a section header. The session
+            // keeps it unselected and ends any active submenu interaction.
+            withCurrentMenu(()) { menu, index in
+                guard let view = menu.menuView, view.window?.isVisible == true,
+                    selected || view.selection == index else {
+                    return
+                }
+                view.onSelectRow?(selected ? index : nil, true)
+            }
+        }
+
         override func isAccessibilityExpanded() -> Bool {
             hasSubmenu && withCurrentMenu(false) { $0.menuView?.expandedRow == $1 }
         }
 
         override func isAccessibilitySelectorAllowed(_ selector: Selector) -> Bool {
-            if selector == #selector(accessibilityPerformPress) {
-                return isAccessibilityEnabled()
-            }
             if selector == #selector(isAccessibilityExpanded) {
                 return hasSubmenu
             }
@@ -132,6 +151,12 @@ final class AlternativeMenuAccessibilityView: NSView {
 
         override func accessibilityPerformPress() -> Bool {
             guard isAccessibilityEnabled() else {
+                // NSMenu reveals the requested row even when it cannot act.
+                // A disabled parent leaves the menu open. A leaf ends menu tracking.
+                setAccessibilitySelected(true)
+                if !hasSubmenu {
+                    _ = accessibilityPerformCancel()
+                }
                 return false
             }
             return withCurrentMenu(false) { menu, index in

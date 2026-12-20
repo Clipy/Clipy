@@ -256,10 +256,38 @@ private extension AlternativeMenuSession {
         configureAccessibility(for: root)
     }
 
-    /// Routes accessibility activation and cancellation through the normal interaction paths.
+    /// Routes accessibility selection, activation, and cancellation through the normal interaction paths.
     func configureAccessibility(for panel: AlternativeMenuPanel) {
         panel.menuView.onCancelMenu = { [weak self] in
             self?.animateDismissal()
+        }
+        panel.menuView.onSelectRow = { [weak self, weak panel] index, scroll in
+            guard let self, let panel, isPresented, dismissalTask == nil, contains(panel) else {
+                return
+            }
+            // Reselecting a visible row leaves its preview and keyboard focus
+            // alone. An offscreen row has no anchor for an existing child.
+            if let index, panel.selection == index, panel.menuView.rowScreenFrame(index) != nil {
+                return
+            }
+            stopInteractionTimers()
+            closeSubmenus(after: panel)
+            if scroll, let index {
+                let previousFrame = panel.selection.flatMap { panel.menuView.rowScreenFrame($0) }
+                let moved = panel.menuView.scrollRowToVisible(index)
+                // NSMenu preserves keyboard navigation when revealing a disabled
+                // item. Other selections must remain visible across the scroll.
+                if !panel.items[index].isEnabled {
+                    guard moved, !panel.keepsSelectionOnScroll, let current = panel.selection,
+                        previousFrame == nil || panel.menuView.rowScreenFrame(current) == nil else {
+                        return
+                    }
+                }
+            }
+            if panel.selection != index {
+                panel.toolTip.hide()
+            }
+            panel.selectRow(index)
         }
         panel.menuView.onActivateRow = { [weak self, weak panel] index in
             guard let self, let panel else {
