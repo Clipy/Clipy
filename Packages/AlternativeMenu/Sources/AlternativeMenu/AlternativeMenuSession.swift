@@ -56,11 +56,14 @@ public final class AlternativeMenuSession {
     /// Marks an active presentation, including setup before the root is visible.
     private var isPresented = false
     private var eventMonitors: [Any] = []
-    private var lastPointer = NSPoint.zero
+    /// Keyboard navigation invalidates the previous pointer position until
+    /// the next movement. Momentum must not replace a keyboard selection.
+    private var lastPointer: NSPoint?
     private var hoveredPanel: AlternativeMenuPanel?
     /// Tracks a press that began on a menu row or was passed to `present`.
     private var trackingRowPress = false
     /// Keeps a mouse-down-opened menu visible when that press ends without dragging.
+    /// The first stationary click after opening follows the same rule.
     private var isOpeningMousePress = false
     private var pendingSubmenuTransition: (transition: SubmenuTransition, task: Task<Void, Never>)?
     private var edgeScrollTask: Task<Void, Never>?
@@ -176,7 +179,7 @@ public final class AlternativeMenuSession {
             return
         }
         trackingRowPress = event?.type == .leftMouseDown
-        isOpeningMousePress = trackingRowPress
+        isOpeningMousePress = true
         startMonitoring()
         updateSubmenuForSelection(in: root, opensSubmenu: true)
     }
@@ -211,6 +214,9 @@ public final class AlternativeMenuSession {
         typingSelection.reset()
         trackingRowPress = false
         isOpeningMousePress = false
+        // Keyboard navigation suppresses activation by click and scrolling
+        // until the pointer moves, even if the items change in the meantime.
+        if lastPointer != nil { lastPointer = mouseLocation() }
         closeSubmenus(after: root)
         keyEquivalentMatcher.updateItems(items)
         root.updateItems(items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: [$0]) }
@@ -511,6 +517,9 @@ extension AlternativeMenuSession {
         }
         let navigatesRows = modifiers.isEmpty && (event.specialKey == .upArrow || event.specialKey == .downArrow)
         let handlesKeyEquivalent = handlesMenuKey ?? !root.isHeaderControlFocused
+        if !headerIsFocused {
+            lastPointer = nil
+        }
         if navigatesRows {
             let direction = event.specialKey == .downArrow ? 1 : -1
             panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled, isARepeat: event.isARepeat)
@@ -535,6 +544,7 @@ extension AlternativeMenuSession {
         if key == "\r" || key == "\u{3}" || activatesWithSpace {
             cancelSubmenuTransition()
             if let selection = panel.selection {
+                lastPointer = nil
                 activateRow(selection, in: panel, modifiers: modifiers, source: .keyboard)
             } else if panel !== root {
                 dismiss()
@@ -580,6 +590,9 @@ extension AlternativeMenuSession {
             guard let selection = panel.selection, panel.items[selection].submenu != nil else {
                 return false
             }
+            // Entering a child suppresses parent scrolling until the pointer moves,
+            // even when the header keeps keyboard focus.
+            lastPointer = nil
             cancelSubmenuTransition()
             openSubmenu(of: panel, row: selection, enteringFrom: .keyboard)
             return true
@@ -622,9 +635,10 @@ extension AlternativeMenuSession {
     }
 
     private func didNavigate(in panel: AlternativeMenuPanel, with key: NSEvent.SpecialKey?) {
+        // NSMenu keeps the typing sequence when moving within the same menu.
+        lastPointer = nil
         updateSubmenuForSelection(in: panel, opensSubmenu: true)
         emphasizeSelection(in: panel)
-        typingSelection.reset()
     }
 
     /// Applies title matching or clears the current highlight without discarding the typed prefix.
@@ -704,6 +718,9 @@ private extension AlternativeMenuSession {
                 if passesScrollWheelToHeader, panel.menuView.isInHeader(at: event.locationInWindow) {
                     return event
                 }
+                guard lastPointer != nil else {
+                    return nil
+                }
                 stopPointerTimers()
                 if panel.scrollWheelByEvent(event) {
                     cancelSubmenuTransition()
@@ -747,17 +764,15 @@ private extension AlternativeMenuSession {
         }
         let point = event.window?.convertPoint(toScreen: event.locationInWindow) ?? event.locationInWindow
         let panel = panel(at: point)
+        let startsAtOpeningPosition = isOpeningMousePress && !trackingRowPress
         switch event.type {
         case .mouseMoved, .leftMouseDragged:
-            if point != lastPointer {
-                typingSelection.reset()
-                if event.type == .leftMouseDragged {
-                    isOpeningMousePress = false
-                }
-                let previous = lastPointer
-                lastPointer = point
-                updateHover(in: panel, at: point, previous: previous, showsToolTip: event.type == .mouseMoved)
-            }
+            // Moving the pointer resumes tracking even at the opening
+            // position, without ending an active title search.
+            isOpeningMousePress = false
+            let previous = lastPointer
+            lastPointer = point
+            updateHover(in: panel, at: point, previous: previous, showsToolTip: event.type == .mouseMoved)
             return trackingRowPress && event.type == .leftMouseDragged
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             isOpeningMousePress = false
@@ -772,10 +787,20 @@ private extension AlternativeMenuSession {
                 return false
             }
             if event.type == .leftMouseDown, let index = panel.rowIndex(at: point) {
+                // NSMenu cancels a click on a stationary pointer after a key
+                // press instead of activating the row left under the pointer.
+                guard lastPointer != nil else {
+                    animateDismissal()
+                    return true
+                }
                 if pendingSubmenuTransition?.transition != .open(panel, index) {
                     cancelSubmenuTransition()
                 }
                 selectHoveredRow(index, in: panel)
+                isOpeningMousePress = startsAtOpeningPosition
+                if isOpeningMousePress {
+                    updateSubmenuForSelection(in: panel, opensSubmenu: true)
+                }
                 trackingRowPress = true
                 return true
             }
@@ -787,12 +812,13 @@ private extension AlternativeMenuSession {
             }
             return false
         case .leftMouseUp:
+            let ignoresRelease = isOpeningMousePress || lastPointer == nil
+            isOpeningMousePress = false
             guard trackingRowPress else {
                 return false
             }
             trackingRowPress = false
-            if isOpeningMousePress {
-                isOpeningMousePress = false
+            if ignoresRelease {
                 return true
             }
             if let panel, let index = panel.rowIndex(at: point) {
@@ -892,6 +918,7 @@ private extension AlternativeMenuSession {
                     openSubmenu(of: panel, row: row)
                 }
             case .aim:
+                guard let lastPointer else { return }
                 updateHover(in: panel(at: lastPointer), at: lastPointer, previous: nil, showsToolTip: !trackingRowPress)
             }
         }
@@ -923,7 +950,7 @@ private extension AlternativeMenuSession {
             return
         }
         edgeScrollTask = Task { [weak self, weak panel] in
-            while !Task.isCancelled, let self, let panel {
+            while !Task.isCancelled, let self, let panel, let lastPointer {
                 let direction = panel.edgeScrollDirection(at: lastPointer)
                 guard direction != 0 else {
                     edgeScrollTask = nil

@@ -77,6 +77,19 @@ struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
         #expect(root.menuView.expandedRow == nil)
     }
 
+    @Test
+    func mouseMovementAtTheSamePositionRestoresTheHoveredRow() throws {
+        let (session, root) = try presentMenu([.action("Item") { _ in }])
+        defer { session.dismiss() }
+        try hoverRow(0, in: root)
+        try #require(root.selection == 0)
+
+        // Reproduce the initial unselected state without moving the system pointer.
+        root.selectRow(nil)
+        try hoverRow(0, in: root)
+        #expect(root.selection == 0)
+    }
+
     @Test(arguments: [false, true])
     func pressingUnavailableRowsRevealsThemAndDismissesOnlyForLeaves(header: Bool) async throws {
         let count = try MenuTestScreen().rowsPerScreen * 2
@@ -283,6 +296,28 @@ struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
         disabled.setAccessibilitySelected(true)
         #expect(panel.menuView.rowScreenFrame(count) != nil)
         #expect(panel.selection == (fromKeyboard ? 0 : nil))
+    }
+
+    @Test(arguments: [false, true])
+    func firstClickRequiresPointerMovementToActivate(movesPointer: Bool) async throws {
+        var activations: [NSEvent.ModifierFlags] = []
+        let (session, root) = try presentMenu([.action("Item") { activations.append($0) }])
+        defer { session.dismiss() }
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        if movesPointer {
+            try sendMouse(.mouseMoved, at: point, to: root)
+        }
+        try sendMouse(.leftMouseDown, at: point, to: root)
+        try sendMouse(.leftMouseUp, at: point, to: root)
+        if !movesPointer {
+            try #require(root.selection == 0)
+            // Distinguish the second click from a delayed action triggered by the first.
+            try sendMouse(.leftMouseDown, at: point, modifiers: .option, to: root)
+            try sendMouse(.leftMouseUp, at: point, modifiers: .option, to: root)
+        }
+        try await waitForDismissal(session)
+        #expect(activations == [movesPointer ? [] : .option])
     }
 
     @Test
@@ -1042,6 +1077,7 @@ extension AlternativeMenuSessionTests {
             try sendKey(.downArrow, code: 125, to: root)
             let firstRow = try #require(root.menuView.rowScreenFrame(0))
             let point = NSPoint(x: firstRow.midX, y: firstRow.midY)
+            try sendMouse(.mouseMoved, at: point, to: root)
             try sendMouse(.leftMouseDown, at: point, to: root)
             try sendMouse(.leftMouseUp, at: point, to: root)
             try #require(root.menuView.expandedRow == nil)
@@ -1101,6 +1137,56 @@ extension AlternativeMenuSessionTests {
         #expect(root.menuView.expandedRow == nil)
         session.updateItems(items, highlightsFirstItem: true)
         try await waitForSubmenu(at: 0, in: root)
+    }
+
+    @Test(arguments: [
+        (String(NSEvent.SpecialKey.downArrow.unicodeScalar), 125),
+        ("s", 1),
+        (String(NSEvent.SpecialKey.rightArrow.unicodeScalar), 124)
+    ] as [(String, UInt16)], [false, true])
+    func clickingAfterMenuKeyInputRequiresPointerMovementToActivate(key: (String, UInt16), movesPointer: Bool) async throws {
+        let (characters, code) = key
+        let expectedSelection = characters == String(NSEvent.SpecialKey.rightArrow.unicodeScalar) ? 0 : 1
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("First") { _ in actions.append("First") },
+            .action("Second") { _ in actions.append("Second") }
+        ])
+        defer { session.dismiss() }
+        try hoverRow(0, in: root)
+        try sendKey(characters, code: code, to: root)
+        try #require(root.selection == expectedSelection)
+
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX + (movesPointer ? 1 : 0), y: row.midY)
+        if movesPointer {
+            try sendMouse(.mouseMoved, at: point, to: root)
+        }
+        try sendMouse(.leftMouseDown, at: point, to: root)
+        try sendMouse(.leftMouseUp, at: point, to: root)
+        try await waitForDismissal(session)
+        #expect(actions == (movesPointer ? ["First"] : []))
+    }
+
+    @Test
+    func releasingAfterArrowNavigationKeepsTheKeyboardSelection() async throws {
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("First") { _ in actions.append("First") },
+            .action("Second") { _ in actions.append("Second") }
+        ])
+        defer { session.dismiss() }
+        try hoverRow(0, in: root)
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        try sendMouse(.leftMouseDown, at: point, to: root)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 1)
+        try sendMouse(.leftMouseUp, at: point, to: root)
+        #expect(root.selection == 1)
+        try sendKey(.carriageReturn, code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(actions == ["Second"])
     }
 
     @Test(arguments: [false, true], [false, true])
@@ -1272,6 +1358,7 @@ extension AlternativeMenuSessionTests {
             try sendKey(.downArrow, code: 125, to: root)
         }
         try #require(root.selection == 3)
+        try hoverRow(3, in: root)
         try scroll(1, phase: .changed)
         try scroll(-1, phase: .changed)
         try scroll(0, phase: .ended)
@@ -1280,6 +1367,12 @@ extension AlternativeMenuSessionTests {
         try sendKey(.upArrow, code: 126, to: root)
         try sendKey(.downArrow, code: 125, to: root)
         let line = -Int64(lineHeight)
+        try scroll(2 * line, momentum: .continuous)
+        try scroll(line, phase: .changed)
+        #expect(root.selection == 3)
+        try #require(root.menuView.rowScreenFrame(2) == row)
+
+        try hoverRow(3, in: root)
         try scroll(line, phase: .began)
         try scroll(-9, phase: .changed)
         try scroll(line, phase: .cancelled)
@@ -1315,10 +1408,9 @@ extension AlternativeMenuSessionTests {
         // Keep the typing sequence within the system's timeout regardless of test execution speed.
         try sendKey("a", code: 0, at: 10, to: root)
         if !previewsOnPresentation {
-            let row = try #require(root.menuView.rowScreenFrame(0))
-            let point = NSPoint(x: row.midX, y: row.midY)
-            try sendMouse(.leftMouseDown, at: point, to: root)
-            try sendMouse(.leftMouseUp, at: point, to: root)
+            // An arrow at the first item previews its child without clearing the typing sequence.
+            try sendKey(.upArrow, code: 126, to: root)
+            try await waitForSubmenu(at: 0, in: root)
         }
         try #require(root.menuView.expandedRow == 0)
         // With typing still in the parent, "ap" matches Apple.
@@ -1376,6 +1468,52 @@ extension AlternativeMenuSessionTests {
         #expect(root.firstResponder === editor)
     }
 
+    enum SubmenuInput: CaseIterable {
+        case hover, openingArrow, returnKey
+    }
+
+    @Test(arguments: SubmenuInput.allCases, [false, true])
+    func enteringASubmenuWithAFocusedHeaderSuppressesParentMomentum(input: SubmenuInput, waitsForPreview: Bool) async throws {
+        let editor = NSTextView()
+        // The default policy only routes the opening arrow to an existing preview.
+        let policy: ((NSEvent) -> Bool)? = waitsForPreview && input != .returnKey ? nil : { _ in true }
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: policy)
+        defer { session.dismiss() }
+        session.updateItems(root.items + Array(repeating: .action("Item") { _ in }, count: 500))
+        let row = try #require(root.menuView.rowScreenFrame(0))
+        let point = NSPoint(x: row.midX, y: row.midY)
+        try sendMouse(.mouseMoved, at: point, to: root)
+        if waitsForPreview {
+            try await waitForSubmenu(at: 0, in: root)
+        } else {
+            try #require(visibleSubmenu(of: root) == nil)
+        }
+        switch input {
+        case .hover:
+            break
+        case .openingArrow:
+            try sendSubmenuArrow(opening: true, to: root)
+        case .returnKey:
+            try sendKey(.carriageReturn, code: 36, to: root)
+        }
+
+        if input != .hover {
+            let child = try #require(visibleSubmenu(of: root))
+            try #require(child.selection == 0)
+            try sendScroll(-48, momentum: .continuous, at: point, to: root)
+            #expect(root.menuView.rowScreenFrame(0) == row)
+            #expect(child.isVisible)
+            #expect(child.selection == 0)
+            #expect(root.firstResponder === editor)
+            try sendMouse(.mouseMoved, at: NSPoint(x: point.x + 1, y: point.y), to: root)
+        }
+
+        try sendScroll(-48, momentum: .continuous, at: point, to: root)
+        #expect(root.menuView.rowScreenFrame(0) != row)
+        #expect(visibleSubmenu(of: root) == nil)
+        #expect(root.firstResponder === editor)
+    }
+
     @Test(arguments: [nil, false, true] as [Bool?])
     func textInputInTheHeaderPreservesThePendingPreview(handlesMenuKey: Bool?) async throws {
         let policy: ((NSEvent) -> Bool)? = handlesMenuKey.map { handlesKey in { _ in handlesKey } }
@@ -1389,6 +1527,41 @@ extension AlternativeMenuSessionTests {
         #expect(editor.string == "x")
         try await waitForSubmenu(at: 0, in: root)
         #expect(root.firstResponder === editor)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func replacingResultsAfterNavigationRequiresPointerMovement(movesPointer: Bool, scrolls: Bool) async throws {
+        let editor = NSTextView()
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: { _ in true })
+        defer { session.dismiss() }
+        session.updateItems(Array(repeating: .action("Previous") { _ in }, count: 500))
+        try hoverRow(1, in: root)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 2)
+
+        // A pending search finishes while the pointer is still over the second row.
+        let row = try #require(root.menuView.rowScreenFrame(1))
+        var actions: [Int] = []
+        let results = (0..<500).map { index in
+            AlternativeMenuItem.action("Result \(index)") { _ in actions.append(index) }
+        }
+        session.updateItems(results, highlightsFirstItem: true)
+        try #require(root.firstResponder === editor)
+        try #require(root.selection == 0)
+        let point = NSPoint(x: row.midX + (movesPointer ? 1 : 0), y: row.midY)
+        try #require(root.rowIndex(at: point) == 1)
+        if movesPointer { try sendMouse(.mouseMoved, at: point, to: root) }
+        if scrolls {
+            let before = try #require(root.menuView.rowScreenFrame(1))
+            try sendScroll(-48, momentum: .continuous, at: point, to: root)
+            #expect((root.menuView.rowScreenFrame(1) != before) == movesPointer)
+            #expect(root.firstResponder === editor)
+        } else {
+            try sendMouse(.leftMouseDown, at: point, to: root)
+            try sendMouse(.leftMouseUp, at: point, to: root)
+            try await waitForDismissal(session)
+            #expect(actions == (movesPointer ? [1] : []))
+        }
     }
 
     @Test
@@ -1474,16 +1647,14 @@ private extension AlternativeMenuSessionTests {
 
     func hoverRow(_ index: Int, in panel: AlternativeMenuPanel) throws {
         let row = try #require(panel.menuView.rowScreenFrame(index))
-        // The session ignores a mouse move that matches the initial pointer position.
-        try sendMouse(.mouseMoved, at: NSPoint(x: row.midX, y: row.midY - 1), to: panel)
         try sendMouse(.mouseMoved, at: NSPoint(x: row.midX, y: row.midY), to: panel)
     }
 
-    func sendMouse(_ type: NSEvent.EventType, at point: NSPoint, to panel: AlternativeMenuPanel) throws {
+    func sendMouse(_ type: NSEvent.EventType, at point: NSPoint, modifiers: NSEvent.ModifierFlags = [], to panel: AlternativeMenuPanel) throws {
         let event = try #require(NSEvent.mouseEvent(
             with: type,
             location: panel.convertPoint(fromScreen: point),
-            modifierFlags: [],
+            modifierFlags: modifiers,
             timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: panel.windowNumber, context: nil,
             eventNumber: 0,
