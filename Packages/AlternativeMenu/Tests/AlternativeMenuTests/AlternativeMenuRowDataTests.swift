@@ -11,7 +11,7 @@ import Testing
 @testable import AlternativeMenu
 
 @MainActor
-struct AlternativeMenuRowDataTests {
+struct AlternativeMenuRowDataTests { // swiftlint:disable:this type_body_length
     @Test
     func keepsPlainAndAttributedEmptyTitlesTheSameSize() {
         let plain = AlternativeMenuRowData(item: .action("") { _ in }, verticalOffset: 0)
