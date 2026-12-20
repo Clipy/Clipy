@@ -1262,6 +1262,146 @@ extension AlternativeMenuSessionTests {
         }
     }
 
+    @Test(arguments: [UInt16(117), 122], [false, true])
+    func unmatchedFunctionKeysClearOnlyTheActiveMenu(code: UInt16, inChild: Bool) throws {
+        let child = AlternativeMenu(items: [.action("Child") { _ in }, .action("Next") { _ in }])
+        let (session, root) = try presentMenu([.submenu("Parent", menu: child), .action("Next") { _ in }])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        let active: AlternativeMenuPanel
+        if inChild {
+            try sendSubmenuArrow(opening: true, to: root)
+            active = try #require(visibleSubmenu(of: root))
+        } else {
+            active = root
+        }
+        try #require(active.selection == 0)
+
+        try sendKey(code == 117 ? .deleteForward : .f1, code: code, to: root)
+        #expect(active.selection == nil)
+        #expect(root.selection == (inChild ? 0 : nil))
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(active.selection == 0)
+    }
+
+    @Test(arguments: [NSEvent.ModifierFlags.control, .option])
+    func unboundModifiedEditingKeysCancelAPreview(modifiers: NSEvent.ModifierFlags) async throws {
+        let child = AlternativeMenu(items: [.action("Child") { _ in }])
+        let (session, root) = try presentMenu([.submenu("Parent", menu: child)])
+        defer { session.dismiss() }
+        for (key, code) in [("\t", UInt16(48)), ("\u{7f}", 51), (" ", 49)] {
+            try sendKey(.downArrow, code: 125, to: root)
+            try await waitForSubmenu(at: 0, in: root)
+            try sendKey(key, code: code, modifiers: modifiers, to: root)
+            #expect(visibleSubmenu(of: root) == nil)
+            #expect(root.selection == nil)
+            #expect(session.isVisible)
+        }
+    }
+
+    @Test
+    func unboundSymbolsClearTheHighlightButPreserveTheTypedPrefix() throws {
+        let (session, root) = try presentMenu([
+            .action("Apple") { _ in }, .action("Blue") { _ in }, .action("AB") { _ in }
+        ])
+        defer { session.dismiss() }
+        try sendKey("a", code: 0, at: 10, to: root)
+        try #require(root.selection == 0)
+        try sendControlKey("\u{1b}", letter: "[", code: 30, to: root)
+        #expect(root.selection == 0)
+        try sendKey(">", code: 47, modifiers: [.command, .shift], at: 10.1, to: root)
+        #expect(root.selection == nil)
+        try sendKey("b", code: 11, at: 10.2, to: root)
+        #expect(root.selection == 2)
+    }
+
+    @Test
+    func forwardDeleteEditsTheFocusedHeaderWithoutClearingTheMenuSelection() throws {
+        let editor = NSTextView()
+        editor.string = "AB"
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: true, shouldHandleMenuKey: { _ in true })
+        defer { session.dismiss() }
+        editor.setSelectedRange(NSRange(location: 1, length: 0))
+        try sendKey(.deleteForward, code: 117, to: root)
+        #expect(editor.string == "A")
+        #expect(root.selection == 0)
+        #expect(root.firstResponder === editor)
+    }
+
+    @Test(arguments: [false, true])
+    func shiftEscapeEndsTitleMatchingWithoutClearingTheSelection(confirms: Bool) async throws {
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("Apple") { _ in actions.append("Apple") },
+            .action("AB") { _ in },
+            .action("A B") { _ in },
+            .action("Blue") { _ in }
+        ])
+        defer { session.dismiss() }
+        try sendKey("a", code: 0, at: 10, to: root)
+        try #require(root.selection == 0)
+        try sendKey("\u{1b}", code: 53, modifiers: .shift, at: 10.1, to: root)
+        #expect(root.selection == 0)
+        if confirms {
+            try sendKey(" ", code: 49, at: 10.2, to: root)
+            try await waitForDismissal(session)
+            #expect(actions == ["Apple"])
+        } else {
+            try sendKey("b", code: 11, at: 10.2, to: root)
+            #expect(root.selection == 3)
+        }
+    }
+
+    @Test(arguments: [false, true])
+    func keypadClearCancelsBeforeConsultingTheHeaderOrRunningShortcuts(hasHeader: Bool) async throws {
+        let session: AlternativeMenuSession
+        let root: AlternativeMenuPanel
+        if hasHeader {
+            (session, root) = try presentWithFocusedHeader(NSTextView(), highlightsFirstItem: false, shouldHandleMenuKey: { _ in
+                Issue.record("Clear should cancel tracking before consulting the header")
+                return false
+            })
+        } else {
+            (session, root) = try presentMenu([.action("Item") { _ in }])
+        }
+        defer { session.dismiss() }
+        let key = String(NSEvent.SpecialKey.clearLine.unicodeScalar)
+        session.updateItems([
+            .action("Clear", keyEquivalent: key, keyEquivalentModifierMask: []) { _ in
+                Issue.record("Clear should not activate an item")
+            }
+        ], highlightsFirstItem: !hasHeader)
+        try sendKey(.clearLine, code: 71, modifiers: .numericPad, to: root)
+        try await waitForDismissal(session)
+    }
+
+    @Test(arguments: [NSEvent.ModifierFlags(), .shift, .control, .option, .command])
+    func onlyPlainEscapeDismissesBeforeMatchingShortcuts(modifiers: NSEvent.ModifierFlags) async throws {
+        var actions: [String] = []
+        let (session, root) = try presentMenu([
+            .action("Selected") { _ in actions.append("Selected") },
+            .action("Shortcut", keyEquivalent: "\u{1b}", keyEquivalentModifierMask: modifiers) { _ in
+                actions.append("Shortcut")
+            }
+        ], highlightsFirstItem: true)
+        defer { session.dismiss() }
+        try sendKey("\u{1b}", code: 53, modifiers: modifiers, to: root)
+        try await waitForDismissal(session)
+        #expect(actions == (modifiers.isEmpty ? [] : ["Shortcut"]))
+    }
+
+    @Test(arguments: [NSEvent.ModifierFlags.shift, .control, .option, .command])
+    func unboundModifiedEscapeKeepsTheMenuInteractive(modifiers: NSEvent.ModifierFlags) throws {
+        let (session, root) = try presentMenu([.action("First") { _ in }, .action("Next") { _ in }])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendKey("\u{1b}", code: 53, modifiers: modifiers, to: root)
+        #expect(root.selection == (modifiers == .shift ? 0 : nil))
+        try sendKey(.downArrow, code: 125, to: root)
+        #expect(root.selection == (modifiers == .shift ? 1 : 0))
+        #expect(session.isVisible)
+    }
+
     @Test(arguments: [NSEvent.ModifierFlags(), .command])
     func jumpingToASubmenuPreviewsItWithoutEnteringIt(modifiers: NSEvent.ModifierFlags) async throws {
         let child = AlternativeMenu(items: [.action("Child") { _ in }])
@@ -1422,6 +1562,102 @@ extension AlternativeMenuSessionTests {
         try #require(child.selection == 0)
         try sendKey("b", code: 11, at: 10.2, to: root)
         #expect(child.selection == 1)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func accessibilitySelectionDoesNotInterruptTitleMatching(selectsRow: Bool, clearsSelection: Bool) throws {
+        let (session, root) = try presentMenu([
+            .action("Apple") { _ in },
+            .action("A Red") { _ in },
+            .action("Blue") { _ in Issue.record("Space must continue the typed title") }
+        ])
+        defer { session.dismiss() }
+        let menu = root.menuView.menuAccessibilityView
+        let blue = try #require(menu.accessibilityChildren()?.last as? NSAccessibilityElement)
+        try sendKey("a", code: 0, at: 10, to: root)
+        try #require(root.selection == 0)
+        if selectsRow {
+            blue.setAccessibilitySelected(true)
+        } else {
+            menu.setAccessibilitySelectedChildren([blue])
+        }
+        try #require(root.selection == 2)
+        if clearsSelection {
+            blue.setAccessibilitySelected(false)
+            try #require(root.selection == nil)
+        }
+        try sendKey(" ", code: 49, at: 10.1, to: root)
+        #expect(root.selection == 1)
+    }
+
+    @Test(arguments: [false, true])
+    func pointerMovementPreservesTitleMatchingUntilItTimesOut(expired: Bool) async throws {
+        var performed = false
+        let (session, root) = try presentMenu([
+            .action("Apple") { _ in },
+            .action("A Red") { _ in },
+            .action("Blue") { _ in performed = true }
+        ])
+        defer { session.dismiss() }
+        try hoverRow(2, in: root)
+        try sendKey("a", code: 0, at: 10, to: root)
+        try #require(root.selection == 0)
+        try hoverRow(2, in: root)
+        try #require(root.selection == 2)
+        try sendKey(" ", code: 49, at: expired ? 20 : 10.1, to: root)
+        if expired {
+            try await waitForDismissal(session)
+            #expect(performed)
+        } else {
+            #expect(root.selection == 1)
+            #expect(!performed)
+        }
+    }
+
+    @Test
+    func returningFromASubmenuResumesTheParentTitleWithoutConfirmingAnAction() throws {
+        let (session, root) = try presentMenu([
+            .submenu("Apple", menu: .init(items: [.action("Blue") { _ in }])),
+            .action("Apricot") { _ in Issue.record("Space must continue the parent title") },
+            .action("A Red") { _ in }
+        ])
+        defer { session.dismiss() }
+        try sendKey("a", code: 0, at: 10, to: root)
+        try sendSubmenuArrow(opening: true, to: root)
+        try #require(visibleSubmenu(of: root) != nil)
+        try sendKey("b", code: 11, at: 10.1, to: root)
+        try sendSubmenuArrow(opening: false, to: root)
+        try sendKey(.downArrow, code: 125, to: root)
+        try #require(root.selection == 1)
+        try sendKey(" ", code: 49, at: 10.2, to: root)
+        #expect(root.selection == 2)
+        #expect(visibleSubmenu(of: root) == nil)
+    }
+
+    @Test(arguments: [false, true], [false, true])
+    func reopeningASubmenuResumesOnlyItsOwnUnexpiredTitle(sibling: Bool, expired: Bool) async throws {
+        var performed = false
+        let child = AlternativeMenu(items: [.action("Apple") { _ in performed = true }, .action("A Red") { _ in }])
+        let (session, root) = try presentMenu([.submenu("First", menu: child), .submenu("Second", menu: child)])
+        defer { session.dismiss() }
+        try sendKey(.downArrow, code: 125, to: root)
+        try sendSubmenuArrow(opening: true, to: root)
+        try sendKey("a", code: 0, at: 10, to: root)
+        try sendSubmenuArrow(opening: false, to: root)
+        if sibling {
+            try sendKey(.downArrow, code: 125, to: root)
+        }
+        try sendSubmenuArrow(opening: true, to: root)
+        let reopened = try #require(visibleSubmenu(of: root))
+        try #require(reopened.selection == 0)
+        try sendKey(" ", code: 49, at: expired ? 20 : 10.1, to: root)
+        if sibling || expired {
+            try await waitForDismissal(session)
+            #expect(performed)
+        } else {
+            #expect(reopened.selection == 1)
+            #expect(!performed)
+        }
     }
 
     @Test

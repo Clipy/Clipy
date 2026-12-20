@@ -45,7 +45,9 @@ public final class AlternativeMenuSession {
     /// Receives menu navigation even when a child is visible as a preview.
     private var activePanel: AlternativeMenuPanel
     private let keyEquivalentMatcher = AlternativeMenuKeyEquivalentMatcher()
-    private let typingSelection = AlternativeMenuTypingSelection()
+    // NSMenu keeps each menu's typing sequence when returning from a child
+    // or reopening it. Siblings may share a panel, so key by the menu path.
+    private var typingSelections: [[Int]: AlternativeMenuTypingSelection] = [:]
     private let passesScrollWheelToHeader: Bool
     private let shouldHandleMenuKey: ((NSEvent) -> Bool)?
     private let mouseLocation: () -> NSPoint
@@ -211,7 +213,7 @@ public final class AlternativeMenuSession {
             return
         }
         stopInteractionTimers()
-        typingSelection.reset()
+        typingSelections.removeAll()
         trackingRowPress = false
         isOpeningMousePress = false
         // Keyboard navigation suppresses activation by click and scrolling
@@ -242,7 +244,7 @@ public final class AlternativeMenuSession {
         eventMonitors.forEach(NSEvent.removeMonitor)
         eventMonitors.removeAll()
         stopInteractionTimers()
-        typingSelection.reset()
+        typingSelections.removeAll()
         trackingRowPress = false
         isOpeningMousePress = false
         hoveredPanel = nil
@@ -318,10 +320,7 @@ private extension AlternativeMenuSession {
 
     /// Keeps ancestor selections visible, emphasizing only the menu receiving input.
     func emphasizeSelection(in activePanel: AlternativeMenuPanel) {
-        if self.activePanel !== activePanel {
-            typingSelection.reset()
-            self.activePanel = activePanel
-        }
+        self.activePanel = activePanel
         for panel in [root] + submenus.map(\.panel) {
             panel.menuView.isSelectionEmphasized = panel === activePanel
         }
@@ -365,9 +364,6 @@ private extension AlternativeMenuSession {
             guard menu.items.contains(where: { !$0.isSeparator }) else {
                 // Keyboard entry de-emphasizes the parent even when its child has no visible rows.
                 panel.menuView.isSelectionEmphasized = !highlightsFirstItem
-                if highlightsFirstItem {
-                    typingSelection.reset()
-                }
                 return
             }
             childPanel = reusableSubmenuPanel ?? AlternativeMenuPanel(
@@ -483,8 +479,8 @@ private extension AlternativeMenuSession {
 extension AlternativeMenuSession {
     /// Routes keys to the active menu while respecting header editing and IME composition.
     ///
-    /// Marked text takes precedence over all menu keys, including Escape. Otherwise,
-    /// Escape and Command-period dismiss before consulting the header's key policy.
+    /// Marked text takes precedence over all menu keys. Otherwise, unmodified Escape,
+    /// unmodified keypad Clear, and Command-period dismiss the menu before the header's key policy runs.
     /// That policy may opt focused header controls into menu navigation and shortcuts;
     /// typing selection remains disabled whenever a header control has focus.
     ///
@@ -495,7 +491,7 @@ extension AlternativeMenuSession {
         }
         hoveredPanel?.toolTip.hide()
         if root.isHeaderControlFocused || root.hasMarkedText {
-            typingSelection.reset()
+            typingSelections.removeAll()
         }
         // Leave candidate navigation and cancellation to the input method while composing.
         guard !root.hasMarkedText else {
@@ -503,7 +499,8 @@ extension AlternativeMenuSession {
         }
         let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
         let key = event.charactersIgnoringModifiers
-        if key == "\u{1b}" || (key == "." && modifiers == .command) {
+        let cancels = modifiers.isEmpty && (key == "\u{1b}" || event.specialKey == .clearLine)
+        if cancels || (key == "." && modifiers == .command) {
             animateDismissal()
             return true
         }
@@ -540,7 +537,8 @@ extension AlternativeMenuSession {
         if !modifiers.isEmpty, handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
-        let activatesWithSpace = key == " " && modifiers.isEmpty && !root.isHeaderControlFocused
+        let activatesWithSpace = key == " " && modifiers.isSubset(of: .shift)
+            && !root.isHeaderControlFocused && !typingSelection.continuesSequence(with: event)
         if key == "\r" || key == "\u{3}" || activatesWithSpace {
             cancelSubmenuTransition()
             if let selection = panel.selection {
@@ -641,6 +639,16 @@ extension AlternativeMenuSession {
         emphasizeSelection(in: panel)
     }
 
+    private var typingSelection: AlternativeMenuTypingSelection {
+        let path = submenus.prefix(childIndex(after: activePanel)).map(\.parentRow)
+        if let selection = typingSelections[path] {
+            return selection
+        }
+        let selection = AlternativeMenuTypingSelection()
+        typingSelections[path] = selection
+        return selection
+    }
+
     /// Applies title matching or clears the current highlight without discarding the typed prefix.
     private func handleUnmatchedKey(
         _ event: NSEvent, modifiers: NSEvent.ModifierFlags, in panel: AlternativeMenuPanel
@@ -649,8 +657,17 @@ extension AlternativeMenuSession {
             return false
         }
         let result = typingSelection.select(event, in: panel.items)
-        if let index = result.index {
-            panel.selectRow(index, scroll: true, keepingSelectionOnScroll: true)
+        // An unbound special key clears only the active level. A modified
+        // symbol such as '+' also clears it. Punctuation such as '/' keeps it.
+        let clearsSelection = if let key = event.specialKey {
+            key != .leftArrow && key != .rightArrow
+        } else if let character = event.charactersIgnoringModifiers?.first, !modifiers.isSubset(of: .shift) {
+            character.isSymbol || character.isWhitespace || character == "\u{1b}"
+        } else {
+            false
+        }
+        if result.index != nil || (!result.handled && clearsSelection) {
+            panel.selectRow(result.index, scroll: true, keepingSelectionOnScroll: true)
             updateSubmenuForSelection(in: panel, opensSubmenu: false)
             emphasizeSelection(in: panel)
         }
