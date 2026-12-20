@@ -77,9 +77,14 @@ final class AlternativeMenuView: NSView {
         }
     }
 
-    func layoutAndRevealSelection() {
+    func layoutAndRevealSelection(opensAbove: Bool = false) {
         layoutSubtreeIfNeeded()
         openingTop = window?.frame.maxY ?? 0
+        // Above the anchor, NSMenu shows the last row in full if its
+        // clipped portion is too small to trigger a down arrow.
+        if opensAbove, maximumScrollOffset > AlternativeMenuStyle.current.padding, !scrollAvailability.canScrollDown {
+            scrollMenuItems(to: maximumScrollOffset, allowingGrowth: false)
+        }
         if let selection { scrollRowToVisible(selection) }
     }
 

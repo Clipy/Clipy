@@ -116,7 +116,7 @@ final class AlternativeMenuPanel: NSPanel {
         menuView.resetScrollPosition()
         alphaValue = 1
         makeKeyAndOrderFront(nil)
-        menuView.layoutAndRevealSelection()
+        menuView.layoutAndRevealSelection(opensAbove: opensAbove)
     }
 
     func openSubmenu(beside parent: AlternativeMenuPanel, rowFrame: NSRect, prefersLeft: Bool) {
