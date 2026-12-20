@@ -119,6 +119,26 @@ final class AlternativeMenuViewState {
         self.contentWidth = contentWidth
     }
 
+    /// Row ranges are consecutive. Search the upper edges so a shared
+    /// boundary skips any number of zero-height separators.
+    func rowIndex(atOffset offset: CGFloat, before bottom: CGFloat = .infinity) -> Int? {
+        let rows = self.rows
+        var lower = rows.startIndex
+        var upper = rows.endIndex
+        while lower < upper {
+            let middle = (lower + upper) / 2
+            if rows[middle].verticalRange.upperBound <= offset {
+                lower = middle + 1
+            } else {
+                upper = middle
+            }
+        }
+        guard lower < rows.endIndex, rows[lower].verticalRange.lowerBound < bottom, rows[lower].verticalRange.contains(offset) else {
+            return nil
+        }
+        return lower
+    }
+
     func scrollAvailability(viewportHeight: CGFloat, topPadding: CGFloat) -> AlternativeMenuScrollAvailability {
         AlternativeMenuScrollAvailability(
             offset: offset,

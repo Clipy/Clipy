@@ -69,6 +69,29 @@ struct AlternativeMenuViewTests {
     }
 
     @Test
+    func locatesRowEdgesAcrossCollapsedSeparatorsAndDifferentHeights() throws {
+        let view = AlternativeMenuView(header: nil)
+        let image = NSImage(size: NSSize(width: 24, height: 77))
+        let state = try #require(Mirror(reflecting: view).descendant("state") as? AlternativeMenuViewState)
+        #expect(state.rowIndex(atOffset: 0) == nil)
+        view.setRows([
+            .separator, .separator, .sectionHeader("Group"),
+            .action("Preview", image: image) { _ in },
+            .separator, .separator, .separator,
+            .action("Next") { _ in }, .separator
+        ], selectedIndex: nil)
+
+        #expect(state.rowIndex(atOffset: -0.25) == nil)
+        for index in [2, 3, 4, 7] {
+            let range = state.rows[index].verticalRange
+            #expect(state.rowIndex(atOffset: range.lowerBound) == index)
+            #expect(state.rowIndex(atOffset: range.upperBound.nextDown) == index)
+        }
+        #expect(state.rowIndex(atOffset: state.rows[7].verticalRange.upperBound) == nil)
+        #expect(state.rowIndex(atOffset: state.contentHeight) == nil)
+    }
+
+    @Test
     func treatsOnlySeparatorsAsEmptyHeaderContents() {
         let header = AlternativeMenuHeader(height: 30, minimumWidth: 0) { EmptyView() }
         let view = AlternativeMenuView(header: header)
@@ -202,23 +225,40 @@ struct AlternativeMenuViewTests {
         #expect(fixture.view.scrollPage(down: true) == 85)
     }
 
+    @Test(arguments: [false, true], [CGFloat(0), 1, 21])
+    func downArrowHoverUsesOnlyTheBottomTwentyPoints(hasHeader: Bool, extra: CGFloat) throws {
+        let header = hasHeader ? AlternativeMenuHeader(height: 36, minimumWidth: 240) { EmptyView() } : nil
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let rows = Array(repeating: AlternativeMenuItem.action("Item") { _ in }, count: 12)
+        let fixture = try ScrollFixture(items: rows, header: header, viewportHeight: 6 * line + extra)
+        let view = fixture.view
+        for distance in [CGFloat(19), 20, 21, line] {
+            let point = view.convert(NSPoint(x: 150, y: view.bounds.height - distance), to: nil)
+            #expect(view.edgeScrollDirection(at: point) == (distance <= 20 ? 1 : 0))
+            // Only the portion of a row extending above the indicator makes it hittable.
+            let index: Int? = distance > 20 && distance > extra && extra > 0 ? 5 : nil
+            #expect(view.rowIndex(at: point) == index)
+        }
+    }
+
     @Test(arguments: [false, true])
-    func keepsScrollHitTestingAtTheVisibleRowBoundary(hasHeader: Bool) throws {
+    func upArrowHoverStartsAtTheTopOfTheListAndUsesOnlyTwentyPoints(hasHeader: Bool) throws {
         let header = hasHeader ? AlternativeMenuHeader(height: 40, minimumWidth: 240) { EmptyView() } : nil
         let items: [AlternativeMenuItem] = (0..<80).map { index in .action("Row \(index)") { _ in } }
         let fixture = try ScrollFixture(items: items, header: header)
-        #expect(fixture.view.scrollMenuItems(by: 100))
+        let style = AlternativeMenuStyle.current
+        let line = style.minimumRowHeight
+        // Position the boundary between rows 4 and 5 one point inside the indicator.
+        let offset = 4 * line + (hasHeader ? 0 : style.padding) + 1
+        try #require(fixture.view.scrollMenuItems(by: offset))
 
         let top = header?.height ?? 0
-        let boundary = top + AlternativeMenuStyle.current.minimumRowHeight
-        for verticalPosition in [top + 1, boundary - 0.5] {
-            let point = fixture.view.convert(NSPoint(x: 150, y: verticalPosition), to: nil)
-            #expect(fixture.view.edgeScrollDirection(at: point) == -1)
-            #expect(fixture.view.rowIndex(at: point) == nil)
+        for distance in [CGFloat(1), 19, 20, 21, line - 1, line - 0.5, line] {
+            let point = fixture.view.convert(NSPoint(x: 150, y: top + distance), to: nil)
+            #expect(fixture.view.edgeScrollDirection(at: point) == (distance <= 20 ? -1 : 0))
+            let row = distance < line - 1 ? 4 : 5
+            #expect(fixture.view.rowIndex(at: point) == (distance <= 20 ? nil : row))
         }
-        let visiblePoint = fixture.view.convert(NSPoint(x: 150, y: boundary), to: nil)
-        #expect(fixture.view.edgeScrollDirection(at: visiblePoint) == 0)
-        #expect(fixture.view.rowIndex(at: visiblePoint) != nil)
         if hasHeader {
             let headerPoint = fixture.view.convert(NSPoint(x: 150, y: top - 1), to: nil)
             #expect(fixture.view.edgeScrollDirection(at: headerPoint) == 0)

@@ -111,13 +111,14 @@ final class AlternativeMenuView: NSView {
     }
 
     func rowIndex(at windowPoint: NSPoint) -> Int? {
-        guard let viewportPosition = viewportPosition(at: windowPoint),
-            edgeScrollDirection(at: windowPoint) == 0
-        else {
-            return nil
-        }
-        let rowPosition = state.offset + viewportPosition
-        return state.rows.firstIndex { $0.verticalRange.contains(rowPosition) }
+        let point = convert(windowPoint, from: nil)
+        let position = point.y - viewportTopInset
+        let availability = scrollAvailability
+        guard bounds.contains(point), position >= 0,
+            availability.edgeScrollDirection(at: position, viewportHeight: viewportHeight) == 0 else { return nil }
+        let offset = state.offset
+        // A partially visible row remains hittable just above the arrow's hover area.
+        return state.rowIndex(atOffset: offset + position, before: offset + viewportHeight - availability.bottomInset)
     }
 
     func rowScreenFrame(_ index: Int) -> NSRect? {
@@ -142,20 +143,8 @@ final class AlternativeMenuView: NSView {
 
     func edgeScrollDirection(at windowPoint: NSPoint) -> CGFloat {
         let point = convert(windowPoint, from: nil)
-        guard point.y >= (hasHeader ? viewportTopInset : 0), point.y < bounds.height,
-            point.x >= AlternativeMenuStyle.current.padding, point.x < bounds.width - AlternativeMenuStyle.current.padding
-        else {
-            return 0
-        }
-        let viewportPosition = point.y - viewportTopInset
-        let availability = scrollAvailability
-        if availability.canScrollUp, viewportPosition < availability.topInset {
-            return -1
-        }
-        if viewportPosition >= viewportHeight - availability.bottomInset {
-            return 1
-        }
-        return 0
+        guard bounds.contains(point), !hasHeader || point.y >= viewportTopInset else { return 0 }
+        return scrollAvailability.edgeScrollDirection(at: point.y - viewportTopInset, viewportHeight: viewportHeight)
     }
 
     @discardableResult
@@ -178,7 +167,7 @@ final class AlternativeMenuView: NSView {
             ? currentTop + pageHeight * 2 - indicatorHeight + initialTopPadding
             : currentTop - pageHeight + indicatorHeight
         if hasAdjacentPage, pageHeight > indicatorHeight,
-            let target = state.rows.firstIndex(where: { $0.verticalRange.contains(targetPosition) }) {
+            let target = state.rowIndex(atOffset: targetPosition) {
             if state.rows[target].rowHeight > pageHeight {
                 // Revealing the whole row would jump to one edge of it.
                 scrollMenuItems(by: pageOffset)
@@ -245,17 +234,6 @@ final class AlternativeMenuView: NSView {
     private func visibleRowBounds(for availability: AlternativeMenuScrollAvailability) -> (top: CGFloat, bottom: CGFloat) {
         let offset = state.offset
         return (offset + availability.topInset, offset + viewportHeight - availability.bottomInset)
-    }
-
-    private func viewportPosition(at windowPoint: NSPoint) -> CGFloat? {
-        let point = convert(windowPoint, from: nil)
-        let yInList = point.y - viewportTopInset
-        guard yInList >= 0, yInList < viewportHeight,
-            point.x >= AlternativeMenuStyle.current.padding, point.x < bounds.width - AlternativeMenuStyle.current.padding
-        else {
-            return nil
-        }
-        return yInList
     }
 
     @discardableResult

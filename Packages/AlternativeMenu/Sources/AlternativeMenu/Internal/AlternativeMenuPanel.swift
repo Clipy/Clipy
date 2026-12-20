@@ -220,9 +220,7 @@ final class AlternativeMenuPanel: NSPanel {
         layoutAndRevealSelection()
     }
 
-    func rowIndex(at point: NSPoint) -> Int? {
-        menuView.rowIndex(at: convertPoint(fromScreen: point))
-    }
+    func rowIndex(at point: NSPoint) -> Int? { menuView.rowIndex(at: convertPoint(fromScreen: point)) }
 
     func edgeScrollDirection(at point: NSPoint) -> CGFloat {
         menuView.edgeScrollDirection(at: convertPoint(fromScreen: point))
