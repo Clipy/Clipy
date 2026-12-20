@@ -1473,6 +1473,115 @@ extension AlternativeMenuSessionTests {
         #expect(!performed)
     }
 
+    @Test(arguments: [false, true], [false, true])
+    func returningToAnEdgeAfterTheParentSelectionClearsKeepsItsPreview(down: Bool, waitsForPreview: Bool) async throws {
+        var items = try threePagesOfDisabledRows()
+        let parent = items.count / 2
+        let edge = down ? 0 : items.count - 1
+        var performed: [String] = []
+        items[edge] = .action("Edge") { _ in performed.append("Edge") }
+        items[parent] = .submenu("Parent", menu: .init(items: [.action("Child") { _ in performed.append("Child") }]))
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        try sendVerticalArrow(down: down, to: root)
+        try #require(root.selection == edge)
+        try sendVerticalArrow(down: down, to: root)
+        try #require(root.selection == parent)
+        if waitsForPreview { try await waitForSubmenu(at: parent, in: root) }
+        try #require((visibleSubmenu(of: root) != nil) == waitsForPreview)
+        try sendVerticalArrow(down: down, to: root)
+        try await waitForSubmenu(at: parent, in: root)
+        try #require(root.selection == nil)
+        let child = try #require(visibleSubmenu(of: root))
+        let frame = child.frame
+
+        try sendVerticalArrow(down: down, to: root)
+        #expect(root.selection == edge)
+        #expect(root.menuView.rowScreenFrame(parent) == nil)
+        #expect(visibleSubmenu(of: root) === child)
+        #expect(root.menuView.expandedRow == parent)
+        #expect(child.frame == frame)
+        #expect(child.selection == nil)
+        try sendVerticalArrow(down: !down, isARepeat: true, to: root)
+        #expect(visibleSubmenu(of: root) === child)
+        try sendKey("\r", code: 36, to: root)
+        try await waitForDismissal(session)
+        #expect(performed == ["Edge"])
+    }
+
+    @Test(arguments: [false, true], [(true, false), (false, true), (false, false)])
+    func movingBetweenDistantRowsKeepsOnlyAnOffscreenPreview(down: Bool, nearby: (before: Bool, after: Bool)) async throws {
+        var items = try threePagesOfDisabledRows()
+        let edge = down ? 0 : items.count - 1
+        let direction = down ? 1 : -1
+        let parent = nearby.before ? edge + direction : items.count / 2
+        let target = nearby.after ? parent + direction : items.count - 1 - edge
+        items[edge] = .action("Start") { _ in }
+        items[parent] = .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+        items[target] = .action("Target") { _ in }
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        try sendVerticalArrow(down: down, to: root)
+        try #require(root.selection == edge)
+        try sendVerticalArrow(down: down, to: root)
+        try await waitForSubmenu(at: parent, in: root)
+        let child = try #require(visibleSubmenu(of: root))
+        let frame = child.frame
+        try sendVerticalArrow(down: down, to: root)
+        #expect(root.selection == target)
+        #expect((root.menuView.rowScreenFrame(parent) != nil) == nearby.after)
+        // Only a parent on neither the starting nor the destination page
+        // leaves a preview behind when the selection moves to a sibling.
+        if nearby.before || nearby.after {
+            #expect(visibleSubmenu(of: root) == nil)
+            #expect(root.menuView.expandedRow == nil)
+        } else {
+            #expect(visibleSubmenu(of: root) === child)
+            #expect(child.frame == frame)
+            #expect(root.menuView.expandedRow == parent)
+        }
+    }
+
+    @Test(arguments: [false, true], [(false, false), (true, false), (false, true), (true, true)])
+    func reselectingThePreviewedParentRestartsItsDelay(down: Bool, move: (waits: Bool, pastParent: Bool)) async throws {
+        var items = try threePagesOfDisabledRows()
+        let parent = items.count / 2
+        let edge = down ? 0 : items.count - 1
+        items[edge] = .submenu("Edge", menu: .init(items: [.action("Other child") { _ in }]))
+        items[parent] = .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        for _ in 0..<2 {
+            try sendVerticalArrow(down: down, to: root)
+        }
+        try await waitForSubmenu(at: parent, in: root)
+        let child = try #require(visibleSubmenu(of: root))
+        let frame = child.frame
+        try sendVerticalArrow(down: down, to: root)
+        try #require(root.selection == nil)
+
+        try sendVerticalArrow(down: !down, to: root)
+        try #require(root.selection == parent)
+        try #require(visibleSubmenu(of: root) === child)
+        if move.waits { try await Task.sleep(for: .milliseconds(350)) }
+        #expect(child.frame == frame)
+        if move.pastParent {
+            try sendVerticalArrow(down: down, to: root)
+            #expect(root.selection == (move.waits ? nil : parent))
+            if !move.waits { try await Task.sleep(for: .milliseconds(350)) }
+            #expect(root.selection == nil)
+            #expect(visibleSubmenu(of: root) === child)
+            #expect(child.frame == frame)
+            return
+        }
+        try sendVerticalArrow(down: !down, to: root)
+        #expect(root.selection == edge)
+        #expect(root.menuView.expandedRow == (move.waits ? parent : nil))
+        #expect(child.isVisible == move.waits)
+        try await waitForSubmenu(at: edge, in: root)
+        #expect(visibleSubmenu(of: root)?.items.first?.title == "Other child")
+    }
+
     @Test(arguments: [false, true])
     func reselectingAPendingOffscreenParentStartsAFreshSelection(byTitle: Bool) async throws {
         var items = try threePagesOfDisabledRows()

@@ -483,12 +483,16 @@ private extension AlternativeMenuSession {
         }
     }
 
-    /// Moving between siblings closes the old child immediately and opens the new
-    /// one after the submenu delay, leaving navigation in the parent.
-    func updateSubmenuForSelection(in panel: AlternativeMenuPanel, opensSubmenu: Bool) {
-        if let child = child(of: panel) {
+    /// A sibling normally closes the old child immediately. An offscreen
+    /// preview can stay in place until the next child actually opens.
+    func updateSubmenuForSelection(in panel: AlternativeMenuPanel, opensSubmenu: Bool, keepingPreview: Bool = false) {
+        if !keepingPreview, let child = child(of: panel) {
             guard child.parentRow != panel.selection else {
-                cancelSubmenuTransition()
+                // A reselected parent can still be waiting for its deadline
+                // even though the previous preview is already visible.
+                if !opensSubmenu || pendingSubmenuTransition?.transition != .open(panel, child.parentRow) {
+                    cancelSubmenuTransition()
+                }
                 return
             }
             closeSubmenus(after: panel)
@@ -545,10 +549,7 @@ extension AlternativeMenuSession {
             lastPointer = nil
         }
         if navigatesRows {
-            let direction = event.specialKey == .downArrow ? 1 : -1
-            panel.moveSelection(by: direction, wrapping: isVerticalArrowKeyNavigationLoopingEnabled, isARepeat: event.isARepeat)
-            didNavigate(in: panel, with: event.specialKey)
-            return true
+            return handleNavigationKey(event.specialKey, modifiers: modifiers, in: panel, isARepeat: event.isARepeat)
         }
         if modifiers.contains(.control), let arrow = controlArrow(for: event) {
             // NSMenu reserves these keys even without a submenu to enter or
@@ -611,8 +612,10 @@ extension AlternativeMenuSession {
     }
 
     private func handleNavigationKey(
-        _ key: NSEvent.SpecialKey?, modifiers: NSEvent.ModifierFlags, in panel: AlternativeMenuPanel
+        _ key: NSEvent.SpecialKey?, modifiers: NSEvent.ModifierFlags, in panel: AlternativeMenuPanel, isARepeat: Bool = false
     ) -> Bool {
+        let start = panel.selection
+        let keepsSelectionOnScroll = panel.keepsSelectionOnScroll
         switch key {
         case openingArrow:
             // A pointer can enter a child without highlighting an enabled row.
@@ -645,14 +648,14 @@ extension AlternativeMenuSession {
         case .downArrow, .upArrow:
             let down = key == .downArrow
             if modifiers.contains(.command) {
-                let start = panel.selection
                 clearDeferredSelection()
                 panel.moveToAdjacentGroup(down: down, from: start)
             } else if modifiers.contains(.option) {
                 clearDeferredSelection()
                 panel.moveToEdge(bottom: down)
             } else {
-                panel.moveSelection(by: down ? 1 : -1)
+                let wrapping = modifiers.isEmpty && isVerticalArrowKeyNavigationLoopingEnabled
+                panel.moveSelection(by: down ? 1 : -1, wrapping: wrapping, isARepeat: isARepeat)
             }
         case .pageUp, .pageDown:
             clearDeferredSelection()
@@ -669,19 +672,22 @@ extension AlternativeMenuSession {
         default:
             return false
         }
-        didNavigate(in: panel, with: key)
-        return true
-    }
-
-    private func didNavigate(in panel: AlternativeMenuPanel, with key: NSEvent.SpecialKey?) {
         // NSMenu keeps the typing sequence when moving within the same menu.
         lastPointer = nil
-        // Scrolling through disabled rows with an arrow can clear the highlight
-        // without replacing the open or pending preview. Paging still closes it.
+        // An arrow can clear the highlight without replacing the preview.
         if panel.selection != nil || (key != .upArrow && key != .downArrow) {
-            updateSubmenuForSelection(in: panel, opensSubmenu: true)
+            // Once the parent has lost its highlight, selecting a sibling
+            // leaves the preview alone. Returning to the parent restarts
+            // its delay without moving the child already on screen.
+            let keep = panel.menuView.expandedRow.map { parent in
+                if start != parent { return true }
+                return panel.selection != parent && !keepsSelectionOnScroll && pendingSubmenuTransition == nil
+                    && panel.menuView.submenuAnchorFrame(parent) == nil
+            } ?? false
+            updateSubmenuForSelection(in: panel, opensSubmenu: true, keepingPreview: keep)
         }
         emphasizeSelection(in: panel)
+        return true
     }
 
     private var typingSelection: AlternativeMenuTypingSelection {
