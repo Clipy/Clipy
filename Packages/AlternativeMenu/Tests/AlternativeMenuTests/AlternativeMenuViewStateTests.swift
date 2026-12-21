@@ -1,3 +1,5 @@
+// swiftlint:disable file_length
+
 //
 //  AlternativeMenuViewStateTests.swift
 //  AlternativeMenu
@@ -11,7 +13,7 @@ import Testing
 @testable import AlternativeMenu
 
 @MainActor
-struct AlternativeMenuViewStateTests {
+struct AlternativeMenuViewStateTests { // swiftlint:disable:this type_body_length
     @Test(arguments: [NSImage.SymbolScale.small, .medium, .large])
     func alignsSymbolsAndMissingImagesRegardlessOfSuppliedScale(_ scale: NSImage.SymbolScale) throws {
         let narrow = try symbol("doc", scale: scale)
