@@ -15,7 +15,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SnippetsEditor: View {
-    static let minimumContentSize = CGSize(width: 800, height: 600)
+    static let minimumContentSize = CGSize(width: 880, height: 600)
 
     @State private var state = SnippetsEditorState()
     @State private var isImporting = false
