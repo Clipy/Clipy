@@ -6,13 +6,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordner hinzufügen"
+            "value" : "Neuer Ordner"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj mapu"
+            "value" : "Nova mapa"
           }
         },
         "it" : {
@@ -30,7 +30,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar Pasta"
+            "value" : "Nova Pasta"
           }
         },
         "tr" : {
@@ -54,7 +54,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додати папку"
+            "value" : "Нова папка"
           }
         }
       },
@@ -65,19 +65,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snippet hinzufügen"
+            "value" : "Neues Snippet"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj isječak"
+            "value" : "Novi isječak"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi Snippet"
+            "value" : "Nuovo snippet"
           }
         },
         "ja" : {
@@ -89,7 +89,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar Snippet"
+            "value" : "Novo Snippet"
           }
         },
         "tr" : {
@@ -113,7 +113,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додати сніпет"
+            "value" : "Новий сніпет"
           }
         }
       },
@@ -417,10 +417,52 @@
     "Duplicate Snippet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snippet duplizieren"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تکثیر قطعه‌متن"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dupliciraj isječak"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplica snippet"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "スニペット複製"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicar Snippet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır Metni Çoğalt"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дублювати сніпет"
           }
         },
         "zh-Hans" : {
@@ -495,13 +537,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivieren/Deaktivieren"
+            "value" : "Aktiv/Inaktiv"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktiviraj/Deaktiviraj"
+            "value" : "Uključi/Isključi"
           }
         },
         "it" : {
@@ -519,13 +561,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Habilitar/Desabilitar"
+            "value" : "Ativar/Desativar"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etkinleştir/Devre Dışı Bırak"
+            "value" : "Etkin/Devre Dışı"
           }
         },
         "zh-Hans" : {
@@ -554,7 +596,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportieren"
+            "value" : "Export"
           }
         },
         "hr" : {
@@ -613,7 +655,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importieren"
+            "value" : "Import"
           }
         },
         "hr" : {
@@ -3829,7 +3871,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snippets Editor"
+            "value" : "Snippet-Editor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snippet Editor"
           }
         },
         "hr" : {
@@ -3841,7 +3889,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editor degli Snippet"
+            "value" : "Editor di snippet"
           }
         },
         "ja" : {
