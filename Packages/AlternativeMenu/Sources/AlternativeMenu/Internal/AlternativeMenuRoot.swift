@@ -16,39 +16,47 @@ struct AlternativeMenuRoot: View {
     @Environment(\.colorScheme)
     private var colorScheme
 
-    private let menuItemsCoordinateSpace = "AlternativeMenuRoot.menuItems"
-
     var body: some View {
         VStack(spacing: 0) {
             if let header {
-                header.content
-                    .frame(maxWidth: .infinity)
-                    .frame(height: header.height)
-                    .clipped()
-                    .contentShape(Rectangle())
+                // A ViewBuilder may supply zero or several views. Reserve the
+                // header height once so drawing and row hit testing agree.
+                VStack(spacing: 0) {
+                    header.content
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: header.height)
+                .clipped()
+                .contentShape(Rectangle())
             } else {
                 Color.clear.frame(height: AlternativeMenuStyle.current.padding)
             }
-            GeometryReader { geometry in
-                menuItems(viewportHeight: geometry.size.height)
-            }
+            menuItems
         }
         .alternativeMenuBackground(cornerRadius: AlternativeMenuStyle.current.cornerRadius)
     }
 
-    private func menuItems(viewportHeight: CGFloat) -> some View {
+    private var menuItems: some View {
         ScrollView(showsIndicators: false) {
             // Keep exact positions for every row, including large images.
             // Lazy height estimates can select a different row than the one hit.
             VStack(spacing: 0) {
-                ForEach(Array(state.rows.enumerated()), id: \.offset) { index, row in
+                // Capture the rows and their columns together so an item
+                // replacement cannot mix indices from different layouts.
+                let rows = state.rows
+                let iconWidths = state.iconWidths
+                let trailingColumnWidth = state.trailingColumnWidth
+                let keyColumnWidth = state.keyColumnWidth
+                let modifierColumnWidth = state.modifierColumnWidth
+                let emphasizedIndex = state.isSelectionEmphasized ? state.highlightedRowIndex : nil
+                ForEach(rows.indices, id: \.self) { index in
                     AlternativeMenuRow(
-                        row: row,
-                        isEmphasized: state.highlightedRowIndex == index && state.isSelectionEmphasized,
-                        iconWidth: state.iconWidths[index],
-                        trailingColumnWidth: state.trailingColumnWidth,
-                        keyColumnWidth: state.keyColumnWidth,
-                        modifierColumnWidth: state.modifierColumnWidth
+                        row: rows[index],
+                        isEmphasized: emphasizedIndex == index,
+                        iconWidth: iconWidths[index],
+                        trailingColumnWidth: trailingColumnWidth,
+                        keyColumnWidth: keyColumnWidth,
+                        modifierColumnWidth: modifierColumnWidth
                     )
                 }
             }
@@ -71,18 +79,7 @@ struct AlternativeMenuRoot: View {
                 scrollView?.setAccessibilityElement(false)
                 state.scrollView = scrollView
             }
-            .onGeometryChange(for: AlternativeMenuScrollAvailability.self) { [contentHeight = state.contentHeight, topPadding = header == nil ? AlternativeMenuStyle.current.padding : 0] geometry in
-                AlternativeMenuScrollAvailability(
-                    offset: max(0, -geometry.frame(in: .named(menuItemsCoordinateSpace)).minY),
-                    contentHeight: contentHeight,
-                    viewportHeight: viewportHeight,
-                    topPadding: topPadding
-                )
-            } action: {
-                state.scrollAvailability = $0
-            }
         }
-        .coordinateSpace(name: menuItemsCoordinateSpace)
         .mask {
             Rectangle()
                 .padding(.top, state.scrollAvailability.topInset)
@@ -100,8 +97,8 @@ struct AlternativeMenuRoot: View {
                 scrollIndicator("chevron.down")
             }
         }
-        .alternativeMenuAccessibility(menuAccessibilityView)
         .padding(.horizontal, AlternativeMenuStyle.current.padding)
+        .alternativeMenuAccessibility(menuAccessibilityView)
     }
 
     private var scrollIndicatorColor: Color {

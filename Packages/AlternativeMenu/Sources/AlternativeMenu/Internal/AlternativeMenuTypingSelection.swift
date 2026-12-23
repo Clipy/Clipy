@@ -20,8 +20,8 @@ import CoreServices
 /// empty submenus. Section headers, separators, and disabled items are excluded;
 /// submenu contents are not searched recursively.
 ///
-/// Accepts printable key-down events, including Shift, and Delete/Backspace. Events
-/// with Command, Option, or Control, and other navigation/control keys are ignored.
+/// Accepts printable keys, Tab/Backtab, and Delete/Backspace. Shift-Escape ends the sequence.
+/// Events with Command, Option, or Control, and other navigation/control keys are ignored.
 /// `AlternativeMenuSession` routes events here only when a header control is not
 /// focused and IME composition is inactive, after handling menu commands and shortcuts.
 /// The session applies the returned index to highlight and reveal the matching row.
@@ -50,6 +50,17 @@ final class AlternativeMenuTypingSelection {
         }
     }
 
+    /// A space continues a title during type selection and confirms the
+    /// highlighted item after the system's type selection timeout.
+    func continuesSequence(with event: NSEvent) -> Bool {
+        guard let selector else { return false }
+        return !UCTypeSelectWouldResetBuffer(selector, nil, timestamp(for: event))
+    }
+
+    private func timestamp(for event: NSEvent) -> TimeInterval {
+        event.timestamp == 0 ? ProcessInfo.processInfo.systemUptime : event.timestamp
+    }
+
     /// Processes a typing event and returns a selection candidate.
     ///
     /// - Returns: `handled` indicates whether the event was consumed. A `nil` index
@@ -62,11 +73,13 @@ final class AlternativeMenuTypingSelection {
             return (false, nil)
         }
         let deletes = event.specialKey == .delete || event.specialKey == .backspace
-        guard deletes || (event.specialKey == nil && !CharacterSet.controlCharacters.contains(first)) else {
+        let tabs = event.specialKey == .tab || event.specialKey == .backTab
+        let cancels = key == "\u{1b}" && event.modifierFlags.contains(.shift)
+        guard deletes || tabs || cancels || (event.specialKey == nil && !CharacterSet.controlCharacters.contains(first)) else {
             return (false, nil)
         }
 
-        let timestamp = event.timestamp == 0 ? ProcessInfo.processInfo.systemUptime : event.timestamp
+        let timestamp = timestamp(for: event)
         var updatesSelection = DarwinBoolean(false)
         guard UCTypeSelectAddKeyToSelector(selector, key as CFString, timestamp, &updatesSelection) == noErr else {
             reset()

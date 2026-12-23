@@ -37,14 +37,7 @@ struct PasteboardContent: Equatable {
         return stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     var stringValue: String? {
-        guard
-            let data = data(for: .string) ?? data(for: .deprecatedString) ??
-                // Links copied from share sheets may only provide URL data,
-                // so read it as text when no string representation is available.
-                data(for: .URL) ?? data(for: .deprecatedURL)
-        else {
-            return nil
-        }
+        guard let type = NSPasteboard.preferredTextType(in: types), let data = data(for: type) else { return nil }
         return String(data: data, encoding: .utf8)
     }
     var colorCodeImage: NSImage? {
@@ -157,7 +150,7 @@ struct PasteboardContent: Equatable {
 }
 
 extension PasteboardContent {
-    func writeObjects(to pasteboard: any PasteboardProtocol) {
+    func writeObjects(to pasteboard: any PasteboardProtocol) -> Bool {
         let pasteboardItems = self.pasteboardItems
         let filenamesAsset = self.assets.first(where: { $0.type == .deprecatedFilenames })
 
@@ -165,10 +158,13 @@ extension PasteboardContent {
         // File URLs are normally written as per-item fileURL data.
         // Keep NSFilenamesPboardType on the pasteboard root for legacy history entries
         // and apps that only understand the deprecated filenames flavor.
-        if let filenamesAsset {
+        if let filenamesAsset, pasteboardItems.isEmpty {
+            return pasteboard.setData(filenamesAsset.data, forType: filenamesAsset.type)
+        } else if let filenamesAsset {
             pasteboard.setData(filenamesAsset.data, forType: filenamesAsset.type)
         }
-        pasteboard.writeObjects(pasteboardItems)
+        // writeObjects([]) can succeed even when the pasteboard is empty.
+        return pasteboard.writeObjects(pasteboardItems)
     }
 }
 

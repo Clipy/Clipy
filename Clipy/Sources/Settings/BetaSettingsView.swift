@@ -1,3 +1,15 @@
+//
+//  BetaSettingsView.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/09/16.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import Settings
 import Sharing
 import SwiftUI
@@ -15,8 +27,6 @@ struct BetaSettingsView: View {
     private var pastesAndDeletesHistoryWithModifier
     @Shared(.pasteAndDeleteHistoryModifier)
     private var pasteAndDeleteHistoryModifier
-    @Shared(.observesScreenshots)
-    private var observesScreenshots
 
     var body: some View {
         VStack(spacing: 0) {
@@ -26,7 +36,7 @@ struct BetaSettingsView: View {
                 .padding(.top, 20)
 
             SettingsGrid {
-                SettingsSection(title: .Settings.modifierKeyActions, bottomDivider: true) {
+                SettingsSection(title: .Settings.modifierKeyActions) {
                     Toggle(
                         .Settings.pasteAsPlainText,
                         isOn: Binding($pastesPlainTextWithModifier)
@@ -59,13 +69,6 @@ struct BetaSettingsView: View {
 
                     Text(.Settings.holdTheSelectedKeyWhileChoosingAHistoryItemToPerformTheAction)
                         .settingDescription()
-                }
-
-                SettingsSection(title: .Settings.screenshot) {
-                    Toggle(
-                        .Settings.saveScreenshotsInHistory,
-                        isOn: Binding($observesScreenshots)
-                    )
                 }
             }
         }

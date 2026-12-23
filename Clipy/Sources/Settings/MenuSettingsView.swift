@@ -1,3 +1,15 @@
+//
+//  MenuSettingsView.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/09/16.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import Settings
 import Sharing
 import SwiftUI
@@ -13,6 +25,8 @@ struct MenuSettingsView: View {
     private var allowsDuplicateHistory
     @Shared(.overwritesDuplicateHistory)
     private var overwritesDuplicateHistory
+    @Shared(.excludesSnippetsFromHistory)
+    private var excludesSnippetsFromHistory
     @Shared(.marksMenuItemsWithNumbers)
     private var marksMenuItemsWithNumbers
     @Shared(.startsMenuItemTitlesAtZero)
@@ -85,6 +99,10 @@ struct MenuSettingsView: View {
                 )
                 .padding(.leading, 20)
                 .disabled(!allowsDuplicateHistory)
+                Toggle(
+                    .Settings.excludePastedSnippetsFromHistory,
+                    isOn: Binding($excludesSnippetsFromHistory)
+                )
             }
 
             SettingsSection(title: .Settings.menuItems, bottomDivider: true) {
