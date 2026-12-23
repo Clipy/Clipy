@@ -48,6 +48,7 @@ enum Symbol: String, CaseIterable {
     case pinFill = "pin.fill"
     case plus
     case plusCircle = "plus.circle"
+    case plusSquareOnSquare = "plus.square.on.square"
     case squareAndArrowDown = "square.and.arrow.down"
     case squareAndArrowUp = "square.and.arrow.up"
     case squareGrid2x2 = "square.grid.2x2"
