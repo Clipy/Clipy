@@ -52,16 +52,7 @@ struct SnippetsXMLFile: Transferable {
 // MARK: - Import
 extension SnippetsXMLFile {
     init(contentsOf url: URL) throws {
-        let hasAccess = url.startAccessingSecurityScopedResource()
-        defer {
-            if hasAccess {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-        let data = try Data(contentsOf: url)
-        var options = AEXMLOptions()
-        options.parserSettings.shouldTrimWhitespace = false
-        let document = try AEXMLDocument(xml: data, options: options)
+        let document = try AEXMLDocument(contentsOf: url)
         folders = document[Element.folders.rawValue]
             .children
             .map { folder in
@@ -96,6 +87,6 @@ extension SnippetsXMLFile {
                     snippetElement.addChild(name: Element.content.rawValue, value: snippet.content)
                 }
         }
-        return Data(document.xml.utf8)
+        return document.sanitizedXMLData
     }
 }
