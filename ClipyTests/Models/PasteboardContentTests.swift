@@ -330,7 +330,9 @@ struct PasteboardContentTests {
         #expect(content.hash != changedDataContent.hash)
         #expect(content.hash != changedOrderContent.hash)
     }
+}
 
+extension PasteboardContentTests {
     @Test(arguments: ["", " ", "\t\r\n", "\u{00a0}\u{3000}"])
     func emptyAndWhitespaceOnlyStringsAreBlank(string: String) throws {
         let modernContent = try #require(
@@ -359,6 +361,32 @@ struct PasteboardContentTests {
         #expect(modernContent.isBlankText)
         #expect(deprecatedContent.isBlankText)
         #expect(mixedContent.isBlankText)
+    }
+
+    @Test
+    func rtfAsPrimaryTypeUsesPlainTextForBlankCheck() throws {
+        let content = try #require(PasteboardContent(assets: [
+            .init(type: .rtf, data: Data(#"{\rtf1\par}"#.utf8)),
+            .init(type: .string, data: Data("\n".utf8))
+        ]))
+
+        #expect(content.isBlankText)
+    }
+
+    @Test(arguments: [
+        ("<br>", "\n", true),
+        ("<p> \t</p>", " \t", true),
+        ("<b>Hello</b>", "Hello", false),
+        ("<b>Hello</b>", nil, false)
+    ])
+    func htmlAsPrimaryTypeUsesPlainTextForBlankCheck(html: String, text: String?, isBlank: Bool) throws {
+        var assets = [PasteboardContent.Asset(type: .html, data: Data(html.utf8))]
+        if let text {
+            assets.append(PasteboardContent.Asset(type: .string, data: Data(text.utf8)))
+        }
+        let content = try #require(PasteboardContent(assets: assets))
+
+        #expect(content.isBlankText == isBlank)
     }
 
     @Test(arguments: ["a", " text ", "\ntext\n"])

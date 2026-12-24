@@ -28,8 +28,8 @@ struct PasteboardContent: Equatable {
 
     var isBlankText: Bool {
         guard
-            let primaryType = types.first,
-            [.string, .deprecatedString, .rtf, .deprecatedRTF].contains(primaryType),
+            let primaryType = types.first?.availableType,
+            [.string, .rtf, .html].contains(primaryType),
             let stringValue
         else {
             return false
