@@ -1,3 +1,10 @@
+//
+//  AlternativeMenuAccessibilityViewTests.swift
+//  AlternativeMenu
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import AppKit
 import Testing
 
@@ -77,6 +84,175 @@ struct AlternativeMenuAccessibilityViewTests {
         #expect(current.accessibilityPerformCancel())
         #expect(pressed == [0])
         #expect(cancellations == 1)
+    }
+
+    @Test
+    func exposesFullFramesAndRevealsOffscreenRowsWithoutPerformingActions() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
+        defer { session.dismiss() }
+        let line = AlternativeMenuStyle.current.minimumRowHeight
+        let count = Int(screen.frame.height / line) + 30
+        var performed = false
+        session.present(
+            at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY),
+            menu: .init(items: (0..<count).map { index in
+                .action("Row \(index)", isEnabled: index != 1) { _ in performed = true }
+            })
+        )
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityVisibleChildren() as? [NSAccessibilityElement])
+        try #require(rows.count == count)
+        let first = rows[0]
+        let last = rows[count - 1]
+        #expect(menu.accessibilityFrame() == root.frame)
+        #expect(root.menuView.rowScreenFrame(count - 1) == nil)
+        let offscreen = last.accessibilityFrame()
+        #expect(offscreen.height == line)
+        #expect(offscreen.width == root.frame.width)
+        #expect(offscreen.maxY < root.frame.minY)
+        for verticalPosition in [offscreen.minY, offscreen.midY] {
+            let point = NSPoint(x: offscreen.midX, y: verticalPosition)
+            #expect(menu.accessibilityHitTest(point) as? NSAccessibilityElement === last)
+            #expect(root.rowIndex(at: point) == nil)
+        }
+        let outside = NSPoint(x: offscreen.maxX, y: offscreen.midY)
+        #expect(menu.accessibilityHitTest(outside) as? NSAccessibilityElement == nil)
+
+        menu.setAccessibilitySelectedChildren([last, first])
+        #expect(root.selection == count - 1)
+        #expect(root.menuView.rowScreenFrame(count - 1) == nil)
+
+        last.setAccessibilitySelected(true)
+        #expect(root.selection == count - 1)
+        #expect(last.accessibilityFrame() == root.menuView.rowScreenFrame(count - 1))
+        #expect(first.accessibilityFrame().minY > root.frame.maxY)
+        #expect(menu.accessibilitySelectedChildren()?.first as? NSAccessibilityElement === last)
+        first.setAccessibilitySelected(false)
+        #expect(root.selection == count - 1)
+
+        rows[1].setAccessibilitySelected(true)
+        #expect(rows[1].accessibilityFrame() == root.menuView.rowScreenFrame(1))
+        #expect(root.selection == nil)
+        first.setAccessibilitySelected(true)
+        rows[1].setAccessibilitySelected(true)
+        #expect(root.selection == 0)
+        first.setAccessibilitySelected(false)
+        #expect(root.selection == nil)
+
+        menu.setAccessibilitySelectedChildren([first])
+        #expect(root.selection == 0)
+        #expect(first.accessibilityFrame() == root.menuView.rowScreenFrame(0))
+        menu.setAccessibilitySelectedChildren([])
+        #expect(first.isAccessibilitySelected())
+        menu.setAccessibilitySelectedChildren([rows[1]])
+        #expect(root.selection == nil)
+        #expect(session.isVisible)
+        #expect(!performed)
+
+        session.updateItems([.action("New") { _ in performed = true }])
+        first.setAccessibilitySelected(true)
+        menu.setAccessibilitySelectedChildren([first])
+        #expect(root.selection == nil)
+        #expect(first.accessibilityFrame().isEmpty)
+        #expect(!first.accessibilityPerformPress())
+        #expect(menu.accessibilityVisibleChildren()?.count == 1)
+        #expect(!performed)
+    }
+
+    @Test
+    func anOffscreenAccessibilitySelectionSurvivesADisabledRowRequestOnlyWithoutScrolling() throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root, mouseLocation: { .zero })
+        defer { session.dismiss() }
+        let count = Int(screen.frame.height / AlternativeMenuStyle.current.minimumRowHeight) * 2
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        let disabled = AlternativeMenuItem.action("Disabled", isEnabled: false) { _ in }
+        items[1] = disabled
+        items.append(disabled)
+        session.present(at: NSPoint(x: screen.frame.midX, y: screen.frame.midY), menu: .init(items: items))
+        let menu = root.menuView.menuAccessibilityView
+        let rows = try #require(menu.accessibilityChildren() as? [NSAccessibilityElement])
+        menu.setAccessibilitySelectedChildren([rows[count - 1]])
+        try #require(root.menuView.rowScreenFrame(count - 1) == nil)
+
+        rows[1].setAccessibilitySelected(true)
+        #expect(root.selection == count - 1)
+        rows[count].setAccessibilitySelected(true)
+        #expect(root.menuView.rowScreenFrame(count - 1) != nil)
+        #expect(root.selection == nil)
+    }
+
+    @Test
+    func openingArrowEntersAnOffscreenAccessibilitySelectionWithoutScrolling() throws {
+        _ = NSApplication.shared
+        let primary = try #require(NSScreen.screens.first)
+        let screen = try #require(NSScreen.screens.last)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        let style = AlternativeMenuStyle.current
+        let count = Int(screen.frame.height / style.minimumRowHeight) + 30
+        var items = Array(repeating: AlternativeMenuItem.action("Row") { _ in }, count: count)
+        items.append(.submenu("Parent", menu: .init(items: [.action("Child") { _ in }])))
+        session.present(
+            at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - style.screenEdgeInset - style.padding),
+            menu: .init(items: items)
+        )
+        let menu = root.menuView.menuAccessibilityView
+        let parent = try #require(menu.accessibilityChildren()?.last as? NSAccessibilityElement)
+        let offscreen = parent.accessibilityFrame()
+        menu.setAccessibilitySelectedChildren([parent])
+        try #require(root.selection == count)
+        try #require(root.menuView.rowScreenFrame(count) == nil)
+
+        let arrow: NSEvent.SpecialKey = root.isRightToLeft ? .leftArrow : .rightArrow
+        let characters = String(arrow.unicodeScalar)
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: root.windowNumber, context: nil,
+            characters: characters, charactersIgnoringModifiers: characters,
+            isARepeat: false, keyCode: root.isRightToLeft ? 123 : 124
+        ))
+        #expect(session.handleKey(event))
+
+        let child = try #require(root.childWindows?.first as? AlternativeMenuPanel)
+        #expect(child.isVisible)
+        #expect(child.selection == 0)
+        #expect(parent.isAccessibilityExpanded())
+        #expect(parent.accessibilityFrame() == offscreen)
+        #expect(root.menuView.rowScreenFrame(count) == nil)
+        #expect(child.frame.minX == -style.padding)
+        #expect(child.frame.minY == primary.visibleFrame.minY + style.screenEdgeInset)
+        #expect(child.frame.width == ceil(child.menuView.preferredWidth) - style.padding - style.screenEdgeInset)
+    }
+
+    @Test(arguments: [true, false])
+    func accessibilitySelectionClosesAnUnrelatedChildAndDoesNotEnterTheNewOne(siblingEnabled: Bool) async throws {
+        _ = NSApplication.shared
+        let screen = try #require(NSScreen.main)
+        let root = AlternativeMenuPanel()
+        let session = AlternativeMenuSession(root: root)
+        defer { session.dismiss() }
+        let child = AlternativeMenu(items: [.action("Action") { _ in }])
+        session.present(
+            at: NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY),
+            menu: .init(items: [.submenu("First", menu: child), .submenu("Second", menu: child, isEnabled: siblingEnabled)])
+        )
+        let rows = try #require(root.menuView.menuAccessibilityView.accessibilityChildren() as? [NSAccessibilityElement])
+        try #require(rows.count == 2)
+        try #require(rows[0].accessibilityPerformPress())
+        #expect(rows[0].isAccessibilityExpanded())
+        rows[1].setAccessibilitySelected(true)
+        #expect(!rows[0].isAccessibilityExpanded())
+        #expect(root.selection == (siblingEnabled ? 1 : 0))
+        try await Task.sleep(for: .milliseconds(350))
+        #expect(root.menuView.expandedRow == nil)
+        #expect(root.menuView.isSelectionEmphasized)
     }
 
     @Test

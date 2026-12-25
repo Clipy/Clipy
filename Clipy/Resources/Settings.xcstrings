@@ -137,7 +137,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj aplikaciju kako se sadržaj kopiran iz nje više ne bi spremao u povijest."
+            "value" : "Dodaj aplikaciju za prekidanje spremanja povijesti iz nje."
           }
         },
         "it" : {
@@ -190,7 +190,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preostali elementi povijesti grupiraju se u mape. Postavi na 0 za grupiranje cijele povijesti u mape."
+            "value" : "Preostali elementi povijesti se grupiraju u mape. Postavi na 0 za grupiranje cijele povijesti u mape."
           }
         },
         "ja" : {
@@ -373,7 +373,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traži aktualiziranja automatski"
+            "value" : "Automatski traži nove verzije"
           }
         },
         "it" : {
@@ -550,7 +550,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postavke beta funkcija možda se neće sačuvati nakon aktualiziranja."
+            "value" : "Postavke beta funkcija se možda neće sačuvati nakon aktualiziranja."
           }
         },
         "it" : {
@@ -662,7 +662,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Promjene stupaju na snagu pri sljedećem pokretanju aplikacije Clipy. Dnevnici korištenja ne sadrže osobne podatke ni kopirani sadržaj."
+            "value" : "Promjene stupaju na snagu pri sljedećem pokretanju aplikacije Clipy. Dnevnici korištenja ne sadrže osobne podatke niti kopirani sadržaj."
           }
         },
         "ja" : {
@@ -845,7 +845,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povremeno izbriši povijest"
+            "value" : "Periodično izbriši povijest"
           }
         },
         "it" : {
@@ -1140,7 +1140,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sadržaj kopiran na drugim Appleovim uređajima neće se spremati u povijest."
+            "value" : "Sadržaj kopiran na drugim Appleovim uređajima se neće spremati u povijest."
           }
         },
         "it" : {
@@ -1553,7 +1553,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne spremaj sadržaj označen kao povjerljiv u povijest"
+            "value" : "Nemoj spremati sadržaj koji je označen kao povjerljiv u povijest"
           }
         },
         "it" : {
@@ -1612,7 +1612,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne spremaj sadržaj univerzalnog međuspremnika u povijest"
+            "value" : "Nemoj spremati sadržaj univerzalnog međuspremnika u povijest"
           }
         },
         "it" : {
@@ -2368,6 +2368,65 @@
         }
       }
     },
+    "Exclude pasted snippets from history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingefügte Textbausteine vom Verlauf ausschließen"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قطعه‌متن‌های جای‌گذاری‌شده در تاریخچه ذخیره نشوند"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne spremaj zalijepljene isječke u povijest"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escludi gli snippet incollati dalla cronologia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペーストしたスニペットを履歴に保存しない"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir da lista de histórico os snippets colados"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıştırılan hazır metinleri geçmişe kaydetme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не зберігати вставлені сніпети в історії"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不将粘贴的片段保存到历史记录"
+          }
+        }
+      }
+    },
     "Excluded applications" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2563,7 +2622,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prema postavkama sustava"
+            "value" : "Prati sustav"
           }
         },
         "it" : {
@@ -2805,7 +2864,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Istakni prvi element pri otvaranju izbornika prečacem"
+            "value" : "Istakni prvu stavku pri otvaranju izbornika prečacem"
           }
         },
         "it" : {
@@ -2982,7 +3041,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Broj elemenata povijesti na najvišoj razini:"
+            "value" : "Broj stavki povijesti prikazane na najvišoj razini:"
           }
         },
         "it" : {
@@ -3289,7 +3348,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za izvršavanje radnje drži odabranu tipku pritisnutom pri odabiru elementa povijesti."
+            "value" : "Za izvršavanje radnje drži odabranu tipku pritisnutom pri odabiru stavki povijesti."
           }
         },
         "it" : {
@@ -4115,7 +4174,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elementi izbornika:"
+            "value" : "Stavke izbornika:"
           }
         },
         "ja" : {
@@ -4239,7 +4298,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Radnje modifikacijskih tipki:"
+            "value" : "Radnje modifikacijske tipke:"
           }
         },
         "it" : {
@@ -4665,7 +4724,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaži traku za pretraživanje u izbornicima otvorenima prečacem"
+            "value" : "Pokaži traku za pretraživanje u izbornicima prečaca"
           }
         },
         "it" : {
@@ -4730,7 +4789,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ovaj prečac možeš promijeniti, ali ga ne možeš ukloniti kako bi postavke bile dostupne čak i ako ne možeš otvoriti izbornik."
+            "value" : "Kako bi Postavke ostale dostupne čak i ako ne možeš otvoriti izbornik, ovaj se prečac može promijeniti, ali se ne može ukloniti."
           }
         },
         "it" : {
@@ -5449,7 +5508,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spremi duplikate sadržaja međuspremnika"
+            "value" : "Spremi duple sadržaja međuspremnika"
           }
         },
         "it" : {
@@ -5626,7 +5685,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slika ekrana:"
+            "value" : "Snimka ekrana:"
           }
         },
         "it" : {
@@ -6104,7 +6163,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaži savjete alata za elemente izbornika"
+            "value" : "Pokaži savjete alata za stavke izbornika"
           }
         },
         "it" : {
@@ -6458,7 +6517,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Počni numeriranje od 0"
+            "value" : "Počni brojati od 0"
           }
         },
         "it" : {
@@ -7119,7 +7178,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za preglede se koriste postavke koje su vrijedile pri kopiranju. Spremljeni pregledi ostaju nepromijenjeni."
+            "value" : "Pregledi koriste postavke koje su vrijedile pri kopiranju. Spremljeni pregledi ostaju nepromijenjeni."
           }
         },
         "it" : {
@@ -7184,7 +7243,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isključi ovu opciju za prelazak na zadnji element tipkom sa strelicom prema gore."
+            "value" : "Isključi ovu opciju za prelazak na zadnju stavku pomoću tipk sa strelicom prema gore."
           }
         },
         "it" : {
@@ -7373,7 +7432,7 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boje s CSS nazivima"
+            "value" : "Boje s CSS imenima"
           }
         },
         "it" : {

@@ -46,7 +46,8 @@ public extension AlternativeMenuSession {
     ///     navigation resumes. Shortcuts require an explicit `true` while a header
     ///     control has focus. Typing selection stays disabled during header focus.
     ///     Marked text bypasses this policy so the input method handles composition.
-    ///     Otherwise, Escape and Command-period dismiss before consulting it.
+    ///     Otherwise, unmodified Escape, unmodified keypad Clear, and Command-period
+    ///     dismiss the menu before this policy runs.
     ///   - onDismiss: A callback retained by the session and called synchronously
     ///     on the main actor after the presentation's windows are hidden and its
     ///     event monitors removed. It runs for activation, cancellation, replacement,
