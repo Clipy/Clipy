@@ -2964,65 +2964,6 @@
         }
       }
     },
-    "History imported" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verlauf importiert"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تاریخچه درون‌ریزی شد"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Povijest je uvezena"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cronologia importata"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "履歴をインポートしました"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Histórico importado"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçmiş içe aktarıldı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Історію імпортовано"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已导入历史记录"
-          }
-        }
-      }
-    },
     "History items shown at the top level:" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3206,126 +3147,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportiert den Textverlauf in eine XML-Datei. Bilder und Dateien werden nicht einbezogen. Beim Importieren wird bereits vorhandener Verlauf übersprungen."
+            "value" : "Exportiert den Textverlauf in eine XML-Datei. Bilder und Dateien werden nicht einbezogen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exports text history to an XML file. Images and files are not included. When importing, history that already exists is skipped."
+            "value" : "Exports text history to an XML file. Images and files are not included."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تاریخچهٔ متنی را در یک فایل XML برون‌بری می‌کند. تصاویر و فایل‌ها شامل نمی‌شوند. هنگام درون‌ریزی، موارد موجود در تاریخچه نادیده گرفته می‌شوند."
+            "value" : "تاریخچهٔ متنی را در یک فایل XML برون‌بری می‌کند. تصاویر و فایل‌ها شامل نمی‌شوند."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Izvozi tekstualnu povijest u XML datoteku. Slike i datoteke nisu uključene. Pri uvozu se preskače povijest koja već postoji."
+            "value" : "Izvozi tekstualnu povijest u XML datoteku. Slike i datoteke nisu uključene."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esporta la cronologia di testo in un file XML. Immagini e file non sono inclusi. Durante l'importazione, la cronologia già presente viene saltata."
+            "value" : "Esporta la cronologia di testo in un file XML. Immagini e file non sono inclusi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テキストの履歴を XML ファイルにエクスポートします。画像やファイルは含まれません。インポート時、すでにある履歴はスキップされます。"
+            "value" : "テキストの履歴を XML ファイルにエクスポートします。画像やファイルは含まれません。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporta o histórico de texto para um arquivo XML. Imagens e arquivos não são incluídos. Ao importar, o histórico que já existe é ignorado."
+            "value" : "Exporta o histórico de texto para um arquivo XML. Imagens e arquivos não são incluídos."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metin geçmişini bir XML dosyasına aktarır. Görseller ve dosyalar dahil edilmez. İçe aktarırken zaten var olan geçmiş atlanır."
+            "value" : "Metin geçmişini bir XML dosyasına aktarır. Görseller ve dosyalar dahil edilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Експортує текстову історію у файл XML. Зображення та файли не включаються. Під час імпорту наявні записи історії пропускаються."
+            "value" : "Експортує текстову історію у файл XML. Зображення та файли не включаються."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将文本历史记录导出为 XML 文件。不包括图像和文件。导入时会跳过已存在的历史记录。"
-          }
-        }
-      }
-    },
-    "historyImportFailedDescription" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die ausgewählte Datei ist keine Clipy-Verlaufsdatei."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The selected file is not a Clipy history file."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فایل انتخاب‌شده فایل تاریخچهٔ Clipy نیست."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odabrana datoteka nije Clipy datoteka povijesti."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il file selezionato non è un file di cronologia di Clipy."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選択したファイルは Clipy の履歴ファイルではありません。"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O arquivo selecionado não é um arquivo de histórico do Clipy."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seçilen dosya bir Clipy geçmiş dosyası değil."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вибраний файл не є файлом історії Clipy."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所选文件不是 Clipy 历史记录文件。"
+            "value" : "将文本历史记录导出为 XML 文件。不包括图像和文件。"
           }
         }
       }
@@ -6672,65 +6548,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工具提示："
-          }
-        }
-      }
-    },
-    "Unable to import history" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verlauf kann nicht importiert werden"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "درون‌ریزی تاریخچه ممکن نیست"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nije moguće uvesti povijest"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile importare la cronologia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "履歴をインポートできませんでした"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível importar o histórico"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geçmiş içe aktarılamadı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не вдалося імпортувати історію"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法导入历史记录"
           }
         }
       }

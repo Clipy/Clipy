@@ -189,31 +189,20 @@ private struct PreferredLanguagePicker: View {
 }
 
 private struct HistoryBackupButtons: View {
-    private enum ImportResult {
-        case succeeded
-        case failed
+    @Dependency(\.pasteboardHistoryRepository)
+    private var pasteboardHistoryRepository
 
-        var title: Text {
-            switch self {
-            case .succeeded: Text(.Settings.historyImported)
-            case .failed: Text(.Settings.unableToImportHistory)
-            }
-        }
-    }
-
-    @Dependency(\.pasteboardHistoryTransfer)
-    private var pasteboardHistoryTransfer
+    @Shared(.reordersClipsAfterPasting)
+    private var reordersClipsAfterPasting
 
     @State private var isImporting = false
     @State private var isExporting = false
     @State private var exportFile: PasteboardHistoryXMLFile?
-    @State private var importResult: ImportResult?
 
     var body: some View {
         HStack {
             Button(.Settings.exportHistory) {
-                exportFile = pasteboardHistoryTransfer.makeExportFile()
-                isExporting = true
+                exportHistory()
             }
             Button(.Settings.importHistory) {
                 isImporting = true
@@ -244,29 +233,23 @@ private struct HistoryBackupButtons: View {
             }
         )
         .fileDialogDefaultDirectory(URL(fileURLWithPath: NSHomeDirectory()))
-        .alert(
-            importResult.map(\.title) ?? Text(verbatim: ""),
-            isPresented: Binding(
-                get: { importResult != nil },
-                set: { if !$0 { importResult = nil } }
-            ),
-            presenting: importResult,
-            actions: { _ in },
-            message: { result in
-                if result == .failed {
-                    Text(.Settings.historyImportFailedDescription)
-                }
-            }
-        )
+    }
+
+    private func exportHistory() {
+        guard let texts = pasteboardHistoryRepository.fetchAllTexts(sortsByCreatedAt: !reordersClipsAfterPasting) else {
+            NSSound.beep()
+            return
+        }
+        exportFile = PasteboardHistoryXMLFile(contents: texts)
+        isExporting = true
     }
 
     private func importHistory(from url: URL) {
         do {
             let file = try PasteboardHistoryXMLFile(contentsOf: url)
-            pasteboardHistoryTransfer.importHistories(from: file)
-            importResult = .succeeded
+            try pasteboardHistoryRepository.importHistories(file.contents)
         } catch {
-            importResult = .failed
+            NSSound.beep()
         }
     }
 }
