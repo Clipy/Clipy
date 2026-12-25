@@ -1,3 +1,13 @@
+//
+//  PasteboardHistoryXMLFile.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import AEXML
 import CoreTransferable
 import Foundation
@@ -36,16 +46,7 @@ struct PasteboardHistoryXMLFile: Transferable {
 // MARK: - Import
 extension PasteboardHistoryXMLFile {
     init(contentsOf url: URL) throws {
-        let hasAccess = url.startAccessingSecurityScopedResource()
-        defer {
-            if hasAccess {
-                url.stopAccessingSecurityScopedResource()
-            }
-        }
-        let data = try Data(contentsOf: url)
-        var options = AEXMLOptions()
-        options.parserSettings.shouldTrimWhitespace = false
-        guard let document = try? AEXMLDocument(xml: data, options: options),
+        guard let document = try? AEXMLDocument(contentsOf: url),
               document.root.name == Element.histories.rawValue else {
             throw ImportError.invalidDocument
         }
@@ -67,6 +68,6 @@ extension PasteboardHistoryXMLFile {
             let historyElement = root.addChild(name: Element.history.rawValue)
             historyElement.addChild(name: Element.content.rawValue, value: content)
         }
-        return Data(document.xml.utf8)
+        return document.sanitizedXMLData
     }
 }

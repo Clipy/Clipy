@@ -91,6 +91,25 @@ struct PasteboardHistoryTransferTests {
         #expect(try readXML(data).contents == contents)
     }
 
+    @Test
+    func readingXMLFileRemovesInvalidControlCharacters() throws {
+        let xml = "<histories><history><content>A\u{1B}B&#x1B;C\tD</content></history></histories>"
+
+        let file = try readXML(Data(xml.utf8))
+
+        #expect(file.contents == ["ABC\tD"])
+    }
+
+    @Test
+    func exportedXMLFileWithControlCharactersCanBeRead() async throws {
+        let file = PasteboardHistoryXMLFile(contents: ["\u{1B}[31mRed\u{0}", "\u{1B}", "Plain"])
+
+        let data = try await exportedData(file)
+
+        // A history with only control characters becomes empty, so it is skipped.
+        #expect(try readXML(data).contents == ["[31mRed", "Plain"])
+    }
+
     // MARK: - Export
     @Test(arguments: [false, true])
     func exportWritesTextHistoriesFromNewestToOldest(reordersClipsAfterPasting: Bool) throws {
