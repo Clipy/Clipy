@@ -2,6 +2,21 @@ name: Build and Attest Release DMG
 
 on:
   workflow_call:
+    secrets:
+      GOOGLE_SERVICE_INFO_PLIST_BASE64:
+        required: true
+      CERTIFICATES_APP_CLIENT_ID:
+        required: true
+      CERTIFICATES_APP_PRIVATE_KEY:
+        required: true
+      MATCH_PASSWORD:
+        required: true
+      APP_STORE_CONNECT_API_KEY_KEY_ID:
+        required: true
+      APP_STORE_CONNECT_API_KEY_ISSUER_ID:
+        required: true
+      APP_STORE_CONNECT_API_KEY_CONTENT:
+        required: true
     outputs:
       dmg-path:
         description: File name of the notarized DMG
