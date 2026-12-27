@@ -172,7 +172,7 @@ extension AppDelegate: NSApplicationDelegate {
         firebase.configure()
         // Check Accessibility Permission
         if pastesAutomatically {
-            Accessibility.isAccessibilityEnabled(isPrompt: true)
+            Accessibility.requestAccessIfNeeded()
         }
 
         // Show Login Item
@@ -210,7 +210,7 @@ private extension AppDelegate {
             .filter { $0 }
             .receive(on: mainQueue)
             .sink { _ in
-                Accessibility.isAccessibilityEnabled(isPrompt: true)
+                Accessibility.requestAccessIfNeeded()
             }
             .store(in: &cancellables)
         // Login Item

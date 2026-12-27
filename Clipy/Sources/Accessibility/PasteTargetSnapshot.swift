@@ -20,8 +20,8 @@ struct PasteTargetSnapshot {
     private let pid: pid_t
     private let original: CFRange
 
-    init?() {
-        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+    init?(processIdentifier: pid_t? = nil) {
+        guard let pid = processIdentifier ?? NSWorkspace.shared.frontmostApplication?.processIdentifier,
               let element = Self.focusedElement(for: pid),
               let original = Self.selection(in: element) else { return nil }
         self.pid = pid
