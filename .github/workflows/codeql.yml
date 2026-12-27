@@ -75,7 +75,7 @@ jobs:
 
     - name: Run manual build steps
       run: |
-        /Applications/Xcode_27.0.app/Contents/Developer/usr/bin/xcodebuild \
+        /Applications/Xcode_27.3.app/Contents/Developer/usr/bin/xcodebuild \
           CODE_SIGN_IDENTITY="" \
           CODE_SIGNING_REQUIRED=NO \
           CODE_SIGNING_ALLOWED=NO \
