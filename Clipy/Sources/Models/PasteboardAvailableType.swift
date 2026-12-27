@@ -18,11 +18,11 @@ enum PasteboardAvailableType: String, Equatable, CaseIterable {
     case string = "String"
     case rtf = "RTF"
     case rtfd = "RTFD"
-    case html = "HTML"
     case pdf = "PDF"
     case filenames = "Filenames"
     case url = "URL"
     case tiff = "TIFF"
+    case html = "HTML"
 
     static func availableTypes(
         from pasteboardTypes: [NSPasteboard.PasteboardType],
@@ -68,7 +68,30 @@ enum PasteboardAvailableType: String, Equatable, CaseIterable {
     }
 }
 
-private extension NSPasteboard.PasteboardType {
+extension PasteboardAvailableType {
+    var symbol: Symbol {
+        switch self {
+        case .string, .rtf, .rtfd:
+            .textAlignLeft
+        case .html:
+            .chevronLeftForwardslashChevronRight
+        case .pdf:
+            .docText
+        case .filenames:
+            .doc
+        case .url:
+            .link
+        case .tiff:
+            .photo
+        }
+    }
+}
+
+extension NSPasteboard.PasteboardType {
+    var isFileReference: Bool {
+        self == .fileURL || self == .deprecatedFilenames
+    }
+
     var availableType: PasteboardAvailableType? {
         switch self {
         case .string, .deprecatedString:
@@ -91,7 +114,9 @@ private extension NSPasteboard.PasteboardType {
             return nil
         }
     }
+}
 
+private extension NSPasteboard.PasteboardType {
     var modernType: NSPasteboard.PasteboardType? {
         switch self {
         case .deprecatedString:
@@ -122,10 +147,6 @@ private extension NSPasteboard.PasteboardType {
         default:
             return false
         }
-    }
-
-    var isFileReference: Bool {
-        self == .fileURL || self == .deprecatedFilenames
     }
 }
 

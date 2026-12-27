@@ -11,9 +11,9 @@
 //
 
 import Cocoa
+import ColorCodes
 import CryptoKit
 import Sharing
-import SwiftHEXColors
 
 struct PasteboardContent: Equatable {
     struct Asset: Equatable {
@@ -37,25 +37,56 @@ struct PasteboardContent: Equatable {
         return stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     var stringValue: String? {
-        guard let data = data(for: .string) ?? data(for: .deprecatedString) else { return nil }
+        guard let type = NSPasteboard.preferredTextType(in: types), let data = data(for: type) else { return nil }
         return String(data: data, encoding: .utf8)
     }
     var colorCodeImage: NSImage? {
-        guard let stringValue, let color = NSColor(hexString: stringValue) else { return nil }
-        return NSImage.create(with: color, size: NSSize(width: 20, height: 20))
+        @Shared(.parsesColorCodesWithoutHash) var parsesColorCodesWithoutHash
+        @Shared(.parsesCSSNamedColors) var parsesCSSNamedColors
+
+        guard let code = stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        guard code.count <= 128 else { return nil }
+        var options: ColorCode.ParseOptions = []
+        if parsesColorCodesWithoutHash { options.insert(.bareHex) }
+        if parsesCSSNamedColors { options.insert(.cssNamedColors) }
+        guard let colorCode = ColorCode(code, options: options) else { return nil }
+        return NSImage(size: NSSize(width: 20, height: 20), flipped: false) { bounds in
+            let circle = NSBezierPath(ovalIn: bounds.insetBy(dx: 0.5, dy: 0.5))
+            circle.addClip()
+            colorCode.color.drawSwatch(in: bounds)
+            NSColor.black.withAlphaComponent(0.15).setStroke()
+            circle.lineWidth = 1
+            circle.stroke()
+            return true
+        }
     }
     var thumbnailImage: NSImage? {
         @Shared(.thumbnailWidth) var thumbnailWidth
         @Shared(.thumbnailHeight) var thumbnailHeight
 
-        guard let imageData else { return nil }
-        return NSImage(data: imageData)?.resizeImage(CGFloat(thumbnailWidth), CGFloat(thumbnailHeight))
+        guard let imageData,
+              let image = NSImage(data: imageData)?.resizeImage(CGFloat(thumbnailWidth), CGFloat(thumbnailHeight)) else {
+            return nil
+        }
+        return NSImage(size: image.size, flipped: false) { bounds in
+            NSBezierPath(roundedRect: bounds, xRadius: 2, yRadius: 2).addClip()
+            image.draw(in: bounds)
+            let border = NSBezierPath(
+                roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5),
+                xRadius: 1.5,
+                yRadius: 1.5
+            )
+            NSColor.black.withAlphaComponent(0.15).setStroke()
+            border.lineWidth = 1
+            border.stroke()
+            return true
+        }
     }
     var imageData: Data? {
-        if let imageFileURL {
-            return try? Data(contentsOf: imageFileURL)
-        }
-        return storedImageData
+        // Finder can include a file icon as PNG or TIFF alongside a file reference.
+        guard types.contains(where: \.isFileReference) else { return storedImageData }
+        guard let imageFileURL else { return nil }
+        return try? Data(contentsOf: imageFileURL)
     }
     var pasteboardItems: [NSPasteboardItem] {
         var countsByType: [NSPasteboard.PasteboardType: Int] = [:]
@@ -89,7 +120,7 @@ struct PasteboardContent: Equatable {
             .joined()
     }
 
-    init?(pasteboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) {
+    init?(pasteboard: any PasteboardProtocol, types: [NSPasteboard.PasteboardType]) {
         let itemAssets = pasteboard.pasteboardItems?.compactMap { item -> [Asset]? in
             item.types.filter { types.contains($0) }
                 .compactMap { type -> Asset? in
@@ -119,18 +150,28 @@ struct PasteboardContent: Equatable {
 }
 
 extension PasteboardContent {
-    func writeObjects(to pasteboard: NSPasteboard) {
+    func writeObjects(to pasteboard: any PasteboardProtocol) -> Bool {
         let pasteboardItems = self.pasteboardItems
         let filenamesAsset = self.assets.first(where: { $0.type == .deprecatedFilenames })
+
+        if #available(macOS 27.0, *), types.contains(.fileURL) {
+            // Request file access at paste time and keep the original pasteboard data.
+            for url in fileURLs {
+                _ = try? url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
+            }
+        }
 
         pasteboard.clearContents()
         // File URLs are normally written as per-item fileURL data.
         // Keep NSFilenamesPboardType on the pasteboard root for legacy history entries
         // and apps that only understand the deprecated filenames flavor.
-        if let filenamesAsset {
+        if let filenamesAsset, pasteboardItems.isEmpty {
+            return pasteboard.setData(filenamesAsset.data, forType: filenamesAsset.type)
+        } else if let filenamesAsset {
             pasteboard.setData(filenamesAsset.data, forType: filenamesAsset.type)
         }
-        pasteboard.writeObjects(pasteboardItems)
+        // writeObjects([]) can succeed even when the pasteboard is empty.
+        return pasteboard.writeObjects(pasteboardItems)
     }
 }
 
@@ -139,10 +180,14 @@ private extension PasteboardContent {
         data(for: .png) ?? data(for: .tiff) ?? data(for: .deprecatedTIFF)
     }
 
-    var imageFileURL: URL? {
+    var fileURLs: [URL] {
         assets.filter { $0.type == .fileURL }
             .compactMap { URL(dataRepresentation: $0.data, relativeTo: nil) }
-            .first { ["jpg", "jpeg", "png", "bmp", "tiff"].contains($0.pathExtension.lowercased()) }
+            .filter(\.isFileURL)
+    }
+
+    var imageFileURL: URL? {
+        fileURLs.first { ["jpg", "jpeg", "png", "bmp", "tiff"].contains($0.pathExtension.lowercased()) }
     }
 
     func data(for type: NSPasteboard.PasteboardType) -> Data? {

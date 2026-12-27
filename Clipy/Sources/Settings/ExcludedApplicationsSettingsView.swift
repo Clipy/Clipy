@@ -1,3 +1,15 @@
+//
+//  ExcludedApplicationsSettingsView.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/09/16.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import AppKit
 import Settings
 import Sharing
@@ -31,7 +43,7 @@ struct ExcludedApplicationsSettingsView: View {
             .overlay {
                 if applications.isEmpty {
                     VStack(spacing: 8) {
-                        Image(systemName: "app.dashed")
+                        Image(systemName: Symbol.appDashed.rawValue)
                             .font(.largeTitle)
                             .accessibilityHidden(true)
                         Text(.Settings.noExcludedApps)
@@ -52,10 +64,10 @@ struct ExcludedApplicationsSettingsView: View {
                 Button {
                     isImporting = true
                 } label: {
-                    Label(.Settings.addApps, systemImage: "plus")
+                    Label(.Settings.addApps, systemImage: Symbol.plus.rawValue)
                 }
                 Button(action: removeSelection) {
-                    Label(.Settings.remove, systemImage: "minus")
+                    Label(.Settings.remove, systemImage: Symbol.minus.rawValue)
                 }
                 .disabled(!canRemoveSelection)
             }
@@ -71,7 +83,7 @@ struct ExcludedApplicationsSettingsView: View {
             allowsMultipleSelection: true,
             onCompletion: handleImport
         )
-        .fileDialogDefaultDirectoryIfAvailable(
+        .fileDialogDefaultDirectory(
             FileManager.default.urls(for: .applicationDirectory, in: .localDomainMask).first
         )
     }
@@ -131,16 +143,5 @@ private struct ApplicationSettingsRow: View {
             .lineLimit(1)
         }
         .padding(.vertical, 4)
-    }
-}
-
-private extension View {
-    @ViewBuilder
-    func fileDialogDefaultDirectoryIfAvailable(_ directory: URL?) -> some View {
-        if #available(macOS 14.0, *) {
-            fileDialogDefaultDirectory(directory)
-        } else {
-            self
-        }
     }
 }

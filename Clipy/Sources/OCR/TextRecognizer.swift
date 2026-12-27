@@ -12,7 +12,6 @@
 
 import Dependencies
 import Foundation
-import Vision
 
 protocol TextRecognizerProtocol {
     func recognizeTextIfNeeded(id: PasteboardHistory.ID)
@@ -21,6 +20,8 @@ protocol TextRecognizerProtocol {
 final class TextRecognizer: TextRecognizerProtocol {
     @Dependency(\.pasteboardHistoryRepository)
     private var pasteboardHistoryRepository
+    @Dependency(\.recognizeTextRequest)
+    private var recognizeTextRequest
 
     private let queue = DispatchQueue(label: "com.clipy-app.Clipy.TextRecognizer", qos: .utility)
 
@@ -29,23 +30,9 @@ final class TextRecognizer: TextRecognizerProtocol {
             guard let self else { return }
             guard let history = self.pasteboardHistoryRepository.fetchHistory(id: id), history.ocrText == nil else { return }
             guard let imageData = self.pasteboardHistoryRepository.fetchContent(id: id)?.imageData else { return }
-            let text = recognizedText(in: imageData) ?? ""
+            let text = (try? recognizeTextRequest.perform(imageData)) ?? ""
             pasteboardHistoryRepository.updateOCRText(id: id, ocrText: String(text.prefix(10000)))
         }
-    }
-}
-
-private extension TextRecognizer {
-    func recognizedText(in imageData: Data) -> String? {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = true
-        request.automaticallyDetectsLanguage = true
-        let handler = VNImageRequestHandler(data: imageData)
-        try? handler.perform([request])
-        return request.results?
-            .compactMap { $0.topCandidates(1).first?.string }
-            .joined(separator: "\n")
     }
 }
 

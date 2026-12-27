@@ -1,0 +1,52 @@
+name: Build DMG and Create Draft Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.deleted == false
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/release-build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      attestations: read
+    env:
+      DMG_PATH: ${{ needs.build.outputs.dmg-path }}
+    steps:
+    - name: Download the notarized DMG
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        artifact-ids: ${{ needs.build.outputs.artifact-id }}
+
+    - name: Verify the DMG provenance
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh attestation verify "$DMG_PATH" \
+          --repo "$GITHUB_REPOSITORY" \
+          --source-ref "$GITHUB_REF" \
+          --source-digest "$GITHUB_SHA" \
+          --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-build.yml"
+
+    - name: Create a draft release with the verified DMG
+      env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+      run: gh release create --draft --verify-tag --generate-notes -- "$GITHUB_REF_NAME" "$DMG_PATH"

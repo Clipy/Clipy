@@ -1,3 +1,15 @@
+//
+//  SettingsScrollView.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/09/16.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import AppKit
 import SwiftUI
 
@@ -21,18 +33,11 @@ struct SettingsScrollView<Content: View>: View {
             }
     }
 
-    @ViewBuilder
     private var scrollView: some View {
-        if #available(macOS 13.3, *) {
-            ScrollView {
-                content
-            }
-            .scrollBounceBehavior(.basedOnSize)
-        } else {
-            ScrollView {
-                content
-            }
+        ScrollView {
+            content
         }
+        .scrollBounceBehavior(.basedOnSize)
     }
 }
 

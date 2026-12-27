@@ -21,13 +21,15 @@ import SQLiteData
 final class ClipService {
 
     // MARK: - Properties
-    private var cachedChangeCount = 0
+    private var cachedChangeCount: Int?
     private let lock = NSRecursiveLock(name: "com.clipy-app.Clipy.ClipUpdatable")
     private var pasteboardMonitoringTask: Task<Void, Never>?
     private var historyTrimmingTask: Task<Void, Never>?
     private var historyCleanupTask: Task<Void, Never>?
     private var cancellables: Set<AnyCancellable> = []
 
+    @Dependency(\.pasteboard)
+    private var pasteboard
     @Dependency(\.pasteboardHistoryRepository)
     private var pasteboardHistoryRepository
     @Dependency(\.textRecognizer)
@@ -63,17 +65,8 @@ final class ClipService {
     private var historyClearInterval
 
     // MARK: - Clips
-    func startMonitoring() {
-        pasteboardMonitoringTask = Task { @MainActor [weak self] in
-            @Dependency(\.continuousClock) var continuousClock
-
-            for await _ in continuousClock.timer(interval: .milliseconds(500)) {
-                let changeCount = NSPasteboard.general.changeCount
-                guard changeCount != self?.cachedChangeCount else { continue }
-                self?.cachedChangeCount = changeCount
-                self?.create()
-            }
-        }
+    @MainActor func startMonitoring() {
+        startPasteboardMonitoring()
 
         historyTrimmingTask = Task(priority: .utility) { @MainActor [weak self] in
             @Dependency(\.continuousClock) var continuousClock
@@ -104,10 +97,10 @@ final class ClipService {
     @objc func clearAllHistory() {
         if showsClearHistoryAlert {
             let alert = NSAlert()
-            alert.messageText = String(localized: "Clear History")
-            alert.informativeText = String(localized: "Are you sure you want to clear your clipboard history?")
-            alert.addButton(withTitle: String(localized: "Clear History"))
-            alert.addButton(withTitle: String(localized: "Cancel"))
+            alert.messageText = String(localized: .clearHistory)
+            alert.informativeText = String(localized: .areYouSureYouWantToClearYourClipboardHistory)
+            alert.addButton(withTitle: String(localized: .clearHistory))
+            alert.addButton(withTitle: String(localized: .cancel))
             alert.showsSuppressionButton = true
 
             NSApp.activate(ignoringOtherApps: true)
@@ -134,14 +127,48 @@ final class ClipService {
         pasteboardHistoryRepository.deleteHistory(id: id)
     }
 
-    func incrementChangeCount() {
-        cachedChangeCount += 1
-    }
-
     deinit {
         pasteboardMonitoringTask?.cancel()
         historyTrimmingTask?.cancel()
         historyCleanupTask?.cancel()
+    }
+}
+
+// MARK: - Pasteboard Monitoring
+@MainActor
+extension ClipService {
+    func withPasteboardMonitoringPaused(_ operation: (any PasteboardProtocol) -> Void) {
+        guard let pasteboardMonitoringTask else {
+            operation(pasteboard)
+            return
+        }
+        pasteboardMonitoringTask.cancel()
+        self.pasteboardMonitoringTask = nil
+        operation(pasteboard)
+        startPasteboardMonitoring()
+    }
+
+    func ignoreCurrentPasteboardChange() {
+        cachedChangeCount = pasteboard.changeCount
+    }
+
+    private func startPasteboardMonitoring() {
+        pasteboardMonitoringTask = Task { [weak self] in
+            @Dependency(\.continuousClock) var continuousClock
+
+            for await _ in continuousClock.timer(interval: .milliseconds(500)) {
+                guard !Task.isCancelled, let self else { return }
+                checkPasteboard()
+            }
+        }
+        checkPasteboard()
+    }
+
+    private func checkPasteboard() {
+        let changeCount = pasteboard.changeCount
+        guard changeCount != cachedChangeCount else { return }
+        cachedChangeCount = changeCount
+        create(expectedChangeCount: changeCount)
     }
 }
 
@@ -173,10 +200,9 @@ extension ClipService {
 
 // MARK: - Create Clip
 extension ClipService {
-    fileprivate func create() {
+    fileprivate func create(expectedChangeCount: Int) {
         lock.lock(); defer { lock.unlock() }
 
-        let pasteboard = NSPasteboard.general
         // Prefer the root pasteboard types because they are comprehensive and can include root-only
         // fallback types such as .deprecatedFilenames and .tiff. Fall back to item types when needed,
         // then let PasteboardAvailableType filter the storeable types.
@@ -195,6 +221,7 @@ extension ClipService {
         ) else { return }
 
         guard let content = PasteboardContent(pasteboard: pasteboard, types: types) else { return }
+        guard pasteboard.changeCount == expectedChangeCount else { return }
         save(content)
     }
 
@@ -206,19 +233,23 @@ extension ClipService {
     }
 
     private func save(_ content: PasteboardContent) {
-        // Copy already copied history
-        let historyID = PasteboardHistory.ID(rawValue: content.hash)
-        if pasteboardHistoryRepository.fetchHistory(id: historyID) != nil, !allowsDuplicateHistory { return }
-
         // Don't save empty or whitespace-only text history
-        if content.isBlankText { return }
+        guard !content.isBlankText else { return }
 
-        // Overwrite same history
-        let savedHash = overwritesDuplicateHistory ? content.hash : UUID().uuidString
+        let existingID = pasteboardHistoryRepository.fetchHistoryID(contentHash: content.hash)
+        if !allowsDuplicateHistory, existingID != nil {
+            // Don't save already saved history
+            return
+        }
 
-        let unixTime = Int(Date().timeIntervalSince1970)
-        let id = PasteboardHistory.ID(rawValue: savedHash)
-        pasteboardHistoryRepository.save(id: id, content: content, updateAt: unixTime)
+        let id: PasteboardHistory.ID
+        if overwritesDuplicateHistory {
+            id = existingID ?? PasteboardHistory.ID(rawValue: content.hash)
+        } else {
+            id = PasteboardHistory.ID(rawValue: UUID().uuidString)
+        }
+
+        pasteboardHistoryRepository.save(id: id, content: content)
         textRecognizer.recognizeTextIfNeeded(id: id)
     }
 }

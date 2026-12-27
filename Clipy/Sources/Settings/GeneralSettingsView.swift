@@ -1,6 +1,20 @@
+//
+//  GeneralSettingsView.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/09/16.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
+import Dependencies
 import Settings
 import Sharing
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct GeneralSettingsView: View {
     @Shared(.isLaunchAtLogin)
@@ -19,6 +33,8 @@ struct GeneralSettingsView: View {
     private var historyClearInterval
     @Shared(.statusItemDisplayMode)
     private var statusItemDisplayMode
+    @Shared(.appearance)
+    private var appearance
     @Shared(.collectsCrashReports)
     private var collectsCrashReports
 
@@ -81,7 +97,13 @@ struct GeneralSettingsView: View {
                     .settingDescription()
             }
 
-            SettingsSection(title: .Settings.menuBarIcon, bottomDivider: true) {
+            SettingsSection(title: .Settings.historyBackup, bottomDivider: true) {
+                HistoryBackupButtons()
+                Text(.Settings.historyBackupDescription)
+                    .settingDescription()
+            }
+
+            SettingsSection(title: .Settings.menuBarIcon) {
                 Picker(
                     .Settings.menuBarIcon,
                     selection: Binding($statusItemDisplayMode)
@@ -99,6 +121,29 @@ struct GeneralSettingsView: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
 
+            SettingsSection(title: .Settings.appearance) {
+                Picker(
+                    .Settings.appearance,
+                    selection: Binding($appearance)
+                ) {
+                    Text(.Settings.followSystem)
+                        .tag(Appearance.system)
+                    Divider()
+                    Text(.Settings.light)
+                        .tag(Appearance.light)
+                    Text(.Settings.dark)
+                        .tag(Appearance.dark)
+                }
+                .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
+            }
+
+            SettingsSection(title: .Settings.preferredLanguage, bottomDivider: true) {
+                PreferredLanguagePicker()
+                Text(.Settings.changesTakeEffectTheNextTimeClipyLaunches)
+                    .settingDescription()
+            }
+
             SettingsSection(title: .Settings.diagnostics) {
                 Toggle(
                     .Settings.sendCrashReportsAndUsageLogs,
@@ -107,6 +152,104 @@ struct GeneralSettingsView: View {
                 Text(.Settings.changesTakeEffectTheNextTimeClipyLaunchesUsageLogsDoNotIncludePersonalInformationOrCopiedContent)
                     .settingDescription()
             }
+        }
+    }
+}
+
+private struct PreferredLanguagePicker: View {
+    private let appLanguage = AppLanguage()
+    @State private var selection: String?
+
+    var body: some View {
+        Picker(
+            .Settings.preferredLanguage,
+            selection: Binding(
+                get: { selection },
+                set: { language in
+                    appLanguage.selectedLanguage = language
+                    selection = language
+                }
+            )
+        ) {
+            Text(.Settings.followSystem)
+                .tag(String?.none)
+            Divider()
+            ForEach(AppLanguage.supportedLanguages, id: \.self) { language in
+                Text(verbatim: AppLanguage.displayName(for: language))
+                    .tag(language)
+            }
+        }
+        .labelsHidden()
+        .fixedSize(horizontal: true, vertical: false)
+        .onAppear { selection = appLanguage.selectedLanguage }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            selection = appLanguage.selectedLanguage
+        }
+    }
+}
+
+private struct HistoryBackupButtons: View {
+    @Dependency(\.pasteboardHistoryRepository)
+    private var pasteboardHistoryRepository
+
+    @Shared(.reordersClipsAfterPasting)
+    private var reordersClipsAfterPasting
+
+    @State private var isImporting = false
+    @State private var isExporting = false
+    @State private var exportFile: PasteboardHistoryXMLFile?
+
+    var body: some View {
+        HStack {
+            Button(.Settings.exportHistory) {
+                exportHistory()
+            }
+            Button(.Settings.importHistory) {
+                isImporting = true
+            }
+        }
+        .fileExporter(
+            isPresented: $isExporting,
+            item: exportFile,
+            defaultFilename: "clipy_history.xml",
+            onCompletion: { result in
+                exportFile = nil
+                guard case .failure = result else { return }
+                NSSound.beep()
+            },
+            onCancellation: {
+                exportFile = nil
+            }
+        )
+        .fileImporter(
+            isPresented: $isImporting,
+            allowedContentTypes: [.xml],
+            onCompletion: { result in
+                guard case .success(let url) = result else {
+                    NSSound.beep()
+                    return
+                }
+                importHistory(from: url)
+            }
+        )
+        .fileDialogDefaultDirectory(URL(fileURLWithPath: NSHomeDirectory()))
+    }
+
+    private func exportHistory() {
+        guard let texts = pasteboardHistoryRepository.fetchAllTexts(sortsByCreatedAt: !reordersClipsAfterPasting) else {
+            NSSound.beep()
+            return
+        }
+        exportFile = PasteboardHistoryXMLFile(contents: texts)
+        isExporting = true
+    }
+
+    private func importHistory(from url: URL) {
+        do {
+            let file = try PasteboardHistoryXMLFile(contentsOf: url)
+            try pasteboardHistoryRepository.importHistories(file.contents)
+        } catch {
+            NSSound.beep()
         }
     }
 }

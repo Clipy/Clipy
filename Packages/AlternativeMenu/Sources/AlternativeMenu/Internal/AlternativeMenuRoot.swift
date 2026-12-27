@@ -1,0 +1,120 @@
+//
+//  AlternativeMenuRoot.swift
+//  AlternativeMenu
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
+import AppKit
+import SwiftUI
+
+struct AlternativeMenuRoot: View {
+    let state: AlternativeMenuViewState
+    let header: AlternativeMenuHeader?
+    let menuAccessibilityView: AlternativeMenuAccessibilityView
+
+    @Environment(\.colorScheme)
+    private var colorScheme
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let header {
+                // A ViewBuilder may supply zero or several views. Reserve the
+                // header height once so drawing and row hit testing agree.
+                VStack(spacing: 0) {
+                    header.content
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: header.height)
+                .clipped()
+                .contentShape(Rectangle())
+            } else {
+                Color.clear.frame(height: AlternativeMenuStyle.current.padding)
+            }
+            menuItems
+        }
+        .alternativeMenuBackground(cornerRadius: AlternativeMenuStyle.current.cornerRadius)
+    }
+
+    private var menuItems: some View {
+        ScrollView(showsIndicators: false) {
+            // Keep exact positions for every row, including large images.
+            // Lazy height estimates can select a different row than the one hit.
+            VStack(spacing: 0) {
+                // Capture the rows and their columns together so an item
+                // replacement cannot mix indices from different layouts.
+                let rows = state.rows
+                let iconWidths = state.iconWidths
+                let trailingColumnWidth = state.trailingColumnWidth
+                let keyColumnWidth = state.keyColumnWidth
+                let modifierColumnWidth = state.modifierColumnWidth
+                let emphasizedIndex = state.isSelectionEmphasized ? state.highlightedRowIndex : nil
+                ForEach(rows.indices, id: \.self) { index in
+                    AlternativeMenuRow(
+                        row: rows[index],
+                        isEmphasized: emphasizedIndex == index,
+                        iconWidth: iconWidths[index],
+                        trailingColumnWidth: trailingColumnWidth,
+                        keyColumnWidth: keyColumnWidth,
+                        modifierColumnWidth: modifierColumnWidth
+                    )
+                }
+            }
+            .padding(.bottom, AlternativeMenuStyle.current.padding)
+            .background(alignment: .top) {
+                let row = state.highlightedRow
+                // Move one material view between rows so its backdrop does not
+                // have to be recreated on every hover change.
+                AlternativeMenuVisualEffectView(
+                    material: AlternativeMenuVisualEffectView.menuSelectionMaterial,
+                    cornerRadius: AlternativeMenuStyle.current.selectionCornerRadius,
+                    isEmphasized: state.isSelectionEmphasized
+                )
+                .frame(height: row?.rowHeight ?? 0)
+                .padding(.top, row?.verticalRange.lowerBound ?? 0)
+                .allowsHitTesting(false)
+            }
+            .introspectScrollView { scrollView in
+                scrollView?.verticalScrollElasticity = .none
+                scrollView?.setAccessibilityElement(false)
+                state.scrollView = scrollView
+            }
+        }
+        .mask {
+            Rectangle()
+                .padding(.top, state.scrollAvailability.topInset)
+                .padding(.bottom, state.scrollAvailability.bottomInset)
+        }
+        .overlay(alignment: .top) {
+            if state.scrollAvailability.canScrollUp {
+                scrollIndicator("chevron.up")
+                    // The menu's top padding belongs to its rows, not the scroll arrow.
+                    .offset(y: header == nil ? -AlternativeMenuStyle.current.padding : 0)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if state.scrollAvailability.canScrollDown {
+                scrollIndicator("chevron.down")
+            }
+        }
+        .padding(.horizontal, AlternativeMenuStyle.current.padding)
+        .alternativeMenuAccessibility(menuAccessibilityView)
+    }
+
+    private var scrollIndicatorColor: Color {
+        if #available(macOS 26, *) {
+            return .secondary
+        }
+        return colorScheme == .dark ? .white.opacity(0.9) : Color(nsColor: .labelColor)
+    }
+
+    private func scrollIndicator(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(scrollIndicatorColor)
+            .imageScale(.small)
+            .frame(height: AlternativeMenuStyle.current.minimumRowHeight)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}

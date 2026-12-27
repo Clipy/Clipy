@@ -27,6 +27,7 @@ struct ClipyApp: App {
             if !sqliteDatabaseExists {
                 migration.migrateFromRealmToSQLiteData()
             }
+            values.prepareSyncEngineIfAvailable()
         }
     }
 
