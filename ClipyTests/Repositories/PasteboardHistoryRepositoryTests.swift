@@ -24,6 +24,7 @@ import Testing
 @Suite(
     .dependencies {
         try $0.bootstrapDatabase()
+        $0.date.now = Date(timeIntervalSince1970: 1_000_000)
     }
 )
 struct PasteboardHistoryRepositoryTests { // swiftlint:disable:this type_body_length
@@ -228,6 +229,80 @@ struct PasteboardHistoryRepositoryTests { // swiftlint:disable:this type_body_le
         let mixed = try #require(repository.fetchTexts(at: IndexSet(integersIn: 0...2), sortsByCreatedAt: false, maximumBytes: .max))
         #expect(mixed.texts == ["Newest", "Hidden", "Oldest"])
         #expect(mixed.isConcealed)
+    }
+
+    @Test
+    func fetchAllTextsSkipsHistoriesWithoutText() throws {
+        #expect(repository.fetchAllTexts(sortsByCreatedAt: false) == [])
+
+        let old = try #require(PasteboardContent("Old"))
+        let new = try #require(PasteboardContent("New"))
+        let image = try #require(PasteboardContent(assets: [.init(type: .tiff, data: Data([0x00]))]))
+        let oldID = PasteboardHistory.ID(rawValue: old.hash)
+        repository.save(id: oldID, content: old, updateAt: 1)
+        repository.save(id: .init(rawValue: image.hash), content: image, updateAt: 2)
+        repository.save(id: .init(rawValue: new.hash), content: new, updateAt: 3)
+        repository.save(id: oldID, content: old, updateAt: 4)
+
+        #expect(repository.fetchAllTexts(sortsByCreatedAt: true) == ["New", "Old"])
+        #expect(repository.fetchAllTexts(sortsByCreatedAt: false) == ["Old", "New"])
+    }
+
+    @Test
+    func importHistoriesKeepsFileOrderAndSkipsBlankAndRepeatedTexts() throws {
+        try repository.importHistories(["First", "  \n", "Second", "First"])
+
+        let histories = repository
+            .fetchHistoryDetails(sortsByCreatedAt: false, includesThumbnailAsset: false, limit: 10)
+            .map(\.history)
+        #expect(histories.map(\.title) == ["First", "Second"])
+        #expect(histories.map(\.updateAt) == [1_000_000, 999_998])
+        #expect(histories.map(\.id.rawValue) == histories.map(\.contentHash))
+        #expect(repository.fetchContent(id: histories[0].id) == PasteboardContent("First"))
+    }
+
+    @Test
+    func importHistoriesReusesExistingHistory() throws {
+        let content = try #require(PasteboardContent("Existing"))
+        let id = PasteboardHistory.ID(rawValue: "existing")
+        repository.save(id: id, content: content, updateAt: 1)
+
+        try repository.importHistories(["New", "Existing"])
+
+        let histories = repository
+            .fetchHistoryDetails(sortsByCreatedAt: false, includesThumbnailAsset: false, limit: 10)
+            .map(\.history)
+        #expect(histories.map(\.title) == ["New", "Existing"])
+        #expect(histories.last?.id == id)
+        #expect(histories.last?.createdAt == 1)
+        #expect(histories.last?.updateAt == 999_999)
+    }
+
+    @Test
+    func importHistoriesRollsBackAndThrowsOnDatabaseError() throws {
+        @Dependency(\.defaultDatabase) var database
+        try database.write { database in
+            try database.execute(sql: """
+                CREATE TRIGGER "fail_import" BEFORE INSERT ON "pasteboardHistories"
+                WHEN NEW."title" = 'Fail' BEGIN SELECT RAISE(ABORT, 'failed'); END
+                """)
+        }
+
+        #expect(throws: (any Error).self) { try repository.importHistories(["First", "Fail"]) }
+        #expect(repository.fetchHistoryDetails(sortsByCreatedAt: false, includesThumbnailAsset: false, limit: 10).isEmpty)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func importHistoriesNotifiesObserversOnce() async throws {
+        var counts = [Int]()
+        let cancellable = repository.observeHistories().sink { counts.append($0.count) }
+        defer { _ = cancellable }
+        try await waitUntil { !counts.isEmpty }
+
+        try repository.importHistories((1...50).map { "Item \($0)" })
+        try await waitUntil { counts.last == 50 }
+
+        #expect(counts == [0, 50])
     }
 
     @Test
