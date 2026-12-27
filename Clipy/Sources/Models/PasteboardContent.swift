@@ -154,6 +154,13 @@ extension PasteboardContent {
         let pasteboardItems = self.pasteboardItems
         let filenamesAsset = self.assets.first(where: { $0.type == .deprecatedFilenames })
 
+        if #available(macOS 27.0, *), types.contains(.fileURL) {
+            // Request file access at paste time and keep the original pasteboard data.
+            for url in fileURLs {
+                _ = try? url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
+            }
+        }
+
         pasteboard.clearContents()
         // File URLs are normally written as per-item fileURL data.
         // Keep NSFilenamesPboardType on the pasteboard root for legacy history entries
@@ -173,11 +180,14 @@ private extension PasteboardContent {
         data(for: .png) ?? data(for: .tiff) ?? data(for: .deprecatedTIFF)
     }
 
-    var imageFileURL: URL? {
-        let fileURLs = assets.filter { $0.type == .fileURL }
+    var fileURLs: [URL] {
+        assets.filter { $0.type == .fileURL }
             .compactMap { URL(dataRepresentation: $0.data, relativeTo: nil) }
             .filter(\.isFileURL)
-        return fileURLs.first { ["jpg", "jpeg", "png", "bmp", "tiff"].contains($0.pathExtension.lowercased()) }
+    }
+
+    var imageFileURL: URL? {
+        fileURLs.first { ["jpg", "jpeg", "png", "bmp", "tiff"].contains($0.pathExtension.lowercased()) }
     }
 
     func data(for type: NSPasteboard.PasteboardType) -> Data? {
