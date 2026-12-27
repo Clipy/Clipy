@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 45
     env:
       BUNDLE_DEPLOYMENT: 'true'
-      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
       FL_SETUP_CI_KEYCHAIN_NAME: clipy_release_keychain
     permissions:
       contents: read

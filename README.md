@@ -34,7 +34,7 @@ You can change these shortcuts in **Settings > Shortcuts**. The Settings shortcu
 
 ### Development Environment
 * macOS 26.6 Tahoe or later
-* Xcode 27.0
+* Xcode 27.3
 
 ### How to Build
 macOS checks Accessibility permission by the app's code signature. If Clipy is built without a stable signing certificate, macOS may ask for Accessibility permission again for every build.
