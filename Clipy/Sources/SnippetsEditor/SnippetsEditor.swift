@@ -16,7 +16,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SnippetsEditor: View {
-    static let minimumContentSize = CGSize(width: 800, height: 600)
+    static let minimumContentSize = CGSize(width: 880, height: 600)
 
     @Shared(.snippetExportDirectoryPath)
     private var snippetExportDirectoryPath
@@ -40,6 +40,7 @@ struct SnippetsEditor: View {
             } detail: {
                 SnippetsEditorDetail(state: state)
                     .frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(nsColor: .textBackgroundColor))
             }
             .navigationSplitViewStyle(.balanced)
         }
@@ -48,6 +49,10 @@ struct SnippetsEditor: View {
             ToolbarItem {
                 Button(.SnippetsEditor.addSnippet, systemImage: Symbol.textBadgePlus.rawValue, action: state.addSnippet)
                     .disabled(state.selectedFolder == nil)
+            }
+            ToolbarItem {
+                Button(.SnippetsEditor.duplicateSnippet, systemImage: Symbol.plusSquareOnSquare.rawValue, action: state.duplicateSnippet)
+                    .disabled(!state.canDuplicateSnippet)
             }
             ToolbarItem {
                 Button(.SnippetsEditor.addFolder, systemImage: Symbol.folderBadgePlus.rawValue, action: state.addFolder)

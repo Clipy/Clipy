@@ -56,6 +56,11 @@ final class SnippetsEditorState {
         }
     }
 
+    var canDuplicateSnippet: Bool {
+        if case .snippet = selection { return true }
+        return false
+    }
+
     // MARK: - Initialize
     init() {
         folders = snippetRepository.fetchFolderDetails()
@@ -105,6 +110,19 @@ extension SnippetsEditorState {
         folders[index].snippets.append(snippet)
         structureVersion += 1
         selection = .snippet(snippet.id)
+        renameTarget = selection
+    }
+
+    func duplicateSnippet() {
+        guard case .snippet(let id) = selection, let (folderIndex, _) = snippetIndex(id: id) else { return }
+        guard let copy = snippetRepository.duplicateSnippet(id),
+              let detail = snippetRepository.fetchFolderDetail(id: copy.folderID) else {
+            NSSound.beep()
+            return
+        }
+        folders[folderIndex] = detail
+        structureVersion += 1
+        selection = .snippet(copy.id)
         renameTarget = selection
     }
 

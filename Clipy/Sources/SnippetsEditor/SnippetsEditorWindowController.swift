@@ -19,13 +19,16 @@ final class SnippetsEditorWindowController: NSWindowController {
         let minimumContentSize = SnippetsEditor.minimumContentSize
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: minimumContentSize),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
         let hostingController = NSHostingController(rootView: SnippetsEditor())
         hostingController.sizingOptions = [.minSize]
         window.title = String(localized: .SnippetsEditor.snippetsEditor)
+        // On macOS 14, the automatic style hides toolbar labels when the title is hidden.
+        window.titleVisibility = .hidden
+        window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
         window.contentMinSize = minimumContentSize
         window.contentViewController = hostingController

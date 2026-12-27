@@ -1,5 +1,5 @@
 //
-//  SQLiteData+TriggerTests.swift
+//  SQLiteDataDatabase+TriggerTests.swift
 //
 //  Clipy
 //  GitHub: https://github.com/clipy

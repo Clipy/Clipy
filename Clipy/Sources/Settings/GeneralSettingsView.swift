@@ -1,7 +1,21 @@
+//
+//  GeneralSettingsView.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/09/16.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
+import Dependencies
 import Settings
 import Sharing
 import UniformTypeIdentifiers
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct GeneralSettingsView: View {
     @Shared(.snippetExportDirectoryPath)
@@ -103,6 +117,12 @@ struct GeneralSettingsView: View {
                     .settingDescription()
             }
 
+            SettingsSection(title: .Settings.historyBackup, bottomDivider: true) {
+                HistoryBackupButtons()
+                Text(.Settings.historyBackupDescription)
+                    .settingDescription()
+            }
+
             SettingsSection(title: .Settings.menuBarIcon) {
                 Picker(
                     .Settings.menuBarIcon,
@@ -189,6 +209,72 @@ private struct PreferredLanguagePicker: View {
         .onAppear { selection = appLanguage.selectedLanguage }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             selection = appLanguage.selectedLanguage
+        }
+    }
+}
+
+private struct HistoryBackupButtons: View {
+    @Dependency(\.pasteboardHistoryRepository)
+    private var pasteboardHistoryRepository
+
+    @Shared(.reordersClipsAfterPasting)
+    private var reordersClipsAfterPasting
+
+    @State private var isImporting = false
+    @State private var isExporting = false
+    @State private var exportFile: PasteboardHistoryXMLFile?
+
+    var body: some View {
+        HStack {
+            Button(.Settings.exportHistory) {
+                exportHistory()
+            }
+            Button(.Settings.importHistory) {
+                isImporting = true
+            }
+        }
+        .fileExporter(
+            isPresented: $isExporting,
+            item: exportFile,
+            defaultFilename: "clipy_history.xml",
+            onCompletion: { result in
+                exportFile = nil
+                guard case .failure = result else { return }
+                NSSound.beep()
+            },
+            onCancellation: {
+                exportFile = nil
+            }
+        )
+        .fileImporter(
+            isPresented: $isImporting,
+            allowedContentTypes: [.xml],
+            onCompletion: { result in
+                guard case .success(let url) = result else {
+                    NSSound.beep()
+                    return
+                }
+                importHistory(from: url)
+            }
+        )
+        .fileDialogDefaultDirectory(URL(fileURLWithPath: NSHomeDirectory()))
+    }
+
+    private func exportHistory() {
+        guard let texts = pasteboardHistoryRepository.fetchAllTexts(sortsByCreatedAt: !reordersClipsAfterPasting) else {
+            NSSound.beep()
+            return
+        }
+        exportFile = PasteboardHistoryXMLFile(contents: texts)
+        isExporting = true
+    }
+
+    private func importHistory(from url: URL) {
+        do {
+            let file = try PasteboardHistoryXMLFile(contentsOf: url)
+            try pasteboardHistoryRepository.importHistories(file.contents)
+        } catch {
+            NSSound.beep()
         }
     }
 }

@@ -60,6 +60,16 @@ final class AlternativeMenuKeyEquivalentMatcher: NSObject {
         matchedItem = nil
         defer { matchedItem = nil }
         let handled = menu.performKeyEquivalent(with: event)
+        // Popup tracking stops at the first equivalent for special keys,
+        // Space and Escape, even when performKeyEquivalent skips a disabled
+        // item. Let normal menu handling (e.g. Return) run in that case.
+        if let path = matchedItem?.path, let item = itemsByPath[path],
+            event.specialKey != nil || item.keyEquivalent == " " || item.keyEquivalent == "\u{1b}",
+            let first = menu.items.first(where: {
+                $0.keyEquivalent == item.keyEquivalent && $0.keyEquivalentModifierMask == item.keyEquivalentModifierMask
+            }), !first.isEnabled {
+            return .init(handled: false, item: nil, path: nil)
+        }
         return .init(handled: handled, item: matchedItem?.item, path: matchedItem?.path)
     }
 

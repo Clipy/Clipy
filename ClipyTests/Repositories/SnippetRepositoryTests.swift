@@ -237,6 +237,28 @@ struct SnippetRepositoryTests {
     }
 
     @Test
+    func duplicatePreservesDisabledContentAndClosesIndexGaps() throws {
+        let folder = try #require(repository.insertFolder())
+        let first = try #require(repository.insertSnippet(to: folder.id))
+        let source = try #require(repository.insertSnippet(to: folder.id))
+        repository.deleteSnippet(first.id)
+        repository.updateSnippetTitle(source.id, title: "Example")
+        repository.updateSnippetContent(source.id, content: "First\nSecond")
+        repository.updateSnippetIsEnabled(source.id, isEnabled: false)
+
+        #expect(repository.duplicateSnippet(first.id) == nil)
+        let copy = try #require(repository.duplicateSnippet(source.id))
+        #expect(copy.id != source.id)
+        #expect(copy.folderID == folder.id)
+        #expect(copy.title == "Example")
+        #expect(copy.content == "First\nSecond")
+        #expect(!copy.isEnabled)
+        let snippets = try #require(repository.fetchFolderDetail(id: folder.id)?.snippets)
+        #expect(snippets.map(\.id) == [source.id, copy.id])
+        #expect(snippets.map(\.index) == [0, 1])
+    }
+
+    @Test
     func updateSnippet() throws {
         let folder = try #require(repository.insertFolder())
         let snippet = try #require(repository.insertSnippet(to: folder.id))

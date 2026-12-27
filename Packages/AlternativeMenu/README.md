@@ -58,8 +58,32 @@ the first enabled item when opening. If that item has a submenu, it opens after
 the same short delay as when moving to it with the Up or Down arrow key.
 For a menu opened on mouse-down, pass
 the triggering event as `event:` to support dragging into an item to select it.
+Releasing without dragging keeps the menu open. A first click without any
+pointer movement after opening highlights the row. A second click activates it.
+
+After keyboard navigation, the menu ignores wheel events until the pointer
+moves. Clicking a row before moving the pointer dismisses the menu without
+running an action.
 
 Use `isVisible` to check whether the menu is open and `dismiss()` to close it.
+
+When a header control doesn't have focus, type part of a title to select an
+item. Space continues the title while the system's typing sequence is active.
+Shift–Escape ends the sequence without moving the highlight. Space activates
+the selection once the sequence ends or times out. Return activates it
+immediately. With no selection, a confirmation key closes the menu unless
+a header control has focus, in which case the control receives the key.
+Control–M and Control–C also confirm when they generate the Return and
+keypad Enter characters, respectively. Control–Return and Control–Shift–Return
+dismiss the menu without activating the selection. Explicit shortcuts take
+precedence over these confirmation defaults.
+
+Option–Up and Option–Down go to the first and last enabled items.
+Command–Up and Command–Down move between groups divided by separators.
+Control–N and Control–V move down and Control–P moves up.
+Control–F enters a submenu and Control–B returns to its parent.
+With a focused header, these bindings require opting in via `shouldHandleMenuKey`.
+While the menu is open, navigation keys take priority over item shortcuts.
 
 Set `session.isVerticalArrowKeyNavigationLoopingEnabled = true` to let Up on the first enabled item
 select the last, and Down on the last select the first. Holding an arrow key
@@ -68,7 +92,8 @@ stops at the edge until the user releases and presses it again.
 ## Custom headers and updates
 
 Provide a SwiftUI view when creating the session. `headerHeight` includes any
-padding supplied by your view.
+padding supplied by your view. Multiple views share this height in a vertical
+stack. An empty header still reserves the full height.
 
 ```swift
 import AlternativeMenu

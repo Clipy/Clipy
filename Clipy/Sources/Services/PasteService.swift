@@ -11,6 +11,7 @@
 //
 
 import Cocoa
+import Combine
 import Dependencies
 import Foundation
 import Sauce
@@ -25,8 +26,12 @@ final class PasteService {
             .first { $0.action == #selector(NSText.paste(_:)) }
     }()
 
+    private var afterPasteTask: Task<Void, Never>?
+
     @Dependency(\.clipService)
     private var clipService
+    @Dependency(\.mainQueue)
+    private var mainQueue
     @Dependency(\.pasteboardHistoryRepository)
     private var pasteboardHistoryRepository
     @Dependency(\.snippetRepository)
@@ -46,6 +51,8 @@ final class PasteService {
     private var pasteAndDeleteHistoryModifier
     @Shared(.pastesAutomatically)
     private var pastesAutomatically
+    @Shared(.excludesSnippetsFromHistory)
+    private var excludesSnippetsFromHistory
 
     // MARK: - Modifiers
     private func isPressedModifier(_ setting: Int, in flags: NSEvent.ModifierFlags) -> Bool {
@@ -86,11 +93,14 @@ extension PasteService {
 
         paste(
             copyToPasteboard: { [weak self] pasteboard in
-                guard let self else { return }
-                if isPastePlainText {
-                    write(content.stringValue ?? "", to: pasteboard)
-                } else {
-                    content.writeObjects(to: pasteboard)
+                guard let self else {
+                    return .failed
+                }
+                let written = isPastePlainText
+                    ? write(content.stringValue, isConcealed: content.types.contains(.concealed), to: pasteboard)
+                    : content.writeObjects(to: pasteboard)
+                guard written else {
+                    return .failed
                 }
                 if isPasteAndDeleteHistory {
                     clipService.ignoreCurrentPasteboardChange()
@@ -98,6 +108,7 @@ extension PasteService {
                 if isDeleteHistory || isPasteAndDeleteHistory {
                     clipService.delete(id: id)
                 }
+                return .copied()
             }
         )
     }
@@ -109,32 +120,97 @@ extension PasteService {
         }
         paste(
             copyToPasteboard: { [weak self] pasteboard in
-                self?.write(snippet.content, to: pasteboard)
+                guard let self else { return .failed }
+                let template = SnippetMacro.Template(snippet.content)
+                guard let expansion = try? template.expand(using: pasteboard),
+                      write(expansion.text, isConcealed: expansion.isConcealed, to: pasteboard) else {
+                    return .failed
+                }
+                if excludesSnippetsFromHistory {
+                    clipService.ignoreCurrentPasteboardChange()
+                }
+                guard let offset = expansion.cursor else {
+                    return .copied()
+                }
+                let length = expansion.text.utf16.count
+                guard offset < length else {
+                    return .copied()
+                }
+                return .copied(
+                    afterPaste: { snapshot in
+                        await snapshot.restoreCursorAfterPaste(offset: offset, length: length)
+                    }
+                )
             }
         )
     }
 
-    private func write(_ string: String, to pasteboard: any PasteboardProtocol) {
-        pasteboard.declareTypes([.string], owner: nil)
-        pasteboard.setString(string, forType: .string)
+    private func write(_ string: String?, isConcealed: Bool, to pasteboard: any PasteboardProtocol) -> Bool {
+        guard let string else { return false }
+
+        let item = NSPasteboardItem()
+        guard item.setString(string, forType: .string) else { return false }
+        if isConcealed, !item.setData(Data(), forType: .concealed) { return false }
+        pasteboard.clearContents()
+        return pasteboard.writeObjects([item])
     }
 }
 
 @MainActor
 private extension PasteService {
-    func paste(copyToPasteboard: @escaping (any PasteboardProtocol) -> Void) {
-        guard pastesAutomatically && Accessibility.isAccessibilityEnabled(isPrompt: false) else {
-            clipService.withPasteboardMonitoringPaused(copyToPasteboard)
-            if pastesAutomatically {
-                Accessibility.showAccessibilityAuthenticationAlert()
-            }
-            return
-        }
-        DispatchQueue.main.async { [weak self] in
+    typealias AfterPaste = @MainActor (PasteTargetSnapshot) async -> Void
+
+    enum CopyResult {
+        case failed
+        case copied(afterPaste: AfterPaste? = nil)
+    }
+
+    func paste(copyToPasteboard: @escaping @MainActor (any PasteboardProtocol) -> CopyResult) {
+        mainQueue.schedule { [weak self] in
             guard let self else { return }
+            afterPasteTask?.cancel()
+            afterPasteTask = nil
+            var needsPermission = false
+            var permissionTarget: Accessibility.Target?
             clipService.withPasteboardMonitoringPaused { pasteboard in
-                copyToPasteboard(pasteboard)
+                guard case let .copied(afterPaste) = copyToPasteboard(pasteboard) else {
+                    NSSound.beep()
+                    return
+                }
+                guard self.pastesAutomatically else { return }
+
+                let snapshot: PasteTargetSnapshot?
+                if #available(macOS 27.3, *) {
+                    guard let target = Accessibility.Target.frontmost else { return }
+                    switch Accessibility.access(to: target) {
+                    case .allowed:
+                        snapshot = afterPaste == nil ? nil : PasteTargetSnapshot(processIdentifier: target.processIdentifier)
+                        // The annotated session delivers to the frontmost app, which can
+                        // change while checking permission or reading the cursor position.
+                        guard Accessibility.Target.frontmost == target else { return }
+                    case .needsPermission:
+                        needsPermission = true
+                        permissionTarget = target
+                        return
+                    case .unavailable:
+                        return
+                    }
+                } else {
+                    guard Accessibility.hasGeneralAccess() else {
+                        needsPermission = true
+                        permissionTarget = Accessibility.Target.frontmost
+                        return
+                    }
+                    snapshot = afterPaste == nil ? nil : PasteTargetSnapshot()
+                }
+
                 self.postPasteShortcut()
+                if let afterPaste, let snapshot {
+                    self.afterPasteTask = Task { await afterPaste(snapshot) }
+                }
+            }
+            if needsPermission {
+                Accessibility.showAlert(for: permissionTarget)
             }
         }
     }

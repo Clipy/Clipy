@@ -1,3 +1,15 @@
+//
+//  SnippetsEditorStateTests.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Created by Shunsuke Furubayashi on 2026/12/14.
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
 import AppKit
 import Dependencies
 import DependenciesTestSupport
@@ -39,6 +51,26 @@ struct SnippetsEditorStateTests {
         #expect(snippets.first?.id == first.id)
         #expect(state.selection == snippets.last.map { .snippet($0.id) })
         #expect(state.folders == repository.fetchFolderDetails())
+    }
+
+    @Test
+    func duplicateSelectsCopyForRenamingAndPersistsOrder() throws {
+        let state = SnippetsEditorState()
+        let source = state.folders[0].snippets[1]
+        #expect(!state.canDuplicateSnippet)
+        state.duplicateSnippet()
+        #expect(state.folders[0].snippets.count == 3)
+        state.selection = .snippet(source.id)
+        #expect(state.canDuplicateSnippet)
+        state.duplicateSnippet()
+
+        let snippets = state.folders[0].snippets
+        #expect(snippets.map(\.title) == ["A", "B", "B", "C"])
+        let copy = try #require(snippets.first { $0.index == 2 })
+        #expect(copy.id != source.id)
+        #expect(state.selection == .snippet(copy.id))
+        #expect(state.renameTarget == state.selection)
+        #expect(SnippetsEditorState().folders == state.folders)
     }
 
     @Test

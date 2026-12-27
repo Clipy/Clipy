@@ -55,6 +55,14 @@ final class AlternativeMenuToolTip {
         }
     }
 
+    // When an accessibility request leaves the selection alone, NSMenu
+    // preserves a pending delay and suppresses redisplay on the same row.
+    func hideVisible(rowsMoved: Bool) {
+        guard pending == nil else { return }
+        nativeToolTip?.hide()
+        if rowsMoved { target = nil }
+    }
+
     func hide(resetDelay: Bool = true) {
         pending?.cancel()
         pending = nil

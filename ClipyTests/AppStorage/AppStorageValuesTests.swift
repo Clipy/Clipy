@@ -34,6 +34,7 @@ struct AppStorageValuesTests {
         @Shared(.isLaunchAtLogin) var isLaunchAtLogin
         @Shared(.suppressesLoginItemAlert) var suppressesLoginItemAlert
         @Shared(.pastesAutomatically) var pastesAutomatically
+        @Shared(.excludesSnippetsFromHistory) var excludesSnippetsFromHistory
         @Shared(.reordersClipsAfterPasting) var reordersClipsAfterPasting
         @Shared(.collectsCrashReports) var collectsCrashReports
         @Shared(.startsMenuItemTitlesAtZero) var startsMenuItemTitlesAtZero
@@ -63,6 +64,7 @@ struct AppStorageValuesTests {
         #expect(!isLaunchAtLogin)
         #expect(!suppressesLoginItemAlert)
         #expect(pastesAutomatically)
+        #expect(!excludesSnippetsFromHistory)
         #expect(reordersClipsAfterPasting)
         #expect(collectsCrashReports)
         #expect(!startsMenuItemTitlesAtZero)
