@@ -87,6 +87,25 @@ struct PasteboardHistoryExtensionsTests {
         #expect(whitespaceTitleHistory.menuTitle == "(Files)")
     }
 
+    @Test
+    func menuTitleUsesHTMLFallbackWhenEmpty() {
+        @Shared(.maximumMenuItemTitleLength) var maximumMenuItemTitleLength = 20
+
+        let history = Self.pasteboardHistory(title: "Article", pasteboardTypes: [.html])
+        let emptyTitleHistory = Self.pasteboardHistory(title: "", pasteboardTypes: [.html])
+        let whitespaceTitleHistory = Self.pasteboardHistory(title: " \t\n ", pasteboardTypes: [.html])
+
+        #expect(history.menuTitle == "Article")
+        #expect(emptyTitleHistory.menuTitle == "(HTML)")
+        #expect(whitespaceTitleHistory.menuTitle == "(HTML)")
+
+        $maximumMenuItemTitleLength.withLock { $0 = 5 }
+
+        #expect(history.menuTitle == "Artic…")
+        #expect(emptyTitleHistory.menuTitle == "(HTML)")
+        #expect(whitespaceTitleHistory.menuTitle == "(HTML)")
+    }
+
     @Test(arguments: [
         NSPasteboard.PasteboardType.string,
         .deprecatedString,
@@ -95,8 +114,7 @@ struct PasteboardHistoryExtensionsTests {
         .rtfd,
         .deprecatedRTFD,
         .URL,
-        .deprecatedURL,
-        .html
+        .deprecatedURL
     ])
     func menuTitleOmitsPrefix(pasteboardType: NSPasteboard.PasteboardType) {
         @Shared(.maximumMenuItemTitleLength) var maximumMenuItemTitleLength = 20

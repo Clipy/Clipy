@@ -43,7 +43,9 @@ private extension PasteboardAvailableType {
             return "Image"
         case .pdf:
             return "PDF"
-        case .string, .rtf, .rtfd, .html, .url:
+        case .html:
+            return "HTML"
+        case .string, .rtf, .rtfd, .url:
             return nil
         }
     }
