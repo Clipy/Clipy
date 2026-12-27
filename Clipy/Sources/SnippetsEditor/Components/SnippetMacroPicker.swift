@@ -27,42 +27,51 @@ struct SnippetMacroPicker: View {
 
     var body: some View {
         let matches = SnippetMacroCatalog.groups(matching: query)
-        VStack(spacing: 0) {
-            HStack {
+        NavigationSplitView(columnVisibility: .constant(.all)) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(.SnippetsEditor.insertMacro)
                     .font(.headline)
-                Spacer()
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                categories(matches)
+            }
+            .splitViewCollapseDisabled()
+            .toolbar(removing: .sidebarToggle)
+            .navigationSplitViewColumnWidth(204)
+        } detail: {
+            VStack(spacing: 0) {
                 MacroSearchField(query: $query)
-                    .frame(width: 240)
+                    .frame(maxWidth: .infinity)
                     .onChange(of: query) {
                         selection = .all
                     }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            Divider()
-            HStack(spacing: 0) {
-                categories(matches)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
                 Divider()
                 results(matches)
-                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.55))
             }
         }
+        .navigationSplitViewStyle(.balanced)
+        // Keep the split view from extending into the popover's shadow on macOS 26.
+        .padding(1)
         .frame(width: 620, height: 456)
+        .background(Color(nsColor: .textBackgroundColor))
     }
 
     private func categories(_ matches: [Group]) -> some View {
         List(selection: $selection) {
-            Label(.SnippetsEditor.allMacros, systemImage: Symbol.squareGrid2x2.rawValue)
-                .badge(matches.reduce(0) { $0 + $1.entries.count })
-                .tag(Category.all)
+            categoryRow(
+                .all,
+                title: .SnippetsEditor.allMacros,
+                symbol: .squareGrid2x2,
+                count: matches.reduce(0) { $0 + $1.entries.count }
+            )
             ForEach(SnippetMacroCatalog.Kind.allCases, id: \.self) { kind in
                 let groups = matches.filter { $0.kind == kind }
                 if !groups.isEmpty {
                     Section {
                         ForEach(groups) { group in
-                            Label(group.title, systemImage: group.symbol.rawValue)
-                                .tag(Category.group(group.id))
+                            categoryRow(.group(group.id), title: group.title, symbol: group.symbol)
                         }
                     } header: {
                         Text(kind.title)
@@ -70,10 +79,16 @@ struct SnippetMacroPicker: View {
                 }
             }
         }
-        .listStyle(.sidebar)
+        .listStyle(.inset)
         .scrollContentBackground(.hidden)
-        .frame(width: 212)
-        .background(.quaternary.opacity(0.35))
+    }
+
+    private func categoryRow(_ category: Category, title: LocalizedStringResource, symbol: Symbol, count: Int = 0) -> some View {
+        Label(title, systemImage: symbol.rawValue)
+            .badge(count)
+            .listItemTint(.preferred(.accentColor))
+            .listRowSeparator(.hidden)
+            .tag(category)
     }
 
     private func results(_ matches: [Group]) -> some View {

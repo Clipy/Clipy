@@ -28,6 +28,7 @@ struct SnippetsEditorOutlineView: NSViewRepresentable {
         outlineView.outlineTableColumn = column
         outlineView.headerView = nil
         outlineView.style = .inset
+        outlineView.backgroundColor = .clear
         outlineView.rowSizeStyle = .default
         outlineView.focusRingType = .none
         outlineView.autoresizesOutlineColumn = false
@@ -37,6 +38,7 @@ struct SnippetsEditorOutlineView: NSViewRepresentable {
         context.coordinator.outlineView = outlineView
 
         let scrollView = NSScrollView()
+        scrollView.drawsBackground = false
         scrollView.documentView = outlineView
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
