@@ -19,6 +19,14 @@ jobs:
       id-token: write
       attestations: write
     uses: ./.github/workflows/release-build.yml
+    secrets:
+      GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+      CERTIFICATES_APP_CLIENT_ID: ${{ secrets.CERTIFICATES_APP_CLIENT_ID }}
+      CERTIFICATES_APP_PRIVATE_KEY: ${{ secrets.CERTIFICATES_APP_PRIVATE_KEY }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+      APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+      APP_STORE_CONNECT_API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_CONTENT }}
 
   publish:
     needs: build
