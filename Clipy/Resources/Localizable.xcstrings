@@ -66,6 +66,332 @@
         }
       }
     },
+    "automaticPastePermission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisches Einfügen erfordert eine Berechtigung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic paste requires permission"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جای‌گذاری خودکار به مجوز نیاز دارد"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatsko umetanje zahtijeva dozvolu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per incollare automaticamente serve un’autorizzazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動ペーストには許可が必要です"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso ter permissão para colar automaticamente"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik yapıştırma için izin gerekiyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для автоматичного вставлення потрібен дозвіл"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动粘贴需要授权"
+          }
+        }
+      }
+    },
+    "automaticPastePermissionForApp" : {
+      "comment" : "The placeholder is the name of the app the user wants to paste into.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy benötigt eine Berechtigung zum automatischen Einfügen in „%@“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy needs permission to paste automatically in %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای جای‌گذاری خودکار در «%@»، ‏Clipy به مجوز نیاز دارد"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy treba dozvolu za automatsko umetanje u aplikaciju „%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy richiede l’autorizzazione per incollare automaticamente in “%@”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」に自動ペーストするには許可が必要です"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Clipy precisa de permissão para colar automaticamente em “%@”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy’nin “%@” uygulamasına otomatik olarak yapıştırabilmesi için izin gerekiyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy потребує дозволу на автоматичне вставлення в «%@»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clipy 需要获得授权才能在“%@”中自动粘贴"
+          }
+        }
+      }
+    },
+    "deviceControlInstructions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivieren Sie zum automatischen Einfügen Clipy unter „Systemeinstellungen“ > „Datenschutz & Sicherheit“ > „Gerätesteuerung und Datenzugriff“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To paste automatically, enable Clipy in System Settings > Privacy & Security > Device Control and Data Access."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای جای‌گذاری خودکار، Clipy را در System Settings > Privacy & Security > Device Control and Data Access فعال کنید."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za automatsko umetanje uključi Clipy u Postavke sustava > Privatnost i sigurnost > Upravljanje uređajem i pristup podacima."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per incollare automaticamente, abilita Clipy in Impostazioni di Sistema > Privacy e sicurezza > Controllo del dispositivo e accesso ai dati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動ペーストを使うには、システム設定の「プライバシーとセキュリティ」＞「デバイスの制御とデータへのアクセス」で Clipy をオンにしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para colar automaticamente, ative o Clipy em Ajustes do Sistema > Privacidade e Segurança > Controle do Dispositivo e Acesso aos Dados."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik yapıştırma için Sistem Ayarları > Gizlilik ve Güvenlik > Aygıt Denetimi ve Veri Erişimi bölümünde Clipy’yi açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для автоматичного вставлення ввімкніть Clipy у розділі «Системні параметри» > «Приватність і безпека» > «Керування пристроєм і доступ до даних»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要自动粘贴，请在“系统设置”>“隐私与安全性”>“设备控制与数据访问”中启用 Clipy。"
+          }
+        }
+      }
+    },
+    "protectionOverrideInstructions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügen Sie Clipy unter „Systemeinstellungen“ > „Datenschutz & Sicherheit“ > „Umgehen von Schutzfunktionen für System und Apps“ mit „+“ hinzu. Klicken Sie auf „Apps auswählen“ und wählen Sie die App aus, die Clipy steuern darf. Ist Clipy bereits aufgeführt, ändern Sie den Zugriff über die Infotaste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In System Settings > Privacy & Security > System & App Protection Override, click + to add Clipy. Click Choose Apps and select the app you want Clipy to control. If Clipy is already listed, click its Info button to manage access."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در System Settings > Privacy & Security > System & App Protection Override با دکمهٔ + ‏Clipy را اضافه کنید. روی Choose Apps کلیک کنید و برنامه‌ای را که Clipy اجازهٔ کنترل آن را دارد انتخاب کنید. اگر Clipy از قبل در فهرست است، دسترسی را با دکمهٔ اطلاعات تغییر دهید."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U Postavke sustava > Privatnost i sigurnost > Zaobilaženje zaštite sustava i aplikacija klikni + za dodavanje aplikacije Clipy. Klikni „Odaberi aplikacije” i odaberi aplikaciju kojom Clipy smije upravljati. Ako je Clipy već na popisu, promijeni pristup tipkom za informacije."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Impostazioni di Sistema > Privacy e sicurezza > Ignora protezioni di sistema e app, fai clic su + per aggiungere Clipy. Fai clic su “Scegli app” e seleziona l’app che Clipy può controllare. Se Clipy è già nell’elenco, usa il pulsante Informazioni per gestire l’accesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定の「プライバシーとセキュリティ」＞「システムとアプリの保護の上書き」で「＋」から Clipy を追加し、「アプリを選択」でペースト先の操作を許可してください。Clipy がすでに一覧にある場合は、情報ボタンから許可を変更できます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em Ajustes do Sistema > Privacidade e Segurança > Ignorar a Proteção do Sistema e dos Apps, clique em + para adicionar o Clipy. Clique em “Escolher Apps” e selecione o app que o Clipy pode controlar. Se o Clipy já estiver na lista, use o botão de informações para gerenciar o acesso."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları > Gizlilik ve Güvenlik > Sistem ve Uygulama Korumasını Geçersiz Kıl bölümünde + düğmesiyle Clipy’yi ekleyin. “Uygulamaları Seç”i tıklayıp Clipy’nin denetlemesine izin verdiğiniz uygulamayı seçin. Clipy zaten listedeyse erişimi bilgi düğmesiyle yönetebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У розділі «Системні параметри» > «Приватність і безпека» > «Обхід захисту системи й програм» натисніть +, щоб додати Clipy. Натисніть «Вибрати програми» й виберіть програму, якою може керувати Clipy. Якщо Clipy уже є в списку, змініть дозволи за допомогою кнопки інформації."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“系统设置”>“隐私与安全性”>“覆盖系统与 App 保护”中，点按“+”添加 Clipy。点按“选取 App”，然后选择允许 Clipy 控制的 App。如果列表中已有 Clipy，可点按旁边的信息按钮管理权限。"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعلاً نه"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne sada"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora Não"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Değil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не зараз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不"
+          }
+        }
+      }
+    },
     "Are you sure you want to clear your clipboard history?" : {
       "extractionState" : "manual",
       "localizations" : {

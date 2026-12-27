@@ -36,6 +36,7 @@ struct SnippetsEditor: View {
             } detail: {
                 SnippetsEditorDetail(state: state)
                     .frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(nsColor: .textBackgroundColor))
             }
             .navigationSplitViewStyle(.balanced)
         }
