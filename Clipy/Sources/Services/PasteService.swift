@@ -166,28 +166,51 @@ private extension PasteService {
     }
 
     func paste(copyToPasteboard: @escaping @MainActor (any PasteboardProtocol) -> CopyResult) {
-        let requested = pastesAutomatically
-        let automatic = requested && Accessibility.isAccessibilityEnabled(isPrompt: false)
-
         mainQueue.schedule { [weak self] in
             guard let self else { return }
             afterPasteTask?.cancel()
             afterPasteTask = nil
+            var needsPermission = false
+            var permissionTarget: Accessibility.Target?
             clipService.withPasteboardMonitoringPaused { pasteboard in
                 guard case let .copied(afterPaste) = copyToPasteboard(pasteboard) else {
                     NSSound.beep()
                     return
                 }
-                guard automatic else { return }
+                guard self.pastesAutomatically else { return }
 
-                let snapshot = afterPaste == nil ? nil : PasteTargetSnapshot()
+                let snapshot: PasteTargetSnapshot?
+                if #available(macOS 27.3, *) {
+                    guard let target = Accessibility.Target.frontmost else { return }
+                    switch Accessibility.access(to: target) {
+                    case .allowed:
+                        snapshot = afterPaste == nil ? nil : PasteTargetSnapshot(processIdentifier: target.processIdentifier)
+                        // The annotated session delivers to the frontmost app, which can
+                        // change while checking permission or reading the cursor position.
+                        guard Accessibility.Target.frontmost == target else { return }
+                    case .needsPermission:
+                        needsPermission = true
+                        permissionTarget = target
+                        return
+                    case .unavailable:
+                        return
+                    }
+                } else {
+                    guard Accessibility.hasGeneralAccess() else {
+                        needsPermission = true
+                        permissionTarget = Accessibility.Target.frontmost
+                        return
+                    }
+                    snapshot = afterPaste == nil ? nil : PasteTargetSnapshot()
+                }
+
                 self.postPasteShortcut()
                 if let afterPaste, let snapshot {
                     self.afterPasteTask = Task { await afterPaste(snapshot) }
                 }
             }
-            if requested && !automatic {
-                Accessibility.showAccessibilityAuthenticationAlert()
+            if needsPermission {
+                Accessibility.showAlert(for: permissionTarget)
             }
         }
     }

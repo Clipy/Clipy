@@ -83,6 +83,14 @@ enum SnippetMacroCatalog {
         }
     }
 
+    private static var cursorMacroHelp: LocalizedStringResource {
+        switch Accessibility.SettingsPane.current {
+        case .accessibility: .SnippetsEditor.cursorMacroHelp
+        case .deviceControl: .SnippetsEditor.cursorMacroDeviceControlHelp
+        case .protectionOverride: .SnippetsEditor.cursorMacroProtectionOverrideHelp
+        }
+    }
+
     private static let placeholderGroups: [Group<SnippetMacro.PlaceholderDefinition>] = [
         .init(
             title: .SnippetsEditor.clipboardAndHistory,
@@ -103,7 +111,7 @@ enum SnippetMacroCatalog {
             symbol: .characterCursorIbeam,
             kind: .placeholder,
             entries: [.cursor],
-            hint: .SnippetsEditor.cursorMacroHelp
+            hint: cursorMacroHelp
         ),
         .init(
             title: .SnippetsEditor.numbersAndIds,

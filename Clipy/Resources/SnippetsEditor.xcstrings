@@ -2609,6 +2609,136 @@
         }
       }
     },
+    "cursorMacroDeviceControlHelp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivieren Sie zum Verschieben des Cursors das automatische Einfügen und erlauben Sie Clipy den Zugriff unter „Gerätesteuerung und Datenzugriff“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To move the cursor, turn on automatic paste and allow Clipy under Device Control and Data Access."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای جابه‌جایی مکان‌نما، جای‌گذاری خودکار را فعال کنید و در بخش Device Control and Data Access به Clipy مجوز دهید."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za pomicanje pokazivača uključi automatsko umetanje i dopusti pristup aplikaciji Clipy u odjeljku „Upravljanje uređajem i pristup podacima”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per spostare il cursore, abilita l’opzione per incollare automaticamente e autorizza Clipy in “Controllo del dispositivo e accesso ai dati”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カーソルを移動するには、自動ペーストをオンにし、「デバイスの制御とデータへのアクセス」で Clipy を許可してください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para mover o cursor, ative a opção de colar automaticamente e permita o acesso do Clipy em “Controle do Dispositivo e Acesso aos Dados”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İmleci taşımak için otomatik yapıştırmayı açın ve “Aygıt Denetimi ve Veri Erişimi” bölümünde Clipy’ye izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб перемістити курсор, увімкніть автоматичне вставлення й надайте Clipy дозвіл у розділі «Керування пристроєм і доступ до даних»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要移动光标，请开启自动粘贴，并在“设备控制与数据访问”中允许 Clipy 访问。"
+          }
+        }
+      }
+    },
+    "cursorMacroProtectionOverrideHelp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivieren Sie zum Verschieben des Cursors das automatische Einfügen und erlauben Sie Clipy unter „Umgehen von Schutzfunktionen für System und Apps“, die Ziel-App zu steuern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To move the cursor, turn on automatic paste and allow Clipy to control the destination app under System & App Protection Override."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای جابه‌جایی مکان‌نما، جای‌گذاری خودکار را فعال کنید و در بخش System & App Protection Override به Clipy اجازهٔ کنترل برنامهٔ مقصد را بدهید."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za pomicanje pokazivača uključi automatsko umetanje i u odjeljku „Zaobilaženje zaštite sustava i aplikacija” dopusti aplikaciji Clipy upravljanje odredišnom aplikacijom."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per spostare il cursore, abilita l’opzione per incollare automaticamente e consenti a Clipy di controllare l’app di destinazione in “Ignora protezioni di sistema e app”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カーソルを移動するには、自動ペーストをオンにし、「システムとアプリの保護の上書き」で Clipy にペースト先のアプリの操作を許可してください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para mover o cursor, ative a opção de colar automaticamente e permita que o Clipy controle o app de destino em “Ignorar a Proteção do Sistema e dos Apps”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İmleci taşımak için otomatik yapıştırmayı açın ve “Sistem ve Uygulama Korumasını Geçersiz Kıl” bölümünde Clipy’nin hedef uygulamayı denetlemesine izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб перемістити курсор, увімкніть автоматичне вставлення й дозвольте Clipy керувати цільовою програмою в розділі «Обхід захисту системи й програм»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要移动光标，请开启自动粘贴，并在“覆盖系统与 App 保护”中允许 Clipy 控制目标 App。"
+          }
+        }
+      }
+    },
     "cursorMacroHelp" : {
       "extractionState" : "manual",
       "localizations" : {
