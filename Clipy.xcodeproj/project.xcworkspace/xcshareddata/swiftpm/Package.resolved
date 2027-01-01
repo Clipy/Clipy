@@ -213,8 +213,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-clocks",
       "state" : {
-        "revision" : "82440fa0a8b1c381a6d1e8e0fc7bbba53ec63204",
-        "version" : "1.1.1"
+        "revision" : "73807e1965e3c35519a993eaeb01cee0c4c5dfa8",
+        "version" : "1.1.2"
       }
     },
     {
