@@ -75,14 +75,14 @@ jobs:
       run: bundle install
 
     - name: Install dmgbuild
-      uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       with:
         cache: false
         install_args: conda:dmgbuild
 
     - name: Create a read-only token for Clipy/certificates
       id: certificates-token
-      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
       with:
         client-id: ${{ secrets.CERTIFICATES_APP_CLIENT_ID }}
         private-key: ${{ secrets.CERTIFICATES_APP_PRIVATE_KEY }}
