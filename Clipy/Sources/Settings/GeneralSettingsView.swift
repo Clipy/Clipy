@@ -13,10 +13,14 @@
 import Dependencies
 import Settings
 import Sharing
+import UniformTypeIdentifiers
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct GeneralSettingsView: View {
+    @Shared(.snippetExportDirectoryPath)
+    private var snippetExportDirectoryPath
+    @State private var isChoosingFolder = false
     @Shared(.isLaunchAtLogin)
     private var isLaunchAtLogin
     @Shared(.pastesAutomatically)
@@ -97,6 +101,22 @@ struct GeneralSettingsView: View {
                     .settingDescription()
             }
 
+            SettingsSection(title: .Settings.snippetFolder, bottomDivider: true) {
+                HStack {
+                    Text(verbatim: snippetExportDirectoryPath.isEmpty ? "—" : snippetExportDirectoryPath)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(Text(verbatim: snippetExportDirectoryPath))
+                    Button(.Settings.chooseFolder) { isChoosingFolder = true }
+                    Button(.Settings.resetFolder) {
+                        $snippetExportDirectoryPath.withLock { $0 = "" }
+                    }
+                    .disabled(snippetExportDirectoryPath.isEmpty)
+                }
+                Text(.Settings.startImportsHereAndSaveExportsDirectlyToThisFolder)
+                    .settingDescription()
+            }
+
             SettingsSection(title: .Settings.historyBackup, bottomDivider: true) {
                 HistoryBackupButtons()
                 Text(.Settings.historyBackupDescription)
@@ -153,6 +173,11 @@ struct GeneralSettingsView: View {
                     .settingDescription()
             }
         }
+        .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { result in
+            guard case .success(let url) = result else { return }
+            $snippetExportDirectoryPath.withLock { $0 = url.path }
+        }
+        .fileDialogDefaultDirectory(SnippetsXMLFile.directory(at: snippetExportDirectoryPath))
     }
 }
 
