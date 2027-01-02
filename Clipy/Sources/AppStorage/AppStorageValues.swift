@@ -195,6 +195,12 @@ extension SharedKey where Self == AppStorageKey<PasteboardTypeSettings>.Default 
     }
 }
 
+extension SharedKey where Self == AppStorageKey<MenuFontSize>.Default {
+    static var menuFontSize: Self {
+        Self[.appStorage(AppStorageKeys.menuFontSize.rawValue), default: .system]
+    }
+}
+
 extension SharedKey where Self == AppStorageKey<HistoryClearInterval>.Default {
     static var historyClearInterval: Self {
         Self[.appStorage(AppStorageKeys.historyClearInterval.rawValue), default: .oneHour]

@@ -15,6 +15,8 @@ import Sharing
 import SwiftUI
 
 struct MenuSettingsView: View {
+    @Shared(.menuFontSize)
+    private var menuFontSize
     @Shared(.inlineMenuItemLimit)
     private var inlineMenuItemLimit
     @Shared(.folderMenuItemLimit)
@@ -64,6 +66,18 @@ struct MenuSettingsView: View {
 
     var body: some View {
         SettingsGrid {
+            SettingsSection(title: .Settings.menuFontSize) {
+                Picker(.Settings.menuFontSize, selection: Binding($menuFontSize)) {
+                    Text(.Settings.followSystem).tag(MenuFontSize.system)
+                    Divider()
+                    ForEach(MenuFontSize.allCases.filter { $0 != .system }, id: \.self) { size in
+                        Text(verbatim: "\(size.rawValue.formatted()) pt").tag(size)
+                    }
+                }
+                .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
+            }
+
             SettingsSection(title: .Settings.historyItemsShownAtTheTopLevel) {
                 SettingsNumberField(
                     value: Binding($inlineMenuItemLimit),

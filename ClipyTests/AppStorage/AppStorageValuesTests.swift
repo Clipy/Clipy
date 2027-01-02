@@ -82,6 +82,12 @@ struct AppStorageValuesTests {
     }
 
     @Test
+    func usesSystemMenuFontByDefault() {
+        @Shared(.menuFontSize) var menuFontSize
+        #expect(menuFontSize == .system)
+    }
+
+    @Test
     func loadDefaultHistoryClearInterval() {
         @Shared(.historyClearInterval) var historyClearInterval
         #expect(historyClearInterval == .oneHour)

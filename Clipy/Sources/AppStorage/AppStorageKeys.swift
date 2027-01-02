@@ -23,6 +23,7 @@ enum AppStorageKeys: String {
     case searchSettingsViewCount
     case numberOfItemsPlaceInline = "kCPYPrefNumberOfItemsPlaceInlineKey"
     case numberOfItemsPlaceInsideFolder = "kCPYPrefNumberOfItemsPlaceInsideFolderKey"
+    case menuFontSize
     case maxMenuItemTitleLength = "kCPYPrefMaxMenuItemTitleLengthKey"
     case menuItemsTitleStartWithZero = "kCPYPrefMenuItemsTitleStartWithZeroKey"
     case reorderClipsAfterPasting = "kCPYPrefReorderClipsAfterPasting"
