@@ -20,6 +20,7 @@ import SwiftUI
 final class AlternaiveSearchMenu {
     private let seatchState = AlternativeMenuSearchBar.State()
     let scope: MenuSearchScope
+    let font: NSFont
     private let builder: AlternativeMenuBuilder
     private var initialItems: [AlternativeMenuItem] = []
     private var searchTask: Task<Void, Never>?
@@ -36,9 +37,10 @@ final class AlternaiveSearchMenu {
     @Shared(.showsImagesInMenu) private var showsImagesInMenu
     @Shared(.showsColorPreviewInMenu) private var showsColorPreviewInMenu
 
-    init(scope: MenuSearchScope, builder: AlternativeMenuBuilder) {
+    init(scope: MenuSearchScope, builder: AlternativeMenuBuilder, font: NSFont) {
         self.scope = scope
         self.builder = builder
+        self.font = font
     }
 
     deinit {
@@ -59,7 +61,7 @@ final class AlternaiveSearchMenu {
             at: point,
             anchorsToFirstItem: true,
             highlightsFirstItem: highlightsFirstItemOnPopUp,
-            menu: AlternativeMenu(items: initialItems)
+            menu: AlternativeMenu(items: initialItems, font: font)
         )
         guard session.isVisible else { return }
         seatchState.focusRequest = UUID()
@@ -109,7 +111,7 @@ final class AlternaiveSearchMenu {
                 )
                 group.cancelAll()
                 guard !Task.isCancelled, let self, session.isVisible else { return }
-                let items = builder.makeSearchItems(histories: histories, snippets: snippets, limit: limit)
+                let items = builder.makeSearchItems(histories: histories, snippets: snippets, limit: limit, font: font)
                 updateItems(items)
                 seatchState.isSearching = false
                 searchTask = nil
@@ -129,12 +131,12 @@ final class AlternaiveSearchMenu {
 
     private func makeSession() -> AlternativeMenuSession {
         // Match the search field in AppKit's Help menu.
-        let fieldHeight: CGFloat = 24
+        let fieldHeight = max(24, ceil(font.ascender - font.descender + font.leading) + 8)
         let topPadding: CGFloat = 10
         let bottomPadding: CGFloat = 2
         let session = AlternativeMenuSession(
             headerHeight: topPadding + fieldHeight + bottomPadding,
-            minimumSymbolColumnWidth: builder.minimumSymbolColumnWidth,
+            minimumSymbolColumnWidth: builder.minimumSymbolColumnWidth(for: font),
             passesScrollWheelToHeader: false,
             shouldHandleMenuKey: { [weak self] _ in
                 self?.refreshResults()
@@ -146,7 +148,7 @@ final class AlternaiveSearchMenu {
                 self?.seatchState.focusRequest = nil
             },
             header: {
-                AlternativeMenuSearchBar(state: seatchState) { [weak self] in self?.refreshResults() }
+                AlternativeMenuSearchBar(state: seatchState, font: font) { [weak self] in self?.refreshResults() }
                     .frame(height: fieldHeight)
                     .padding(.horizontal, 10)
                     .padding(.top, topPadding)

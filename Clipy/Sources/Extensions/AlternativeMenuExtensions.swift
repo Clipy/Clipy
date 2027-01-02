@@ -73,7 +73,8 @@ extension AlternativeMenu {
                         toolTip: item.toolTip,
                         perform: action
                     )
-                }
+                },
+            font: nativeItems.first?.menu?.font
         )
     }
 }

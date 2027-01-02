@@ -19,7 +19,6 @@ import Sharing
 @MainActor
 final class AlternativeMenuBuilder {
     private let nativeBuilder: NSMenuBuilder
-    private let menuFont = NSFont.menuFont(ofSize: 0)
 
     @Dependency(\.pasteService)
     private var pasteService
@@ -30,19 +29,18 @@ final class AlternativeMenuBuilder {
         self.nativeBuilder = nativeBuilder
     }
 
-    private(set) lazy var minimumSymbolColumnWidth: CGFloat = searchSymbolColumnWidth()
-
     func makeSearchItems(
         histories: [PasteboardHistoryDetail],
         snippets: [SnippetSearchResult],
-        limit: Int
+        limit: Int,
+        font: NSFont
     ) -> [AlternativeMenuItem] {
         guard !histories.isEmpty || !snippets.isEmpty else {
             return [
                 .sectionHeader(
                     attributedTitle: NSAttributedString(
                         string: String(localized: .noSearchResults),
-                        attributes: [.font: menuFont, .foregroundColor: NSColor.secondaryLabelColor]
+                        attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]
                     )
                 )
             ]
@@ -53,11 +51,11 @@ final class AlternativeMenuBuilder {
         let historyLimit = snippetsFirst ? max(0, limit - snippets.count) : limit
         let snippetLimit = snippetsFirst ? limit : max(0, limit - histories.count)
         let historyItems = histories.prefix(historyLimit).enumerated().map { index, detail in
-            nativeBuilder.makeClipMenuItem(detail, index: index, listNumber: nativeBuilder.firstItemNumber + index, font: menuFont)
+            nativeBuilder.makeClipMenuItem(detail, index: index, listNumber: nativeBuilder.firstItemNumber + index, font: font)
         }
         let snippetItems = snippets.prefix(snippetLimit).enumerated().map { index, match in
             nativeBuilder.makeSnippetMenuItem(
-                match.snippet, folderTitle: match.folderTitle, listNumber: nativeBuilder.firstItemNumber + index, font: menuFont
+                match.snippet, folderTitle: match.folderTitle, listNumber: nativeBuilder.firstItemNumber + index, font: font
             )
         }
         let history = (String(localized: .history), historyItems)
@@ -77,13 +75,11 @@ final class AlternativeMenuBuilder {
             self?.performItem(item, modifiers: modifiers)
         }.items
     }
-}
 
-private extension AlternativeMenuBuilder {
-    func searchSymbolColumnWidth() -> CGFloat {
-        let configuration = NSImage.SymbolConfiguration(pointSize: menuFont.pointSize, weight: .semibold, scale: .small)
+    func minimumSymbolColumnWidth(for font: NSFont) -> CGFloat {
+        let configuration = NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .semibold, scale: .small)
         return Set(PasteboardAvailableType.allCases.map(\.symbol) + [.textQuote])
-            .compactMap { nativeBuilder.symbolImage($0, font: menuFont) }
+            .compactMap { nativeBuilder.symbolImage($0, font: font) }
             .map { image in
                 if #available(macOS 26, *) {
                     return (image.withSymbolConfiguration(configuration) ?? image).size.width
@@ -92,7 +88,9 @@ private extension AlternativeMenuBuilder {
             }
             .max() ?? 0
     }
+}
 
+private extension AlternativeMenuBuilder {
     func performItem(_ item: NSMenuItem, modifiers: NSEvent.ModifierFlags) {
         switch item.action {
         case #selector(AppDelegate.selectClipMenuItem(_:)):

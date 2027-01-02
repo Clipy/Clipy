@@ -93,9 +93,9 @@ extension MenuManager {
             popUp(menu)
             return
         }
-        if searchMenu?.scope != scope {
+        if searchMenu?.scope != scope || searchMenu?.font != menu.font {
             searchMenu?.dismiss()
-            searchMenu = AlternaiveSearchMenu(scope: scope, builder: alternativeBuilder)
+            searchMenu = AlternaiveSearchMenu(scope: scope, builder: alternativeBuilder, font: menu.font)
         }
         searchMenu?.present(initialItems: alternativeBuilder.makeItems(from: menu.items))
     }

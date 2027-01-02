@@ -22,11 +22,13 @@ struct AlternativeMenuSearchBar: View {
     }
 
     @Bindable var state: State
+    let font: NSFont
     let onChange: () -> Void
 
     @FocusState private var isFocused: Bool
 
     var body: some View {
+        let iconSize = max(16, font.pointSize)
         HStack(spacing: 8) {
             Group {
                 if state.isSearching {
@@ -37,7 +39,7 @@ struct AlternativeMenuSearchBar: View {
                         .offset(y: 1)
                 }
             }
-            .frame(width: 16, height: 16)
+            .frame(width: iconSize, height: iconSize)
             .foregroundStyle(.secondary)
             .accessibilityHidden(true)
 
@@ -60,7 +62,7 @@ struct AlternativeMenuSearchBar: View {
                 .accessibilityLabel(Text(.clearSearch))
             }
         }
-        .font(Font(NSFont.menuFont(ofSize: 0)))
+        .font(Font(font))
         .padding(.horizontal, 10)
         .frame(maxHeight: .infinity)
         .background(Color(nsColor: .textBackgroundColor), in: Capsule())
