@@ -98,6 +98,8 @@ struct SettingsNumberField: View {
             }
             if let unit {
                 Text(unit)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
         }
         .labelsHidden()
