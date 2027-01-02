@@ -145,6 +145,7 @@ private extension MenuManager {
                 Shared(.showsSnippetsAboveHistory).changeEvents(),
                 Shared(.inlineMenuItemLimit).changeEvents(),
                 Shared(.folderMenuItemLimit).changeEvents(),
+                Shared(.menuFontSize).changeEvents(),
                 Shared(.maximumMenuItemTitleLength).changeEvents(),
                 Shared(.startsMenuItemTitlesAtZero).changeEvents(),
                 Shared(.marksMenuItemsWithNumbers).changeEvents(),

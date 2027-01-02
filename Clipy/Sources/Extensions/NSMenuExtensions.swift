@@ -13,6 +13,11 @@
 import AppKit
 
 extension NSMenu {
+    convenience init(title: String = "", font: NSFont?) {
+        self.init(title: title)
+        if let font { self.font = font }
+    }
+
     @discardableResult
     func popUpHighlightingFirstItem(positioning item: NSMenuItem?, at location: NSPoint, in view: NSView?) -> Bool {
         let selector = #selector(highlightingFirstItemIfPossible(_:))

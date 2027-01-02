@@ -11,6 +11,7 @@
 //
 
 import AppKit
+import Sharing
 import SwiftUI
 
 struct SnippetsEditorOutlineView: NSViewRepresentable {
@@ -68,7 +69,8 @@ private extension SnippetsEditorOutlineView {
             guard row >= 0, let node = item(atRow: row) as? NSTreeNode,
                   let item = node.representedObject as? SnippetsEditorState.Item,
                   let attributes = (delegate as? Coordinator)?.state.attributes(for: item) else { return nil }
-            let menu = NSMenu()
+            @Shared(.menuFontSize) var menuFontSize
+            let menu = NSMenu(font: menuFontSize.font)
             func add(_ title: LocalizedStringResource, action: Selector) {
                 let entry = menu.addItem(withTitle: String(localized: title), action: action, keyEquivalent: "")
                 entry.target = delegate

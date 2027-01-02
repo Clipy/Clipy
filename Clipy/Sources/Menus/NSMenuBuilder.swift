@@ -16,13 +16,15 @@ import Sharing
 /// Builds native menus and the item presentation shared by both menu implementations.
 @MainActor
 final class NSMenuBuilder {
-    private var symbolImages: [Symbol: NSImage] = [:]
+    private var symbolImages: [CGFloat: [Symbol: NSImage]] = [:]
     private let maximumKeyEquivalents = 10
 
     @Shared(.showsClearHistoryMenuItem)
     private var showsClearHistoryMenuItem
     @Shared(.showsSnippetsAboveHistory)
     private var showsSnippetsAboveHistory
+    @Shared(.menuFontSize)
+    private var menuFontSize
     @Shared(.inlineMenuItemLimit)
     private var inlineMenuItemLimit
     @Shared(.folderMenuItemLimit)
@@ -49,7 +51,7 @@ final class NSMenuBuilder {
 
 extension NSMenuBuilder {
     func makeMainMenu(histories: [PasteboardHistoryDetail], folders: [SnippetFolderDetail]) -> NSMenu {
-        let menu = NSMenu(title: Bundle.main.appName ?? "")
+        let menu = NSMenu(title: Bundle.main.appName ?? "", font: menuFontSize.font)
         menu.autoenablesItems = false
 
         if showsSnippetsAboveHistory {
@@ -76,13 +78,13 @@ extension NSMenuBuilder {
     }
 
     func makeHistoryMenu(details: [PasteboardHistoryDetail]) -> NSMenu {
-        let menu = NSMenu(title: MenuType.history.rawValue)
+        let menu = NSMenu(title: MenuType.history.rawValue, font: menuFontSize.font)
         addHistoryItems(menu, details: details)
         return menu
     }
 
     func makeSnippetMenu(details: [SnippetFolderDetail]) -> NSMenu {
-        let menu = NSMenu(title: MenuType.snippet.rawValue)
+        let menu = NSMenu(title: MenuType.snippet.rawValue, font: menuFontSize.font)
         addSnippetItems(menu, details: details)
         return menu
     }
@@ -90,7 +92,7 @@ extension NSMenuBuilder {
     func makeSnippetFolderMenu(detail: SnippetFolderDetail?) -> NSMenu? {
         guard let detail, detail.folder.isEnabled else { return nil }
 
-        let menu = NSMenu(title: detail.folder.title)
+        let menu = NSMenu(title: detail.folder.title, font: menuFontSize.font)
         menu.addItem(.sectionHeader(title: detail.folder.title))
         for (index, snippet) in detail.snippets.lazy.filter(\.isEnabled).enumerated() {
             menu.addItem(makeSnippetMenuItem(snippet, listNumber: firstItemNumber + index, font: menu.font))
@@ -103,7 +105,7 @@ extension NSMenuBuilder {
     func makeClipMenuItem(_ historyDetail: PasteboardHistoryDetail, index: Int, listNumber: Int, font: NSFont) -> NSMenuItem {
         let history = historyDetail.history
         return NSMenuItem(
-            attributedTitle: numberedMenuTitle(history.menuTitle, listNumber: listNumber),
+            attributedTitle: numberedMenuTitle(history.menuTitle, listNumber: listNumber, font: font),
             action: #selector(AppDelegate.selectClipMenuItem(_:)),
             representedObject: history.id,
             keyEquivalent: historyKeyEquivalent(at: index),
@@ -120,7 +122,7 @@ extension NSMenuBuilder {
     ) -> NSMenuItem {
         let title = folderTitle.map { snippet.title.trimmedSearchSnippetMenuTitle(folderTitle: $0) } ?? snippet.title.trimmedMenuTitle
         return NSMenuItem(
-            attributedTitle: numberedMenuTitle(title, listNumber: listNumber),
+            attributedTitle: numberedMenuTitle(title, listNumber: listNumber, font: font),
             action: #selector(AppDelegate.selectSnippetMenuItem(_:)),
             representedObject: snippet.id,
             image: symbolImage(.textQuote, font: font),
@@ -130,7 +132,7 @@ extension NSMenuBuilder {
 
     func symbolImage(_ symbol: Symbol?, font: NSFont) -> NSImage? {
         guard let symbol else { return nil }
-        if let image = symbolImages[symbol] {
+        if let image = symbolImages[font.pointSize]?[symbol] {
             return image
         }
         let configuration = NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .regular)
@@ -138,14 +140,14 @@ extension NSMenuBuilder {
             return nil
         }
         image.isTemplate = true
-        symbolImages[symbol] = image
+        symbolImages[font.pointSize, default: [:]][symbol] = image
         return image
     }
 }
 
 private extension NSMenuBuilder {
     func makeSubmenuItem(_ title: String, font: NSFont) -> NSMenuItem {
-        let subMenu = NSMenu(title: "")
+        let subMenu = NSMenu(font: font)
         let subMenuItem = NSMenuItem(title: title, action: nil)
         subMenuItem.submenu = subMenu
         subMenuItem.image = symbolImage(.folder, font: font)
@@ -165,7 +167,7 @@ private extension NSMenuBuilder {
         for offset in stride(from: inlineCount, to: historyDetails.count, by: folderSize) {
             let end = offset + min(folderSize, historyDetails.count - offset)
             let title = MonospacedDigitFormatter.rangeTitle(
-                firstNumber: firstIndex + offset, lastNumber: firstIndex + end - 1
+                firstNumber: firstIndex + offset, lastNumber: firstIndex + end - 1, font: menu.font
             )
             let folder = makeSubmenuItem(title.string, font: menu.font)
             folder.attributedTitle = title
@@ -216,7 +218,7 @@ private extension NSMenuBuilder {
         }
     }
 
-    func numberedMenuTitle(_ title: String, listNumber: Int) -> NSAttributedString {
-        MonospacedDigitFormatter.numberedTitle(title, listNumber: listNumber, showsNumber: marksMenuItemsWithNumbers)
+    func numberedMenuTitle(_ title: String, listNumber: Int, font: NSFont) -> NSAttributedString {
+        MonospacedDigitFormatter.numberedTitle(title, listNumber: listNumber, showsNumber: marksMenuItemsWithNumbers, font: font)
     }
 }
