@@ -89,6 +89,11 @@ Set `session.isVerticalArrowKeyNavigationLoopingEnabled = true` to let Up on the
 select the last, and Down on the last select the first. Holding an arrow key
 stops at the edge until the user releases and presses it again.
 
+Use `AlternativeMenu(items: items, font: .menuFont(ofSize: 18))` to change
+the font for menu rows, submenus, and subsequent item updates. Section headers
+and shortcuts scale with the menu. Explicit fonts in attributed titles are
+preserved. Style a custom SwiftUI header separately.
+
 ## Custom headers and updates
 
 Provide a SwiftUI view when creating the session. `headerHeight` includes any

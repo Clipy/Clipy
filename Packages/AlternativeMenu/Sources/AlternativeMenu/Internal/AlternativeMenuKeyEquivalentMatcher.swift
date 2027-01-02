@@ -20,7 +20,7 @@ final class AlternativeMenuKeyEquivalentMatcher: NSObject {
     private var itemsByPath: [[Int]: NSMenuItem] = [:]
     private var matchedItem: (item: AlternativeMenuItem, path: [Int])?
 
-    func updateItems(_ items: [AlternativeMenuItem]) {
+    func updateItems(_ items: [AlternativeMenuItem], font: NSFont = AlternativeMenuStyle.menuFont) {
         matchedItem = nil
         itemsByPath.removeAll()
         guard !items.isEmpty else {
@@ -28,6 +28,7 @@ final class AlternativeMenuKeyEquivalentMatcher: NSObject {
             return
         }
         let menu = NSMenu()
+        menu.font = font
         menu.autoenablesItems = false
         append(items, under: [], to: menu)
         self.menu = menu.numberOfItems == 0 ? nil : menu

@@ -44,7 +44,7 @@ struct AlternativeMenuRow: View {
             }
         }
         .padding(.leading, row.leadingInset)
-        .padding(.trailing, AlternativeMenuStyle.current.rowTextInset)
+        .padding(.trailing, row.trailingInset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: row.rowHeight)
     }
@@ -89,7 +89,7 @@ struct AlternativeMenuRow: View {
         .overlay(alignment: .trailing) {
             if row.hasSubmenu {
                 Image(systemName: "chevron.forward")
-                    .font(.system(size: AlternativeMenuStyle.menuFont.pointSize, weight: .bold))
+                    .font(.system(size: row.font.pointSize, weight: .bold))
                     .imageScale(.small)
                     .padding(
                         .trailing,

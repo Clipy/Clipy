@@ -179,7 +179,9 @@ public final class AlternativeMenuSession {
         }
         isPresented = true
         lastPointer = mouseLocation()
-        keyEquivalentMatcher.updateItems(menu.items)
+        let font = menu.font ?? AlternativeMenuStyle.menuFont
+        root.menuView.fontMetrics = .init(font: font)
+        keyEquivalentMatcher.updateItems(menu.items, font: font)
         root.setItems(menu.items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: [$0]) }
         root.open(at: point, anchorsToFirstItem: anchorsToFirstItem)
         guard root.isVisible else {
@@ -226,7 +228,7 @@ public final class AlternativeMenuSession {
         // until the pointer moves, even if the items change in the meantime.
         if lastPointer != nil { lastPointer = mouseLocation() }
         closeSubmenus(after: root)
-        keyEquivalentMatcher.updateItems(items)
+        keyEquivalentMatcher.updateItems(items, font: root.menuView.fontMetrics.menuFont)
         root.updateItems(items, highlightsFirstItem: highlightsFirstItem) { keyEquivalentMatcher.display(at: [$0]) }
         updateSubmenuForSelection(in: root, opensSubmenu: true)
     }
@@ -396,6 +398,7 @@ private extension AlternativeMenuSession {
             reusableSubmenuPanel = nil
             let path = submenus.map(\.parentRow) + [row]
             let preselect = highlightsFirstItem && source != .keyboard
+            childPanel.menuView.fontMetrics = panel.menuView.fontMetrics
             childPanel.setItems(menu.items, highlightsFirstItem: preselect) { keyEquivalentMatcher.display(at: path + [$0]) }
             configureMenuView(for: childPanel)
             // A pending preview can scroll offscreen before it opens. NSMenu

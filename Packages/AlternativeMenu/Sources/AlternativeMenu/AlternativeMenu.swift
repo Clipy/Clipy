@@ -10,8 +10,13 @@ import AppKit
 public struct AlternativeMenu {
     public let items: [AlternativeMenuItem]
 
-    public init(items: [AlternativeMenuItem]) {
+    /// When presented as the root, this font applies to all rows, submenus and
+    /// updated items. A nil value uses the system menu font.
+    public let font: NSFont?
+
+    public init(items: [AlternativeMenuItem], font: NSFont? = nil) {
         self.items = items
+        self.font = font
     }
 }
 

@@ -37,6 +37,7 @@ enum AlternativeMenuKeyEquivalent {
             keyName: String,
             keyGlyphs: String,
             keyFont: NSFont,
+            modifierFont: NSFont = AlternativeMenuStyle.keyEquivalentFont,
             nativeKeyWidth: CGFloat?,
             nativeModifierWidth: CGFloat?,
             isSymbolKey: Bool
@@ -47,7 +48,6 @@ enum AlternativeMenuKeyEquivalent {
             self.usesSharedKeyColumn =
                 keyName.count == 1 || keyGlyphs.unicodeScalars.contains { $0.properties.generalCategory == .privateUse }
 
-            let modifierFont = AlternativeMenuStyle.keyEquivalentFont
             let text = NSMutableAttributedString()
             for symbol in modifierSymbols {
                 let string = String(symbol)
@@ -153,6 +153,7 @@ enum AlternativeMenuKeyEquivalent {
     private struct Drawing {
         let text: String
         let font: NSFont
+        let modifierFont: NSFont
         let keyWidth: CGFloat?
         let modifierWidth: CGFloat?
         let isSymbol: Bool
@@ -186,6 +187,7 @@ enum AlternativeMenuKeyEquivalent {
             keyName: keyName,
             keyGlyphs: keyGlyphs,
             keyFont: drawing.font,
+            modifierFont: drawing.modifierFont,
             nativeKeyWidth: drawing.keyWidth,
             nativeModifierWidth: drawing.modifierWidth,
             isSymbolKey: drawing.isSymbol
@@ -238,10 +240,18 @@ enum AlternativeMenuKeyEquivalent {
             name.unicodeScalars.removeFirst()
         }
         // The native field uses the command font for Space despite the getter replacing it.
-        let drawingFont = item.keyEquivalent == " " ? defaultFont : font
-        let keyWidth = measuredKeyWidth(for: item, font: drawingFont)
-        let modifierWidth = measuredModifierWidth(for: item, font: defaultFont)
-        return Drawing(text: name, font: drawingFont, keyWidth: keyWidth, modifierWidth: modifierWidth, isSymbol: isSymbol)
+        let keyFont = item.keyEquivalent == " " ? defaultFont : font
+        func resized(_ font: NSFont) -> NSFont {
+            guard let size = item.menu?.font.pointSize, size != AlternativeMenuStyle.menuFont.pointSize else { return font }
+            return CTFontCreateCopyWithAttributes(font, size, nil, nil) as NSFont
+        }
+        let drawingFont = resized(keyFont)
+        return Drawing(
+            text: name, font: drawingFont, modifierFont: resized(AlternativeMenuStyle.keyEquivalentFont),
+            keyWidth: measuredKeyWidth(for: item, font: drawingFont),
+            modifierWidth: measuredModifierWidth(for: item, font: resized(defaultFont)),
+            isSymbol: isSymbol
+        )
     }
 
     @MainActor

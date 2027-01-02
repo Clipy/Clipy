@@ -17,6 +17,7 @@ final class AlternativeMenuView: NSView {
     let hasHeader: Bool
     let viewportTopInset: CGFloat
 
+    var fontMetrics = AlternativeMenuStyle.FontMetrics()
     var onActivateRow: ((Int) -> Void)?
     var onSelectRow: ((_ index: Int?, _ scroll: Bool) -> Void)?
     var onCancelMenu: (() -> Void)?
@@ -39,7 +40,7 @@ final class AlternativeMenuView: NSView {
     var preferredHeight: CGFloat { viewportTopInset + state.contentHeight }
     var firstRowHeight: CGFloat {
         // NSMenu uses the standard row height for a hidden leading separator.
-        max(state.rows.first?.rowHeight ?? 0, AlternativeMenuStyle.current.minimumRowHeight)
+        max(state.rows.first?.rowHeight ?? 0, fontMetrics.minimumHeight)
     }
 
     nonisolated override var isFlipped: Bool { true }
@@ -68,7 +69,7 @@ final class AlternativeMenuView: NSView {
         keyEquivalent: (Int) -> AlternativeMenuKeyEquivalent.Display? = { _ in nil }
     ) {
         expandedRow = nil
-        state.setItems(items, selectedIndex: selectedIndex, keyEquivalent: keyEquivalent)
+        state.setItems(items, selectedIndex: selectedIndex, metrics: fontMetrics, keyEquivalent: keyEquivalent)
         menuAccessibilityView.setRows(state.rows)
         if window?.isVisible == true {
             NSAccessibility.post(

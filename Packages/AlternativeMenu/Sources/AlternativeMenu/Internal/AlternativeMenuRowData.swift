@@ -26,6 +26,7 @@ struct AlternativeMenuRowData {
     let titleBaselineOffset: CGFloat
     let verticalRange: Range<CGFloat>
     let leadingInset: CGFloat
+    let trailingInset: CGFloat
     let titleWidthWithInsets: CGFloat
     let isSymbolImage: Bool
     let hasSubmenu: Bool
@@ -39,7 +40,8 @@ struct AlternativeMenuRowData {
         item: AlternativeMenuItem,
         verticalOffset: CGFloat,
         keyEquivalent: AlternativeMenuKeyEquivalent.Display? = nil,
-        hidesSeparator: Bool = false
+        hidesSeparator: Bool = false,
+        metrics: AlternativeMenuStyle.FontMetrics = .init()
     ) {
         switch item.kind {
         case .sectionHeader:
@@ -50,12 +52,16 @@ struct AlternativeMenuRowData {
             self.kind = item.isEnabled ? .item : .disabled
         }
         self.hasSubmenu = item.submenu != nil
-        self.font = kind == .header ? AlternativeMenuStyle.headerFont : AlternativeMenuStyle.menuFont
+        let menuFont = metrics.menuFont
+        self.font = kind == .header ? metrics.headerFont : menuFont
         var minimumTitleHeight = Self.lineHeight(for: font)
         let configuredImage = Self.configuredImage(item.image, font: font, isHeader: kind == .header)
         self.image = configuredImage.image
         self.imageLayoutSize = configuredImage.layoutSize
-        self.leadingInset = image == nil && kind != .separator ? AlternativeMenuStyle.current.imagelessRowTextInset : AlternativeMenuStyle.current.rowTextInset
+        let style = AlternativeMenuStyle.current
+        let leading = image == nil && kind != .separator ? style.imagelessRowTextInset : style.rowTextInset
+        self.leadingInset = leading - metrics.insetReduction
+        self.trailingInset = style.rowTextInset - metrics.insetReduction
         self.isSymbolImage = image?.isSymbolImage ?? false
         self.toolTip = item.toolTip
 
@@ -68,10 +74,14 @@ struct AlternativeMenuRowData {
         case .plain(let value):
             self.title = .plain(value)
             titleWidthPadding = 0
-            titleSize = (value as NSString).boundingRect(with: .zero, options: [], attributes: [.font: font]).size
+            let bounds = (value as NSString).boundingRect(with: .zero, options: [], attributes: [.font: font])
+            let height = kind == .header ? metrics.headerTitleHeight : metrics.plainTitleHeight
+            titleSize = NSSize(width: bounds.width, height: height ?? bounds.height)
+            minimumTitleHeight = titleSize.height
+            maximumFontLineHeight = titleSize.height
         case .attributed(let source):
             titleWidthPadding = source.length > 0 ? AlternativeMenuStyle.current.attributedTitleWidthPadding : 0
-            let measured = NSMutableAttributedString(string: source.string, attributes: [.font: AlternativeMenuStyle.menuFont])
+            let measured = NSMutableAttributedString(string: source.string, attributes: [.font: menuFont])
             let isDisabled = kind == .disabled
             let lineEnd = (source.string as NSString).rangeOfCharacter(from: .newlines).location
             source.enumerateAttributes(in: NSRange(location: 0, length: source.length)) { attributes, range, _ in
@@ -84,7 +94,7 @@ struct AlternativeMenuRowData {
                 }
                 measured.addAttributes(attributes, range: range)
                 if range.location < lineEnd {
-                    let runFont = attributes[.font] as? NSFont ?? AlternativeMenuStyle.menuFont
+                    let runFont = attributes[.font] as? NSFont ?? menuFont
                     maximumFontLineHeight = max(maximumFontLineHeight, Self.lineHeight(for: runFont))
                 }
             }
@@ -104,6 +114,12 @@ struct AlternativeMenuRowData {
                 _ = measured.attribute(.font, at: 0, longestEffectiveRange: &fontRange, in: firstLineRange)
                 hasUniformFont = fontRange == firstLineRange
             }
+            // Runs such as monospaced digits beside regular text use the measured line
+            // bounds. Keep the tallest font for titles with different line heights.
+            if !hasUniformFont, maximumFontLineHeight == minimumTitleHeight {
+                minimumTitleHeight = titleSize.height
+                maximumFontLineHeight = titleSize.height
+            }
             self.title = .attributed(measured)
         }
         if kind == .header, hasUniformFont {
@@ -118,7 +134,7 @@ struct AlternativeMenuRowData {
             } else {
                 ceil(
                     max(
-                        AlternativeMenuStyle.current.minimumRowHeight,
+                        metrics.minimumHeight,
                         max(imageLayoutSize.height, titleSize.height, maximumFontLineHeight) + AlternativeMenuStyle.current.rowContentVerticalPadding
                     )
                 )
@@ -137,7 +153,7 @@ struct AlternativeMenuRowData {
             self.titleBaselineOffset = kind == .header ? AlternativeMenuStyle.current.headerBaselineOffset : 0
         }
         self.verticalRange = verticalOffset..<(verticalOffset + rowHeight)
-        self.titleWidthWithInsets = ceil(titleSize.width) + titleWidthPadding + leadingInset + AlternativeMenuStyle.current.rowTextInset
+        self.titleWidthWithInsets = ceil(titleSize.width) + titleWidthPadding + leadingInset + trailingInset
     }
 
     func iconWidth(symbolColumnWidth: CGFloat, bitmapColumnWidth: CGFloat) -> CGFloat {
@@ -153,7 +169,7 @@ struct AlternativeMenuRowData {
 
     var trailingWidth: CGFloat {
         if hasSubmenu {
-            return AlternativeMenuStyle.current.submenuColumnWidth
+            return AlternativeMenuStyle.current.submenuColumnWidth + max(0, font.pointSize - AlternativeMenuStyle.menuFont.pointSize)
         }
         guard keyEquivalent.attributedText.length > 0 else {
             return 0

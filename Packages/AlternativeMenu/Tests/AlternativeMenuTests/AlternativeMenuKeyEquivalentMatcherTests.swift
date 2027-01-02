@@ -19,6 +19,26 @@ struct AlternativeMenuKeyEquivalentMatcherTests {
     }
 
     @Test
+    func menuFontScalesShortcutAndModifierWithoutChangingKeyMatching() throws {
+        let matcher = AlternativeMenuKeyEquivalentMatcher()
+        let items: [AlternativeMenuItem] = [.action("Quit", keyEquivalent: "q") { _ in }]
+        matcher.updateItems(items)
+        let original = try #require(matcher.display(at: [0]))
+        matcher.updateItems(items, font: NSFont.menuFont(ofSize: 24))
+        let scaled = try #require(matcher.display(at: [0]))
+        let text = scaled.attributedText
+        let keyIndex = (text.string as NSString).range(of: "Q").location
+        try #require(keyIndex != NSNotFound)
+        for index in [0, keyIndex] {
+            let font = try #require(text.attribute(.font, at: index, effectiveRange: nil) as? NSFont)
+            #expect(font.pointSize == 24)
+        }
+        #expect(scaled.minimumWidth > original.minimumWidth)
+        #expect(scaled.accessibilityText == original.accessibilityText)
+        #expect(try matcher.match(keyEvent("q", code: kVK_ANSI_Q)).item?.title == "Quit")
+    }
+
+    @Test
     func findsTheFirstDuplicateWithoutRunningItsAction() throws {
         let matcher = AlternativeMenuKeyEquivalentMatcher()
         var activated = false

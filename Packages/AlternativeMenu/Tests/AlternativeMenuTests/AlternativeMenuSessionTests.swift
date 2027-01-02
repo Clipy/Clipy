@@ -16,6 +16,30 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct AlternativeMenuSessionTests { // swiftlint:disable:this type_body_length
+    @Test
+    func usesOneFontForItemUpdatesAndChildrenUntilReopened() throws {
+        let items: [AlternativeMenuItem] = [
+            .submenu("Parent", menu: .init(items: [.action("Child") { _ in }]))
+        ]
+        let (session, root) = try presentMenu(items)
+        defer { session.dismiss() }
+        let defaultHeight = try #require(root.menuView.rowScreenFrame(0)).height
+        let font = NSFont.menuFont(ofSize: 32)
+        session.present(at: root.frame.origin, menu: .init(items: items, font: font))
+        let largeHeight = try #require(root.menuView.rowScreenFrame(0)).height
+        #expect(largeHeight > defaultHeight)
+
+        session.updateItems(items, highlightsFirstItem: true)
+        let parent = try #require(root.menuView.menuAccessibilityView.accessibilityChildren()?.first as? NSAccessibilityElement)
+        #expect(parent.accessibilityPerformPress())
+        let child = try #require(visibleSubmenu(of: root))
+        #expect(root.menuView.rowScreenFrame(0)?.height == largeHeight)
+        #expect(child.menuView.rowScreenFrame(0)?.height == largeHeight)
+
+        session.present(at: root.frame.origin, menu: .init(items: items))
+        #expect(root.menuView.rowScreenFrame(0)?.height == defaultHeight)
+    }
+
     @Test(arguments: [0, 1, 2])
     func retainsEnteredSubmenusWhenThePointerLeaves(enteredDepth: Int) throws {
         let (session, root) = try presentMenu([

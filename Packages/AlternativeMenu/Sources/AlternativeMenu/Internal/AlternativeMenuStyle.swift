@@ -123,4 +123,53 @@ struct AlternativeMenuStyle: Sendable {
     static let keyEquivalentFont = CTFontCreateUIFontForLanguage(.menuItemCmdKey, 0, nil).map { $0 as NSFont } ?? menuFont
     @MainActor
     static let headerFont = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
+
+    /// Measurements shared by every row and submenu of one presentation.
+    @MainActor
+    struct FontMetrics {
+        let menuFont: NSFont
+        let headerFont: NSFont
+        let minimumHeight: CGFloat
+        let insetReduction: CGFloat
+        let plainTitleHeight: CGFloat?
+        let headerTitleHeight: CGFloat?
+
+        init(font: NSFont = AlternativeMenuStyle.menuFont) {
+            let style = AlternativeMenuStyle.current
+            self.menuFont = font
+            // Native popups use tighter margins and shorter rows for small and mini text.
+            if font.pointSize < NSFont.smallSystemFontSize {
+                if #available(macOS 26, *) {
+                    minimumHeight = 19
+                } else {
+                    minimumHeight = 18
+                }
+                insetReduction = 4
+            } else if font.pointSize < NSFont.systemFontSize {
+                (minimumHeight, insetReduction) = (min(22, style.minimumRowHeight), 2)
+            } else {
+                (minimumHeight, insetReduction) = (style.minimumRowHeight, 0)
+            }
+
+            let standardSize = AlternativeMenuStyle.menuFont.pointSize
+            guard font.pointSize > standardSize else {
+                headerFont = AlternativeMenuStyle.headerFont
+                plainTitleHeight = nil
+                headerTitleHeight = nil
+                return
+            }
+            let size = floor(font.pointSize * AlternativeMenuStyle.headerFont.pointSize / standardSize)
+            headerFont = NSFont.systemFont(ofSize: size, weight: .semibold)
+
+            // AppKit rounds enlarged plain titles and headers differently from attributed runs.
+            // Measure both once with a fixed sample, without passing user content to the menu.
+            let reference = NSMenu()
+            reference.font = font
+            reference.addItem(withTitle: "M", action: nil, keyEquivalent: "")
+            let firstHeight = reference.size.height
+            reference.addItem(.sectionHeader(title: "M"))
+            plainTitleHeight = firstHeight - 2 * style.padding - style.rowContentVerticalPadding
+            headerTitleHeight = reference.size.height - firstHeight - style.rowContentVerticalPadding
+        }
+    }
 }

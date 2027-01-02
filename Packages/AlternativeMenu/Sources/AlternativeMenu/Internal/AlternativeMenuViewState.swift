@@ -102,6 +102,7 @@ final class AlternativeMenuViewState {
     func setItems(
         _ items: [AlternativeMenuItem],
         selectedIndex: Int?,
+        metrics: AlternativeMenuStyle.FontMetrics,
         keyEquivalent: (Int) -> AlternativeMenuKeyEquivalent.Display?
     ) {
         var accumulatedHeight: CGFloat = 0
@@ -114,7 +115,8 @@ final class AlternativeMenuViewState {
                 item: item,
                 verticalOffset: accumulatedHeight,
                 keyEquivalent: keyEquivalent(index),
-                hidesSeparator: hidesSeparator
+                hidesSeparator: hidesSeparator,
+                metrics: metrics
             )
             accumulatedHeight = row.verticalRange.upperBound
             return row
