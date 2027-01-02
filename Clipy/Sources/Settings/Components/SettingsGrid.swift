@@ -14,6 +14,7 @@ import SwiftUI
 
 struct SettingsGrid: View {
     private let contentWidth: CGFloat
+    private let maxTitleWidth: CGFloat
     private let minimumTitleWidth: CGFloat?
     private let sections: [SettingsSection]
 
@@ -23,7 +24,9 @@ struct SettingsGrid: View {
         @SettingsSectionBuilder content: () -> [SettingsSection]
     ) {
         self.contentWidth = contentWidth
-        self.minimumTitleWidth = minimumTitleWidth.map { min($0, contentWidth / 2) }
+        let maxTitleWidth = contentWidth * 0.4
+        self.maxTitleWidth = maxTitleWidth
+        self.minimumTitleWidth = minimumTitleWidth.map { min($0, maxTitleWidth) }
         sections = content()
     }
 
@@ -38,7 +41,7 @@ struct SettingsGrid: View {
                             .multilineTextAlignment(.trailing)
                             .frame(
                                 minWidth: minimumTitleWidth,
-                                maxWidth: contentWidth / 2,
+                                maxWidth: maxTitleWidth,
                                 alignment: .trailing
                             )
                             .fixedSize()

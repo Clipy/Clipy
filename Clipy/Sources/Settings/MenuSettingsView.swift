@@ -156,7 +156,7 @@ struct MenuSettingsView: View {
                     .Settings.showTooltipsOnMenuItems,
                     isOn: Binding($showsToolTipsOnMenuItems)
                 )
-                HStack {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(.Settings.maximumCharacters)
                     SettingsNumberField(
                         value: Binding($maximumToolTipLength),

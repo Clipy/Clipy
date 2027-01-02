@@ -43,6 +43,7 @@
 		C563FF103120000100000003 /* SnippetsXMLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000100000004 /* SnippetsXMLTests.swift */; };
 		C563FF103120000100000007 /* SnippetsEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000100000008 /* SnippetsEditorWindowController.swift */; };
 		C563FF103120000100000009 /* SnippetsEditorStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF10312000010000000A /* SnippetsEditorStateTests.swift */; };
+		C58650013120000100000001 /* SettingsLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C58650013120000100000002 /* SettingsLayoutTests.swift */; };
 		C563FF103120000200000003 /* DateFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000004 /* DateFormatting.swift */; };
 		C563FF103120000200000005 /* SnippetMacro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000006 /* SnippetMacro.swift */; };
 		C563FF103120000200000007 /* SnippetMacroCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C563FF103120000200000008 /* SnippetMacroCatalog.swift */; };
@@ -285,6 +286,7 @@
 		C563FF103120000100000004 /* SnippetsXMLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsXMLTests.swift; sourceTree = "<group>"; };
 		C563FF103120000100000008 /* SnippetsEditorWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnippetsEditorWindowController.swift; sourceTree = "<group>"; };
 		C563FF10312000010000000A /* SnippetsEditorStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsEditorStateTests.swift; sourceTree = "<group>"; };
+		C58650013120000100000002 /* SettingsLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLayoutTests.swift; sourceTree = "<group>"; };
 		C563FF103120000200000004 /* DateFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormatting.swift; sourceTree = "<group>"; };
 		C563FF103120000200000006 /* SnippetMacro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacro.swift; sourceTree = "<group>"; };
 		C563FF103120000200000008 /* SnippetMacroCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetMacroCatalog.swift; sourceTree = "<group>"; };
@@ -591,6 +593,14 @@
 				C50D1A013021000100000002 /* MonospacedDigitFormatterTests.swift */,
 			);
 			path = Formatters;
+			sourceTree = "<group>";
+		};
+		C58650013120000100000003 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				C58650013120000100000002 /* SettingsLayoutTests.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		C51491E43054F18800AAFA3F /* Components */ = {
@@ -1099,6 +1109,7 @@
 				C571000D2FCEB44000C8F965 /* Extensions */,
 				C571000C2FCEB03000C8F965 /* Models */,
 				C5700B4F2FC5C8C800C8F965 /* Repositories */,
+				C58650013120000100000003 /* Settings */,
 				C563FF10312000010000000B /* SnippetsEditor */,
 				FA08EDF71D1FED7D000D1D13 /* HotKeyServiceTests.swift */,
 				FAC43DDC1B35D8B100C06102 /* Supporting Files */,
@@ -1473,6 +1484,7 @@
 				C57100012FCAE00000C8F965 /* SnippetRepositoryTests.swift in Sources */,
 				C563FF103120000100000003 /* SnippetsXMLTests.swift in Sources */,
 				C563FF103120000100000009 /* SnippetsEditorStateTests.swift in Sources */,
+				C58650013120000100000001 /* SettingsLayoutTests.swift in Sources */,
 				C563FF103120000200000047 /* DateMacroTests.swift in Sources */,
 				C563FF103120000200000049 /* SnippetMacroCatalogTests.swift in Sources */,
 				C563FF10312000020000004D /* SnippetMacroTests.swift in Sources */,
